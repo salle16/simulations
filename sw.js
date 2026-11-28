@@ -1,5 +1,5 @@
 // Met toutes les simulations en cache pour un usage hors ligne.
-const CACHE='simulations-v4';
+const CACHE='simulations-v5';
 const FILES=[
  "./",
  "AtkinsonHyperlegible-latin-75180.woff2",
