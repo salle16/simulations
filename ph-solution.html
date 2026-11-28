@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le pH d'une solution</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1f2a37;--mute:#647184;--line:#dde3ec;--acc:#2f6fd1;--h:#e8453c;--o:#2f6fd1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header.bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(20,30,50,.06);padding:8px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.row+.row{margin-top:6px}
+h1{font-size:19px;margin:0;display:inline-flex;align-items:center;gap:8px}
+.salle{display:inline-block;font-size:12px;font-weight:700;color:#b45309;background:#fff4e5;border:1px solid #f5b56b;border-radius:999px;padding:2px 9px;margin-right:10px;white-space:nowrap}
+select,button{font:inherit;font-size:14px;border:1px solid #c9d2df;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+button:hover:not(:disabled){background:#f0f4fa}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#2560b8}
+button.b-base{border-color:#9db7e6;color:#1f4f9e}
+button.b-acid{border-color:#eba59f;color:#a52a22}
+.qty{display:inline-flex;align-items:center;gap:5px}.qty input{width:110px;accent-color:#8a5cd1}.qty button{padding:2px 8px}.qty b{color:var(--ink);min-width:72px}
+.seg{display:inline-flex;border:1px solid #c9d2df;border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 10px}
+.seg button.on{background:#1f2a37;color:#fff}
+.lbl{font-size:13px;color:var(--mute)}
+.tog{font-size:13px;padding:4px 9px;border-radius:999px;background:#f3f5f9;color:var(--mute)}
+.tog.on{background:#e3edfc;border-color:#9db7e6;color:#1f4f9e;font-weight:600}
+.tog.on::before{content:"✓ "}
+main{max-width:1180px;margin:12px auto;padding:0 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+main>.card{width:100%;min-width:0}
+main>.card.half{width:calc(50% - 6px)}
+.card.half .reacgrid{grid-template-columns:1fr}
+.card.half table{font-size:13px}.card.half th,.card.half td{padding:4px 5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px}
+.card h2{font-size:16px;margin:2px 0 8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.hidden{display:none!important}
+svg{display:block;width:100%;height:auto}
+.msg{min-height:42px;margin:6px 0 0;padding:7px 10px;background:#f6f8fb;border-left:4px solid var(--acc);border-radius:6px;font-size:14px}
+.chart{display:flex;gap:2px;margin-top:6px;align-items:flex-end}
+.chart div{flex:1;text-align:center;font-size:11px;font-weight:700;color:#fff;padding:5px 0;border-radius:3px;transition:transform .3s, box-shadow .3s}
+.chart div.sel{transform:translateY(-5px);box-shadow:0 0 0 3px #1f2a37}
+.chart-t{font-size:12px;color:var(--mute);margin-top:6px}
+.ionwrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+canvas{width:100%;max-width:340px;height:auto;display:block}
+.ioninfo{flex:1;min-width:170px}
+canvas{flex:0 1 340px}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:700}
+.wat{display:inline-block;width:22px;height:16px;position:relative}
+.wat i{position:absolute;border-radius:50%;background:#c9d3dd}
+.barc{margin:4px 0}
+.barc .t{font-size:13px;display:flex;justify-content:space-between}
+.barc .tr{height:24px;background:#eef1f6;border-radius:8px;overflow:hidden;position:relative}
+.barc .f{height:100%;border-radius:8px;transition:width .3s}
+.barc .w{position:absolute;top:0;line-height:24px;font-size:13px;font-weight:700;white-space:nowrap;transition:left .3s}
+.maj{font-weight:600;margin-top:10px;font-size:14px}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+th{background:#f3f6fa}
+td.nat-acide{color:#b3261e;font-weight:600}td.nat-basique{color:#2f4fa8;font-weight:600}td.nat-neutre{color:#2e7d32;font-weight:600}
+.eq{font-size:26px;font-weight:700;text-align:center;margin:6px 0 10px;letter-spacing:.5px}
+.eq .h{color:var(--h)}.eq .o{color:var(--o)}.eq .w{color:#56677d}
+.eq.flash{animation:fl .8s}
+@keyframes fl{0%{background:#fff6cc}100%{background:transparent}}
+.reacgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.reacgrid p{margin:4px 0 8px}
+.counter{font-size:14px;background:#f3f6fa;border-radius:8px;padding:8px 10px}
+.counter b{font-size:18px}
+.concl ul{margin:4px 0;padding-left:20px}
+.concl li{margin:4px 0}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:6px 0 18px}
+@media (max-width:860px){.reacgrid{grid-template-columns:1fr}}
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="row">
+    <h1>Le pH d'une solution</h1><span class="salle">Salle 16</span>
+    <label class="lbl">Solution <select id="sol"></select></label>
+    <span class="seg" id="method"><button data-m="paper" class="on">Papier pH</button><button data-m="meter">pH-mètre</button></span>
+    <button id="measure" class="primary">Mesurer le pH</button>
+    <button id="dilute">Diluer 10 fois</button>
+    <button id="addB" class="b-base">+ Soude (base)</button>
+    <button id="addA" class="b-acid">+ Acide chlorhydrique</button>
+    <label class="lbl qty">Quantité ajoutée : <button type="button" id="qMinus" aria-label="moins">−</button><input type="range" id="qty" min="1" max="40" value="5"><button type="button" id="qPlus" aria-label="plus">+</button><b id="qtyV">5 gouttes</b></label>
+    <button id="reset">Recommencer</button>
+  </div>
+  <div class="row" id="toggles"><span class="lbl">Afficher :</span></div>
+</header>
+
+<main>
+  <section class="card" id="sec-exp">
+    <h2>L'expérience</h2>
+    <svg id="exp" viewBox="0 0 460 360" aria-label="Bécher et instruments de mesure">
+      <defs>
+        <clipPath id="inside"><path d="M150 140 L150 314 Q150 320 156 320 L284 320 Q290 320 290 314 L290 140 Z"/></clipPath>
+      </defs>
+      <line x1="0" y1="326" x2="460" y2="326" stroke="#c8ced8" stroke-width="3"/>
+      <!-- pissette -->
+      <g id="pissette" style="display:none">
+        <path d="M335 40 Q335 30 345 30 L385 30 Q395 30 395 40 L395 105 Q395 112 388 112 L342 112 Q335 112 335 105 Z" fill="#e7f3fb" stroke="#7a8899" stroke-width="2"/>
+        <rect x="337" y="62" width="56" height="48" fill="#cfe8f7"/>
+        <rect x="355" y="20" width="20" height="12" fill="#7a8899"/>
+        <path d="M365 20 L365 10 L250 66" fill="none" stroke="#7a8899" stroke-width="4" stroke-linecap="round"/>
+        <text x="365" y="90" font-size="11" text-anchor="middle" fill="#3d4a5c">eau</text>
+        <text x="365" y="102" font-size="11" text-anchor="middle" fill="#3d4a5c">distillée</text>
+        <line id="stream" x1="250" y1="68" x2="250" y2="300" stroke="#9fd0ee" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <!-- compte-gouttes -->
+      <g id="dropper" style="display:none">
+        <rect x="232" y="18" width="16" height="22" rx="7" fill="#555"/>
+        <path d="M234 40 L246 40 L243 92 L240 100 L237 92 Z" fill="#eef4f8" stroke="#7a8899" stroke-width="1.5"/>
+        <text id="dropLbl" x="258" y="36" font-size="12" font-weight="700" fill="#1f4f9e">Soude</text>
+        <g id="drops"></g>
+      </g>
+      <!-- bécher -->
+      <path d="M150 140 L150 314 Q150 320 156 320 L284 320 Q290 320 290 314 L290 140 Z" fill="#f8fbfd"/>
+      <g clip-path="url(#inside)">
+        <rect id="water" x="150" y="160" width="140" height="170" fill="#d6ecfa" opacity=".6"/>
+        <rect id="tint" x="150" y="160" width="140" height="170" fill="#fff" opacity="0"/>
+        <rect id="surf" x="150" y="158" width="140" height="3" fill="#fff" opacity=".7"/>
+      </g>
+      <g id="grad" stroke="#9aa6b5" stroke-width="1.5" font-size="9" fill="#7a8899"></g>
+      <path d="M144 134 L150 140 L150 314 Q150 320 156 320 L284 320 Q290 320 290 314 L290 140 L296 134" fill="none" stroke="#7a8899" stroke-width="3" stroke-linejoin="round"/>
+      <text id="bkLbl1" x="220" y="343" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a37">Vinaigre</text>
+      <text id="bkLbl2" x="220" y="357" text-anchor="middle" font-size="12" fill="#647184">non diluée</text>
+      <!-- pH-mètre -->
+      <g id="meter">
+        <path id="cable" d="" fill="none" stroke="#333" stroke-width="2.5"/>
+        <rect x="8" y="190" width="112" height="86" rx="10" fill="#3a4350"/>
+        <rect x="18" y="202" width="92" height="38" rx="4" fill="#c8e6b0" stroke="#1b2a12"/>
+        <text id="lcd" x="64" y="229" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="20" font-weight="700" fill="#1b2a12">--,-</text>
+        <text x="64" y="262" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">pH-mètre</text>
+        <g id="probe">
+          <rect x="171" y="15" width="9" height="100" rx="3" fill="#2b2f36"/>
+          <ellipse cx="175.5" cy="119" rx="6" ry="8" fill="#cfe3ef" stroke="#2b2f36" stroke-width="1.5"/>
+          <text x="186" y="40" font-size="10" fill="#647184">électrode</text>
+        </g>
+      </g>
+      <!-- papier pH -->
+      <g id="paper">
+        <ellipse cx="390" cy="322" rx="58" ry="7" fill="#fff" stroke="#b8c2cf"/>
+        <rect x="350" y="311" width="80" height="9" rx="1" fill="#f4d58a" stroke="#d1b25f" stroke-width=".8"/>
+        <circle id="spot" cx="390" cy="315.5" r="0" fill="#f00"/>
+        <text x="390" y="302" font-size="11" text-anchor="middle" fill="#647184">papier pH</text>
+        <g id="rod" style="display:none">
+          <line x1="0" y1="0" x2="0" y2="115" stroke="#8fa3b3" stroke-width="7" stroke-linecap="round"/>
+          <line x1="0" y1="0" x2="0" y2="115" stroke="#e6f1f8" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+    <div id="chartBox">
+      <div class="chart-t">Échelle de teintes du papier pH</div>
+      <div class="chart" id="chart"></div>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="card" id="sec-ions">
+    <h2>Les ions dans la solution <small>(vue très agrandie)</small></h2>
+    <div class="ionwrap">
+      <canvas id="cv" width="360" height="360"></canvas>
+      <div class="ioninfo">
+        <div class="legend">
+          <span><span class="dot" style="background:var(--h)">H⁺</span> ion hydrogène H⁺</span>
+          <span><span class="dot" style="background:var(--o)">HO⁻</span> ion hydroxyde HO⁻</span>
+          <span><span class="wat"><i style="width:12px;height:12px;left:5px;top:3px"></i><i style="width:7px;height:7px;left:0;top:0;background:#fff;border:1px solid #b9c4d0"></i><i style="width:7px;height:7px;left:14px;top:0;background:#fff;border:1px solid #b9c4d0"></i></span> molécule d'eau H₂O</span>
+        </div>
+        <div class="barc"><div class="t"><span>Ions H⁺</span></div><div class="tr"><div class="f" id="bH" style="background:var(--h)"></div><span class="w" id="tH"></span></div></div>
+        <div class="barc"><div class="t"><span>Ions HO⁻</span></div><div class="tr"><div class="f" id="bO" style="background:var(--o)"></div><span class="w" id="tO"></span></div></div>
+        <div class="maj" id="maj"></div>
+        <div class="note">Le nombre d'ions dessinés n'est pas à l'échelle : en réalité, quand le pH diminue de 1, il y a 10 fois plus d'ions H⁺ dans le même volume.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card wide" id="sec-scale">
+    <h2>L'échelle de pH</h2>
+    <svg id="scale" viewBox="0 0 1000 245" tabindex="0" style="touch-action:none;outline:none"></svg>
+    <p class="hint">Les points numérotés sont les mesures du tableau (n° de la ligne) : ils restent sur l'échelle. Les flèches en pointillés montrent l'évolution d'une même solution (dilution, ajout de soude ou d'acide).<br>Faire glisser le curseur (ou cliquer sur l'échelle) pour choisir un pH et observer les ions.</p>
+  </section>
+
+  <section class="card wide" id="sec-reac">
+    <h2>La réaction acide-base</h2>
+    <div class="reacgrid">
+      <div>
+        <div class="eq" id="eq"><span class="h">H⁺</span> + <span class="o">HO⁻</span> → <span class="w">H₂O</span></div>
+        <p>Quand on mélange une solution acide et une solution basique, les ions hydrogène H⁺ et les ions hydroxyde HO⁻ réagissent ensemble : ils disparaissent et forment des <b>molécules d'eau</b>. C'est une <b>transformation chimique</b>, qui s'accompagne d'une élévation de température.</p>
+        <p>On peut l'observer avec les boutons <b>+ Soude</b> (une solution basique) et <b>+ Acide chlorhydrique</b> (une solution acide).</p>
+      </div>
+      <div>
+        <div class="counter">Molécules d'eau formées par la réaction (dans la vue agrandie) : <b id="nW">0</b></div>
+        <div class="counter" style="margin-top:6px">Gouttes versées depuis le début : soude <b id="nGB" style="color:#1f4f9e">0</b> · acide chlorhydrique <b id="nGA" style="color:#a52a22">0</b></div>
+        <p class="msg" id="reacMsg" style="border-left-color:#8a5cd1">Ajouter de la soude à une solution acide, ou de l'acide chlorhydrique à une solution basique.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card wide" id="sec-table">
+    <h2>Tableau de mesures <button id="clearT" style="float:right;font-size:12px;padding:3px 8px">Effacer le tableau et l'échelle</button></h2>
+    <table>
+      <thead><tr><th>N°</th><th>Solution</th><th>Dilution</th><th>Instrument</th><th>pH mesuré</th><th>La solution est…</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="6" style="color:#647184">Aucune mesure pour l'instant.</td></tr></tbody>
+    </table>
+    <p class="hint">Chaque clic sur <b>Mesurer le pH</b> ajoute une ligne au tableau (après une dilution ou un ajout de soude ou d'acide, il faut mesurer à nouveau).</p>
+  </section>
+
+  <section class="card wide concl" id="sec-concl">
+    <h2>Conclusion</h2>
+    <ul>
+      <li>Le pH d'une solution est un nombre compris entre 0 et 14. On le mesure avec du <b>papier pH</b> (valeur approchée) ou avec un <b>pH-mètre</b> (valeur plus précise).</li>
+      <li><b>pH &lt; 7 : solution acide</b>. Elle contient plus d'ions hydrogène H⁺ que d'ions hydroxyde HO⁻ : les ions H⁺ sont majoritaires. Plus le pH est petit, plus la solution est acide.</li>
+      <li><b>pH = 7 : solution neutre</b>. Elle contient autant d'ions H⁺ que d'ions HO⁻.</li>
+      <li><b>pH &gt; 7 : solution basique</b>. Les ions HO⁻ sont majoritaires. Plus le pH est grand, plus la solution est basique.</li>
+      <li>Quand on <b>dilue</b> une solution acide, son pH augmente et se rapproche de 7 sans le dépasser. Quand on dilue une solution basique, son pH diminue et se rapproche de 7.</li>
+      <li>Lors d'une <b>réaction acide-base</b>, les ions H⁺ et HO⁻ réagissent pour former de l'eau : H⁺ + HO⁻ → H₂O. Le pH se rapproche de 7, et il peut dépasser 7 si on ajoute trop de base (ou passer sous 7 avec trop d'acide).</li>
+      <li>Les solutions très acides ou très basiques sont corrosives : on porte des lunettes et des gants.</li>
+    </ul>
+  </section>
+</main>
+<footer>Salle 16</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- données ---------- */
+const IND=['#d3152b','#e8382a','#f26a26','#f7942a','#fbc02d','#f4e133','#c7dc3a','#79c143','#3daa52','#1f9a8a','#2f78b8','#3b4fa0','#4b3792','#5a2a82','#4a1f6b'];
+const STRONG_A=-10, STRONG_B=30, KW=1e-14;
+const PRESETS=[
+ {id:'hcl',name:'Acide chlorhydrique',kind:'acid',pH:1.0,pKa:STRONG_A,color:'#ffffff',a:0},
+ {id:'cit',name:'Jus de citron',kind:'acid',pH:2.3,pKa:3.1,color:'#f2dc5d',a:.55},
+ {id:'cola',name:'Soda au cola',kind:'acid',pH:2.5,pKa:2.1,color:'#4a2412',a:.85},
+ {id:'vin',name:'Vinaigre blanc',kind:'acid',pH:2.8,pKa:4.76,color:'#efe6c4',a:.4},
+ {id:'cafe',name:'Café',kind:'acid',pH:5.0,pKa:4.2,color:'#5b3418',a:.85},
+ {id:'lait',name:'Lait',kind:'acid',pH:6.7,pKa:6.4,color:'#fbfbf6',a:.95},
+ {id:'eau',name:'Eau pure',kind:'neutral',pH:7,pKa:0,color:'#ffffff',a:0},
+ {id:'mer',name:'Eau de mer',kind:'base',pH:8.2,pKa:10.3,color:'#6fb7cf',a:.3},
+ {id:'sav',name:'Eau savonneuse',kind:'base',pH:10.0,pKa:10,color:'#eef2f7',a:.65},
+ {id:'amm',name:'Ammoniaque',kind:'base',pH:11.3,pKa:9.25,color:'#ffffff',a:0},
+ {id:'jav',name:'Eau de Javel',kind:'base',pH:12.0,pKa:STRONG_B,color:'#efeaa0',a:.4},
+ {id:'deb',name:'Déboucheur (soude)',kind:'base',pH:13.5,pKa:STRONG_B,color:'#ffffff',a:0}
+];
+
+/* ---------- chimie ---------- */
+function phMix(acids,bases){
+  if(!acids.length&&!bases.length) return 7;
+  let lo=-16,hi=1.5;
+  for(let i=0;i<90;i++){
+    const m=(lo+hi)/2,h=Math.pow(10,m);
+    let pos=h,neg=KW/h;
+    for(const s of acids) neg+=s.C*s.Ka/(s.Ka+h);
+    for(const s of bases) pos+=s.C*h/(h+s.Ka);
+    if(pos-neg>0) hi=m; else lo=m;
+  }
+  return -(lo+hi)/2;
+}
+function sp(pKa,C){return {C:C,Ka:Math.pow(10,-pKa)};}
+function concFor(kind,pKa,target){
+  if(kind==='neutral') return 0;
+  let lo=-14,hi=2;
+  for(let i=0;i<70;i++){
+    const m=(lo+hi)/2,C=Math.pow(10,m);
+    const p=kind==='acid'?phMix([sp(pKa,C)],[]):phMix([],[sp(pKa,C)]);
+    if(kind==='acid'){ if(p>target) lo=m; else hi=m; }
+    else { if(p<target) lo=m; else hi=m; }
+  }
+  return Math.pow(10,(lo+hi)/2);
+}
+
+/* ---------- outils ---------- */
+const $=id=>document.getElementById(id);
+const fmt=v=>v.toFixed(1).replace('.',',');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function tween(ms,fn,e){e=e||ease;return new Promise(r=>{const t0=performance.now();function st(n){const t=Math.min(1,(n-t0)/ms);fn(e(t));if(t<1)requestAnimationFrame(st);else r();}requestAnimationFrame(st);});}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function hex2rgb(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16));}
+function colorAt(p){p=clamp(p,0,14);const i=Math.min(13,Math.floor(p)),f=p-i;const a=hex2rgb(IND[i]),b=hex2rgb(IND[i+1]);return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')';}
+function nature(v){return Math.abs(v-7)<0.05?'neutre':(v<7?'acide':'basique');}
+function dfTxt(df){return df===1?'non diluée':'diluée '+df.toLocaleString('fr-FR')+' fois';}
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+
+/* ---------- état ---------- */
+const S={name:'',color:'#fff',a:0,acids:[],bases:[],df:1,pH:7,shownPH:7,method:'paper',busy:false,probeDown:false,
+  cursorShown:false,cursorV:7,marks:[],series:0,adds:{b:0,a:0},dose:0,water:0,rows:[]};
+
+/* ---------- affichages à masquer ---------- */
+const TOGS=[['exp',"L'expérience"],['ions','Les ions'],['scale','Échelle de pH'],['zones','Ions majoritaires (échelle)'],['terms','Acide / neutre / basique'],['reac','Réaction acide-base'],['table','Tableau de mesures'],['concl','Conclusion']];
+let vis={};try{vis=JSON.parse(localStorage.getItem('elea-ph-3e')||'{}');}catch(e){vis={};}
+TOGS.forEach(([k])=>{if(vis[k]===undefined)vis[k]=true;});
+/* ---------- arrangement automatique des parties ---------- */
+const SECS=['exp','ions','scale','reac','table','concl'],FULLONLY={scale:1},GAP=12;
+function perms(a){if(a.length<=1)return [a];const r=[];a.forEach((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).forEach(q=>r.push([x].concat(q))));return r;}
+function layout(){
+  const main=document.querySelector('main');
+  const vis=SECS.filter(k=>!$('sec-'+k).classList.contains('hidden'));
+  const els={};vis.forEach(k=>{els[k]=$('sec-'+k);els[k].classList.remove('half');});
+  if(vis.length===2&&vis.includes('exp')&&vis.includes('ions')){els.exp.style.order=0;els.ions.style.order=1;els.exp.classList.add('half');els.ions.classList.add('half');return;}
+  if(main.clientWidth<820){vis.forEach((k,i)=>els[k].style.order=i);return;}
+  const H={};
+  vis.forEach(k=>{const f=els[k].offsetHeight;let h=Infinity;if(!FULLONLY[k]){els[k].classList.add('half');h=els[k].offsetHeight;els[k].classList.remove('half');}H[k]={f,h};});
+  let best=null;
+  for(const p of perms(vis)){
+    let disp=0;p.forEach((k,i)=>disp+=Math.abs(i-vis.indexOf(k)));
+    const c=[0],ch=[[]];
+    for(let i=1;i<=p.length;i++){
+      let v=c[i-1]+H[p[i-1]].f+GAP,plan=ch[i-1].concat([[p[i-1]]]);
+      if(i>=2){const v2=c[i-2]+Math.max(H[p[i-2]].h,H[p[i-1]].h)+GAP;if(v2<v){v=v2;plan=ch[i-2].concat([[p[i-2],p[i-1]]]);}}
+      c.push(v);ch.push(plan);
+    }
+    const cost=c[p.length]+disp*15;
+    if(!best||cost<best.cost)best={cost,plan:ch[p.length]};
+  }
+  let o=0;best.plan.forEach(row=>row.forEach(k=>{els[k].style.order=o++;if(row.length===2)els[k].classList.add('half');}));
+}
+let layT=null;function relayout(){clearTimeout(layT);layT=setTimeout(layout,30);}
+window.addEventListener('resize',relayout);
+function applyVis(){
+  ['exp','ions','scale','reac','table','concl'].forEach(k=>$('sec-'+k).classList.toggle('hidden',!vis[k]));
+  zonesG.style.display=vis.zones?'':'none';
+  termsG.style.display=vis.terms?'':'none';
+  document.querySelectorAll('.tog').forEach(b=>{b.classList.toggle('on',!!vis[b.dataset.k]);b.setAttribute('aria-pressed',!!vis[b.dataset.k]);});
+  try{localStorage.setItem('elea-ph-3e',JSON.stringify(vis));}catch(e){}
+  relayout();
+}
+TOGS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tog';b.dataset.k=k;b.textContent=l;b.onclick=()=>{vis[k]=!vis[k];applyVis();};$('toggles').appendChild(b);});
+
+/* ---------- échelle ---------- */
+const SC=$('scale');const X=p=>50+p*900/14;
+const defs=el('defs',{},SC);
+const lg=el('linearGradient',{id:'gph',x1:0,x2:1,y1:0,y2:0},defs);
+IND.forEach((c,i)=>el('stop',{offset:(i/14*100)+'%','stop-color':c},lg));
+const mk=el('marker',{id:'arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M0 0 L10 5 L0 10 z',fill:'#4a5568'},mk);
+const mk2=el('marker',{id:'arr2',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);el('path',{d:'M0 0 L10 5 L0 10 z',fill:'#6b7280'},mk2);
+// zones
+const zonesG=el('g',{},SC);
+el('rect',{x:X(0),y:4,width:X(7)-X(0),height:38,rx:8,fill:'rgba(232,69,60,.12)',stroke:'rgba(232,69,60,.5)'},zonesG);
+el('rect',{x:X(7),y:4,width:X(14)-X(7),height:38,rx:8,fill:'rgba(47,111,209,.12)',stroke:'rgba(47,111,209,.5)'},zonesG);
+el('circle',{cx:X(3.5)-112,cy:23,r:9,fill:'#e8453c'},zonesG);el('text',{x:X(3.5)-112,y:26.5,'text-anchor':'middle','font-size':8,'font-weight':700,fill:'#fff'},zonesG,'H⁺');
+el('text',{x:X(3.5)+8,y:28,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#b3261e'},zonesG,'Ions H⁺ majoritaires');
+el('circle',{cx:X(10.5)-118,cy:23,r:9,fill:'#2f6fd1'},zonesG);el('text',{x:X(10.5)-118,y:26.5,'text-anchor':'middle','font-size':7,'font-weight':700,fill:'#fff'},zonesG,'HO⁻');
+el('text',{x:X(10.5)+8,y:28,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#2f4fa8'},zonesG,'Ions HO⁻ majoritaires');
+el('rect',{x:X(7)-128,y:46,width:256,height:18,rx:9,fill:'#eef7ec',stroke:'#7cb87a'},zonesG);
+el('text',{x:X(7),y:59,'text-anchor':'middle','font-size':12,fill:'#2e7d32','font-weight':600},zonesG,"à pH 7 : autant d'ions H⁺ que d'ions HO⁻");
+// barre
+el('rect',{x:X(0),y:112,width:X(14)-X(0),height:30,rx:6,fill:'url(#gph)'},SC);
+for(let i=0;i<=14;i++){el('line',{x1:X(i),x2:X(i),y1:142,y2:149,stroke:'#4a5568','stroke-width':1.5},SC);el('text',{x:X(i),y:165,'text-anchor':'middle','font-size':15,'font-weight':600,fill:'#1f2a37'},SC,String(i));}
+// termes
+const termsG=el('g',{},SC);
+el('path',{d:`M${X(0)} 176 L${X(0)} 182 L${X(6.55)} 182 L${X(6.55)} 176`,fill:'none',stroke:'#b3261e','stroke-width':2},termsG);
+el('text',{x:X(3.3),y:201,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#b3261e'},termsG,'Solution acide');
+el('line',{x1:X(5.4),y1:222,x2:X(1.2),y2:222,stroke:'#4a5568','stroke-width':1.6,'marker-end':'url(#arr)'},termsG);
+el('text',{x:X(3.3),y:240,'text-anchor':'middle','font-size':12,fill:'#4a5568'},termsG,'de plus en plus acide');
+el('path',{d:`M${X(7.45)} 176 L${X(7.45)} 182 L${X(14)} 182 L${X(14)} 176`,fill:'none',stroke:'#2f4fa8','stroke-width':2},termsG);
+el('text',{x:X(10.7),y:201,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#2f4fa8'},termsG,'Solution basique');
+el('line',{x1:X(8.6),y1:222,x2:X(12.8),y2:222,stroke:'#4a5568','stroke-width':1.6,'marker-end':'url(#arr)'},termsG);
+el('text',{x:X(10.7),y:240,'text-anchor':'middle','font-size':12,fill:'#4a5568'},termsG,'de plus en plus basique');
+el('line',{x1:X(7),y1:172,x2:X(7),y2:182,stroke:'#2e7d32','stroke-width':2},termsG);
+el('text',{x:X(7),y:198,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#2e7d32'},termsG,'Solution');
+el('text',{x:X(7),y:213,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#2e7d32'},termsG,'neutre');
+// historique + curseur
+const histG=el('g',{},SC);
+const hintT=el('text',{x:500,y:94,'text-anchor':'middle','font-size':14,fill:'#8a96a8','font-style':'italic'},SC,'Mesurer le pH pour placer la solution sur l’échelle');
+const curG=el('g',{style:'cursor:grab'},SC);
+const curLine=el('line',{y1:104,y2:150,stroke:'#1f2a37','stroke-width':3},curG);
+const curTri=el('path',{d:'',fill:'#1f2a37'},curG);
+const curBox=el('rect',{y:66,width:220,height:34,rx:8,fill:'#fff','stroke-width':2.5},curG);
+const curT1=el('text',{y:81,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#1f2a37'},curG);
+const curT2=el('text',{y:95,'text-anchor':'middle','font-size':11,fill:'#647184'},curG);
+let curL1='',curL2='';
+function drawCursor(){
+  curG.style.display=S.cursorShown?'':'none';hintT.style.display=S.cursorShown?'none':'';
+  if(!S.cursorShown)return;
+  const x=X(S.cursorV);
+  curLine.setAttribute('x1',x);curLine.setAttribute('x2',x);
+  curTri.setAttribute('d',`M${x-8} 100 L${x+8} 100 L${x} 110 Z`);
+  const bx=clamp(x-110,4,996-220);
+  curBox.setAttribute('x',bx);curBox.setAttribute('stroke',colorAt(S.cursorV));
+  curT1.setAttribute('x',bx+110);curT2.setAttribute('x',bx+110);
+  curT1.textContent=curL1;curT2.textContent=curL2;
+}
+function drawHistory(){
+  histG.innerHTML='';
+  const M=S.marks,pos=[];
+  M.forEach((m,i)=>{let lv=0;for(let j=0;j<i;j++)if(Math.abs(M[j].v-m.v)<0.3)lv++;pos.push({x:X(m.v),y:127-lv*21});});
+  for(let i=1;i<M.length;i++){
+    if(M[i].series!==M[i-1].series)continue;
+    const a=pos[i-1],b=pos[i];if(Math.abs(b.x-a.x)<4)continue;
+    const top=Math.max(48,Math.min(a.y,b.y)-12-Math.abs(b.x-a.x)*.25);
+    const dx=b.x>a.x?-10:10;
+    el('path',{d:`M${a.x} ${a.y-9} Q${(a.x+b.x)/2} ${top} ${b.x+dx*.6} ${b.y-8}`,fill:'none',stroke:'#6b7280','stroke-width':1.6,'stroke-dasharray':'4 3','marker-end':'url(#arr2)'},histG);
+  }
+  M.forEach((m,i)=>{
+    const g=el('g',{},histG);
+    el('title',{},g,'Mesure n° '+m.n+' : '+m.lab+' – pH '+m.txt);
+    el('circle',{cx:pos[i].x,cy:pos[i].y,r:9.5,fill:'#fff',stroke:'#1f2a37','stroke-width':2},g);
+    el('text',{x:pos[i].x,y:pos[i].y+3.6,'text-anchor':'middle','font-size':10.5,'font-weight':700,fill:'#1f2a37'},g,String(m.n));
+  });
+}
+function svgPt(e){const p=SC.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(SC.getScreenCTM().inverse());}
+let drag=false;
+SC.addEventListener('pointerdown',e=>{if(S.busy)return;const p=svgPt(e);if(p.y<62||p.y>170)return;drag=true;curG.style.cursor='grabbing';try{SC.setPointerCapture(e.pointerId);}catch(_){}dragTo(p.x);});
+SC.addEventListener('pointermove',e=>{if(drag)dragTo(svgPt(e).x);});
+SC.addEventListener('pointerup',()=>{drag=false;curG.style.cursor='grab';});
+SC.addEventListener('keydown',e=>{if(S.busy)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const v=S.cursorShown?S.cursorV:7;setCustom(clamp(Math.round((v+(e.key==='ArrowLeft'?-.1:.1))*10)/10,0,14));}});
+function dragTo(x){let p=clamp((x-50)*14/900,0,14);p=Math.round(p*10)/10;if(Math.abs(p-7)<0.15)p=7;setCustom(p);}
+
+/* ---------- vue des ions ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');const R=172,CX=180,CY=180;
+let parts=[];
+function rndIn(m){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(R-(m||16));return [CX+r*Math.cos(a),CY+r*Math.sin(a)];}
+function mkP(type,x,y){if(x==null){[x,y]=rndIn();}return {type,x,y,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,ang:Math.random()*6.28,va:(Math.random()-.5)*.03,al:type==='w'?1:0,dying:false,pair:null,flash:0};}
+const WTARGET=290;   // liquide compact : la vue agrandie est remplie de molécules d'eau serrées
+for(let i=0;i<WTARGET;i++)parts.push(mkP('w'));
+function nIons(p){return {h:Math.min(140,Math.round(6*Math.pow(1.55,7-p))),o:Math.min(140,Math.round(6*Math.pow(1.55,p-7)))};}
+function freeOf(t){return parts.filter(q=>q.type===t&&!q.dying&&!q.pair);}
+function sync(t,n){const a=freeOf(t);if(a.length<n){for(let k=a.length;k<n;k++)parts.push(mkP(t));}else if(a.length>n){a.slice(0,a.length-n).forEach(q=>q.dying=true);}}
+function setIonsPH(p){
+  S.shownPH=p;const n=nIons(p);sync('h',n.h);sync('o',n.o);ionInfo(p);
+}
+function ionInfo(p){
+  const n=nIons(p),m=Math.max(n.h,n.o,1);
+  const w=k=>k===0?'presque aucun':(k<4?'très peu':(k<10?'peu':(k<40?'beaucoup':'énormément')));
+  [['bH','tH',n.h],['bO','tO',n.o]].forEach(([b,t,k])=>{
+    const pc=k/m*100;$(b).style.width=pc+'%';const e=$(t);e.textContent=w(k);
+    if(pc>=45){e.style.left='10px';e.style.color='#fff';}else{e.style.left='calc('+pc+'% + 8px)';e.style.color='#1f2a37';}
+  });
+  $('maj').innerHTML=Math.abs(p-7)<0.05?"Il y a <b>autant</b> d'ions H⁺ que d'ions HO⁻."
+   :(p<7?"Il y a plus d'ions H⁺ que d'ions HO⁻ : les ions <b style='color:#b3261e'>H⁺ sont majoritaires</b>."
+        :"Il y a plus d'ions HO⁻ que d'ions H⁺ : les ions <b style='color:#2f4fa8'>HO⁻ sont majoritaires</b>.");
+  if(S.probeDown && !S.busyMeasure) lcd(p);
+}
+function drawWater(q){
+  ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.ang);ctx.globalAlpha=q.al*0.9;
+  ctx.fillStyle='#c3cdd8';ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.strokeStyle='#aab6c3';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(-6,-4.5,3.6,0,7);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(6,-4.5,3.6,0,7);ctx.fill();ctx.stroke();
+  ctx.restore();
+  if(q.flash>0){ctx.save();ctx.globalAlpha=q.flash;ctx.strokeStyle='#8a5cd1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,10+(1-q.flash)*14,0,7);ctx.stroke();ctx.restore();}
+}
+function drawIon(q){
+  const H=q.type==='h';ctx.save();ctx.globalAlpha=q.al;
+  ctx.fillStyle=H?'#e8453c':'#2f6fd1';ctx.beginPath();ctx.arc(q.x,q.y,H?9:10.5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold '+(H?9:8.5)+'px system-ui,Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(H?'H⁺':'HO⁻',q.x,q.y+.5);ctx.restore();
+}
+function packLiquid(){
+  const L=parts.filter(q=>!q.dead&&!(q.dying&&q.al<.35)), rad=q=>q.type==='w'?8.6:(q.type==='h'?9.6:10.6);
+  for(let it=0;it<2;it++)for(let i=0;i<L.length;i++){const a=L[i],ra=rad(a);for(let j=i+1;j<L.length;j++){const b=L[j],m=ra+rad(b),dx=b.x-a.x,dy=b.y-a.y;
+    if(dx>m||dx<-m||dy>m||dy<-m)continue;const d=Math.hypot(dx,dy)||.01;if(d>=m)continue;
+    const wa=a.pair?0:1,wb=b.pair?0:1,s=wa+wb;if(!s)continue;const o=(m-d)/s,ux=dx/d,uy=dy/d;
+    a.x-=ux*o*wa;a.y-=uy*o*wa;b.x+=ux*o*wb;b.y+=uy*o*wb;}}
+}
+function frame(){
+  for(const q of parts){
+    if(q.pair){
+      const o=q.pair;const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy)||1;
+      const sp=2.4;q.vx=dx/d*sp;q.vy=dy/d*sp;
+      if(d<14 && q.type==='h'){
+        q.dead=o.dead=true;const w=mkP('w',(q.x+o.x)/2,(q.y+o.y)/2);w.flash=1;parts.push(w);S.water++;$('nW').textContent=S.water;
+      }
+    }else{
+      const s=q.type==='w'?.32:.2;q.vx+=(Math.random()-.5)*s;q.vy+=(Math.random()-.5)*s;q.vx*=.985;q.vy*=.985;
+      const v=Math.hypot(q.vx,q.vy),mx=q.type==='w'?1.1:(q.fast?2:1.1);if(v>mx){q.vx*=mx/v;q.vy*=mx/v;}
+      if(q.fast)q.fast--;
+    }
+    q.x+=q.vx;q.y+=q.vy;q.ang+=q.va;
+    const dx=q.x-CX,dy=q.y-CY,d=Math.hypot(dx,dy),lim=R-13;
+    if(d>lim){const nx=dx/d,ny=dy/d;q.x=CX+nx*lim;q.y=CY+ny*lim;const dot=q.vx*nx+q.vy*ny;if(dot>0){q.vx-=2*dot*nx;q.vy-=2*dot*ny;}}
+    if(q.dying){q.al-=.04;if(q.al<=0)q.dead=true;}else if(q.al<1)q.al=Math.min(1,q.al+.05);
+    if(q.flash>0)q.flash=Math.max(0,q.flash-.015);
+  }
+  parts=parts.filter(q=>!q.dead);
+  // limiter le nombre de molécules d'eau dessinées
+  // liquide compact : les ions prennent la place de molécules d'eau, sans laisser de trou
+  const nI=parts.filter(q=>q.type!=='w'&&!q.dying).length, wT=Math.max(40,WTARGET-Math.round(nI*1.15));
+  const ws=parts.filter(q=>q.type==='w'&&!q.dying);
+  if(ws.length>wT)ws.filter(q=>q.flash===0).slice(0,ws.length-wT).forEach(q=>q.dying=true);
+  else for(let k=ws.length;k<wT;k++){const w=mkP('w');w.al=0;parts.push(w);}
+  packLiquid();
+  ctx.clearRect(0,0,360,360);
+  ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
+  const g=ctx.createRadialGradient(CX-40,CY-50,20,CX,CY,R);g.addColorStop(0,'#f6fbff');g.addColorStop(1,'#dcecf8');ctx.fillStyle=g;ctx.fillRect(0,0,360,360);
+  parts.forEach(q=>{if(q.type==='w')drawWater(q);});
+  parts.forEach(q=>{if(q.type!=='w')drawIon(q);});
+  ctx.restore();
+  ctx.lineWidth=7;ctx.strokeStyle='#8a9bb0';ctx.beginPath();ctx.arc(CX,CY,R+2,0,7);ctx.stroke();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- expérience ---------- */
+const water=$('water'),tint=$('tint'),surf=$('surf');
+function setLevel(v){const y=320-v/100*160;[water,tint].forEach(r=>{r.setAttribute('y',y);r.setAttribute('height',330-y);});surf.setAttribute('y',y-1.5);S.levelY=y;}
+function tintOp(){return S.a/Math.sqrt(S.df);}
+function setTint(o){tint.setAttribute('fill',S.color);tint.setAttribute('opacity',o);}
+(function grads(){const g=$('grad');for(let v=20;v<=100;v+=20){const y=320-v/100*160;el('line',{x1:278,x2:290,y1:y,y2:y},g);el('text',{x:275,y:y+3,stroke:'none','text-anchor':'end'},g,v+' mL');}})();
+function setProbe(tip){const dy=tip-125;$('probe').setAttribute('transform',`translate(0,${dy})`);const top=15+dy;$('cable').setAttribute('d',`M63 190 C63 ${Math.max(4,top-30)} 175 ${Math.max(4,top-50)} 175.5 ${top}`);}
+function lcd(v){$('lcd').textContent=v==null?'--,-':fmt(clamp(v,0,14));}
+function setRod(x,tip){$('rod').setAttribute('transform',`translate(${x},${tip-115})`);}
+function msg(t){$('msg').innerHTML=t;}
+function labels(){
+  let n=S.name;
+  const G=(n=>n+(n>1?' gouttes':' goutte'));const parts2=[];if(S.adds.b)parts2.push(G(S.adds.b)+' de soude');if(S.adds.a)parts2.push(G(S.adds.a)+' d\u2019acide');
+  $('nGB').textContent=S.adds.b;$('nGA').textContent=S.adds.a;
+  $('bkLbl1').textContent=n;$('bkLbl2').textContent=dfTxt(S.df)+(parts2.length?' · + '+parts2.join(', '):'');
+}
+function solLabel(){let n=S.name;const G=n=>n+(n>1?' gouttes':' goutte');if(S.adds.b)n+=' + '+G(S.adds.b)+' de soude';if(S.adds.a)n+=' + '+G(S.adds.a)+' d’acide';return n;}
+// teintes
+IND.forEach((c,i)=>{const d=document.createElement('div');d.style.background=c;d.textContent=i;if(i>=4&&i<=6)d.style.color='#3a3a00';$('chart').appendChild(d);});
+function chartSel(v){[...$('chart').children].forEach((d,i)=>d.classList.toggle('sel',i===v));}
+
+/* ---------- gestion de la solution ---------- */
+const sel=$('sol');
+PRESETS.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name+(p.id==='eau'?'':'');sel.appendChild(o);});
+const oc=document.createElement('option');oc.value='custom';oc.textContent='Solution choisie avec le curseur';sel.appendChild(oc);
+sel.value='vin';
+function clearMeasure(){S.cursorShown=false;drawCursor();$('spot').setAttribute('r',0);chartSel(-1);}
+function raiseProbeNow(){S.probeDown=false;setProbe(125);lcd(null);}
+function setSolution(p){
+  S.name=p.name;S.color=p.color;S.a=p.a;S.df=1;S.adds={b:0,a:0};S.dose=0;S.series++;
+  const C=concFor(p.kind,p.pKa,p.pH);
+  S.acids=p.kind==='acid'?[sp(p.pKa,C)]:[];S.bases=p.kind==='base'?[sp(p.pKa,C)]:[];
+  S.pH=phMix(S.acids,S.bases);
+  raiseProbeNow();clearMeasure();drawHistory();setLevel(100);setTint(tintOp());labels();setIonsPH(S.pH);
+  msg('Choisir l’instrument (papier pH ou pH-mètre), puis cliquer sur <b>Mesurer le pH</b>.');
+}
+function setCustom(p){
+  if(sel.value!=='custom'){sel.value='custom';}
+  S.name='Solution de pH '+fmt(p);S.color='#ffffff';S.a=0;S.df=1;S.adds={b:0,a:0};S.dose=0;S.series++;
+  const kind=p<7?'acid':(p>7?'base':'neutral');
+  const C=concFor(kind,kind==='acid'?STRONG_A:STRONG_B,p);
+  S.acids=kind==='acid'?[sp(STRONG_A,C)]:[];S.bases=kind==='base'?[sp(STRONG_B,C)]:[];
+  S.pH=p;$('spot').setAttribute('r',0);chartSel(-1);drawHistory();setLevel(100);setTint(0);labels();
+  S.cursorShown=true;S.cursorV=p;curL1='pH = '+fmt(p);curL2='solution '+nature(p);drawCursor();
+  setIonsPH(p);
+  msg('Solution choisie avec le curseur : pH = <b>'+fmt(p)+'</b>. Observer les ions. Pour noter le pH dans le tableau, cliquer sur <b>Mesurer le pH</b>.');
+}
+
+/* ---------- boutons ---------- */
+function busy(b){S.busy=b;['measure','dilute','addB','addA','reset','sol','qty','qMinus','qPlus'].forEach(id=>$(id).disabled=b);document.querySelectorAll('#method button').forEach(x=>x.disabled=b);}
+function setMethod(m){
+  S.method=m;document.querySelectorAll('#method button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('meter').style.display=m==='meter'?'':'none';$('paper').style.display=m==='paper'?'':'none';$('chartBox').style.display=m==='paper'?'':'none';
+  raiseProbeNow();$('spot').setAttribute('r',0);chartSel(-1);
+  relayout();
+}
+document.querySelectorAll('#method button').forEach(b=>b.onclick=()=>setMethod(b.dataset.m));
+sel.onchange=()=>{if(sel.value==='custom'){setCustom(S.cursorShown?S.cursorV:7);return;}setSolution(PRESETS.find(p=>p.id===sel.value));};
+$('reset').onclick=()=>{if(sel.value==='custom')setCustom(7);else setSolution(PRESETS.find(p=>p.id===sel.value));S.water=0;$('nW').textContent=0;};
+
+async function placeOnScale(v,l1){
+  const from=S.cursorShown?S.cursorV:7;S.cursorShown=true;curL1=l1;curL2=solLabel()+(S.df>1?' · '+dfTxt(S.df):'');
+  await tween(900,t=>{S.cursorV=from+(v-from)*t;drawCursor();});
+}
+function addRow(instr,txt,v){
+  S.marks.push({n:S.rows.length+1,v:v,txt:txt,lab:solLabel()+(S.df>1?' ('+dfTxt(S.df)+')':''),series:S.series});drawHistory();
+  S.rows.push([S.rows.length+1,solLabel(),S.df===1?'aucune':'×'+S.df.toLocaleString('fr-FR'),instr,txt,nature(v)]);
+  renderRows();
+}
+function renderRows(){
+  relayout();
+  const tb=$('tbody');tb.innerHTML='';
+  if(!S.rows.length){tb.innerHTML='<tr><td colspan="6" style="color:#647184">Aucune mesure pour l’instant.</td></tr>';return;}
+  S.rows.forEach(r=>{const tr=document.createElement('tr');r.forEach((c,i)=>{const td=document.createElement('td');td.textContent=c;if(i===5)td.className='nat-'+c;tr.appendChild(td);});tb.appendChild(tr);});
+  relayout();
+}
+$('clearT').onclick=()=>{S.rows=[];S.marks=[];renderRows();drawHistory();};
+
+$('measure').onclick=async()=>{
+  if(S.busy)return;busy(true);
+  if(S.method==='paper'){
+    $('spot').setAttribute('r',0);chartSel(-1);$('rod').style.display='';
+    const surfY=S.levelY+28;
+    setRod(250,120);msg('On plonge un agitateur en verre propre dans la solution…');
+    await tween(700,t=>setRod(250,120+t*(surfY-120)));await sleep(250);
+    await tween(600,t=>setRod(250,surfY-t*(surfY-120)));
+    msg('…puis on dépose une goutte de solution sur le papier pH.');
+    await tween(800,t=>setRod(250+t*140,120));
+    await tween(500,t=>setRod(390,120+t*192));
+    $('spot').setAttribute('fill',colorAt(S.pH));
+    await tween(700,t=>$('spot').setAttribute('r',t*9));await sleep(200);
+    await tween(500,t=>setRod(390,312-t*192));$('rod').style.display='none';
+    const v=clamp(Math.round(S.pH),0,14);chartSel(v);
+    msg('On compare la couleur du papier à l’échelle de teintes : <b>pH ≈ '+v+'</b> (valeur approchée). La solution est <b>'+nature(v)+'</b>.');
+    await placeOnScale(v,'pH ≈ '+v+'  (papier pH)');
+    addRow('papier pH',String(v),v);
+  }else{
+    S.busyMeasure=true;
+    if(!S.probeDown){msg('On plonge l’électrode du pH-mètre dans la solution…');await tween(900,t=>setProbe(125+t*170));S.probeDown=true;}
+    const target=Math.round(S.pH*10)/10;msg('On attend que la valeur affichée se stabilise…');
+    await tween(1500,t=>lcd(7+(target-7)*t+(1-t)*(Math.random()-.5)*.8),t=>t);
+    lcd(target);S.busyMeasure=false;
+    msg('Le pH-mètre indique <b>pH = '+fmt(target)+'</b>. La solution est <b>'+nature(target)+'</b>.');
+    await placeOnScale(target,'pH = '+fmt(target)+'  (pH-mètre)');
+    addRow('pH-mètre',fmt(target),target);
+  }
+  busy(false);
+};
+
+$('dilute').onclick=async()=>{
+  if(S.busy)return;
+  if(S.df>=1e8){msg('La solution est déjà très diluée : son pH est pratiquement celui de l’eau pure.');return;}
+  busy(true);
+  if(S.probeDown){msg('On sort l’électrode et on la rince à l’eau distillée.');await tween(600,t=>setProbe(295-170*t));raiseProbeNow();}
+  $('spot').setAttribute('r',0);chartSel(-1);S.cursorShown=false;drawCursor();
+  msg('On garde seulement <b>10 mL</b> de solution dans le bécher…');
+  await tween(1000,t=>setLevel(100-90*t));
+  $('pissette').style.display='';
+  msg('…et on ajoute <b>90 mL d’eau distillée</b> : la solution est diluée 10 fois.');
+  const p0=S.pH,a0=tintOp();S.df*=10;S.dose=0;
+  S.acids.forEach(s=>s.C/=10);S.bases.forEach(s=>s.C/=10);
+  const p1=phMix(S.acids,S.bases),a1=tintOp();
+  await tween(1800,t=>{setLevel(10+90*t);$('stream').setAttribute('y2',S.levelY);setTint(a0+(a1-a0)*t);setIonsPH(p0+(p1-p0)*t);});
+  $('pissette').style.display='none';S.pH=p1;setIonsPH(p1);labels();
+  const dir=Math.abs(p0-7)<0.05?'Le pH ne change pas : l’eau pure diluée reste de l’eau pure.':(p0<7?'Il y a moins d’ions H⁺ dans le même volume.':'Il y a moins d’ions HO⁻ dans le même volume.');
+  msg('La solution est '+dfTxt(S.df)+'. '+dir+' <b>Mesurer à nouveau le pH.</b>');
+  busy(false);
+};
+
+async function addReagent(kind){
+  if(S.busy)return;busy(true);
+  const isB=kind==='b';
+  $('spot').setAttribute('r',0);chartSel(-1);if(!S.probeDown){S.cursorShown=false;drawCursor();}
+  if(!S.dose){let tot=0;S.acids.forEach(s=>tot+=s.C);S.bases.forEach(s=>tot+=s.C);S.dose=0.05*Math.max(tot,4e-4);}
+  const N=+$('qty').value,G=(n=>n+(n>1?' gouttes':' goutte'));
+  // compte-gouttes
+  $('dropLbl').textContent=isB?'Soude':'Acide chlorhydrique';$('dropLbl').setAttribute('fill',isB?'#1f4f9e':'#a52a22');
+  $('dropper').style.display='';const dg=$('drops');dg.innerHTML='';
+  msg(isB?'On ajoute <b>'+G(N)+' de soude</b> (solution basique) : elle apporte des ions HO⁻.':'On ajoute <b>'+G(N)+' d\u2019acide chlorhydrique</b> (solution acide) : il apporte des ions H⁺.');
+  for(let k=0;k<Math.min(N,6);k++){const d=el('circle',{cx:240,cy:102,r:4,fill:'#bfe0f5',stroke:'#7aa7c7'},dg);await tween(380,t=>d.setAttribute('cy',102+t*(S.levelY-102)),t=>t*t);d.remove();}
+  $('dropper').style.display='none';
+  // chimie
+  const p0=S.pH;
+  if(isB)S.bases.push(sp(STRONG_B,S.dose*N));else S.acids.push(sp(STRONG_A,S.dose*N));
+  if(isB)S.adds.b+=N;else S.adds.a+=N;
+  const p1=phMix(S.acids,S.bases);
+  const n0=nIons(p0),n1=nIons(p1);
+  const mine=isB?'o':'h',other=isB?'h':'o';
+  const avail=freeOf(other);
+  const drop=isB?(n0.h-n1.h):(n0.o-n1.o);
+  const pairs=Math.min(avail.length,Math.max(Math.min(N,8),drop));
+  const extra=Math.max(0,(isB?n1.o-n0.o:n1.h-n0.h));
+  const newbies=[];
+  for(let k=0;k<pairs+extra;k++){const x=CX+(Math.random()-.5)*200,y=CY-R+40+Math.random()*30;const q=mkP(mine,x,y);q.vy=1.4+Math.random()*1.2;q.vx=(Math.random()-.5)*1.6;q.fast=90;parts.push(q);newbies.push(q);}
+  await sleep(450);
+  const shuffled=avail.sort(()=>Math.random()-.5);
+  for(let k=0;k<pairs;k++){const a=shuffled[k],b=newbies[k];a.pair=b;b.pair=a;}
+  $('eq').classList.remove('flash');void $('eq').offsetWidth;$('eq').classList.add('flash');
+  $('reacMsg').innerHTML=(isB?'Les ions HO⁻ apportés rencontrent les ions H⁺':'Les ions H⁺ apportés rencontrent les ions HO⁻')+' : ils réagissent et forment des molécules d’eau.';
+  await tween(2000,t=>{S.pH=p0+(p1-p0)*t;ionInfo(S.pH);});
+  // terminer les paires restantes
+  parts.forEach(q=>{if(q.pair&&!q.dead){q.pair=null;}});
+  S.pH=p1;setIonsPH(p1);labels();
+  let txt='Le pH passe de '+fmt(p0)+' à '+fmt(p1)+'. ';
+  if(isB){
+    if(p0<7&&p1<6.95)txt+='Des ions H⁺ ont disparu : la solution est moins acide, son pH se rapproche de 7.';
+    else if(p0<7.05&&p1>7.05)txt+='Il n’y a plus assez d’ions H⁺ pour réagir : les ions HO⁻ deviennent majoritaires, la solution est devenue <b>basique</b>.';
+    else if(Math.abs(p1-7)<0.05)txt+='La solution est maintenant <b>neutre</b>.';
+    else txt+='La solution était déjà basique : on ajoute encore des ions HO⁻, le pH augmente.';
+  }else{
+    if(p0>7&&p1>7.05)txt+='Des ions HO⁻ ont disparu : la solution est moins basique, son pH se rapproche de 7.';
+    else if(p0>6.95&&p1<6.95)txt+='Il n’y a plus assez d’ions HO⁻ pour réagir : les ions H⁺ deviennent majoritaires, la solution est devenue <b>acide</b>.';
+    else if(Math.abs(p1-7)<0.05)txt+='La solution est maintenant <b>neutre</b>.';
+    else txt+='La solution était déjà acide : on ajoute encore des ions H⁺, le pH diminue.';
+  }
+  $('reacMsg').innerHTML+=' '+txt;
+  if(S.probeDown){S.cursorShown=true;curL1='pH = '+fmt(p1)+'  (pH-mètre)';curL2=solLabel();S.cursorV=p1;drawCursor();}
+  msg(S.probeDown?'Le pH-mètre suit l’évolution du pH pendant la réaction. Cliquer sur <b>Mesurer le pH</b> pour noter la valeur dans le tableau.':'La solution a changé : cliquer sur <b>Mesurer le pH</b> pour mesurer à nouveau et noter la valeur dans le tableau.');
+  busy(false);
+}
+function qtyShow(){const n=+$('qty').value;$('qtyV').textContent=n+(n>1?' gouttes':' goutte');}
+$('qty').oninput=qtyShow;
+$('qMinus').onclick=()=>{$('qty').value=Math.max(1,+$('qty').value-1);qtyShow();};
+$('qPlus').onclick=()=>{$('qty').value=Math.min(40,+$('qty').value+1);qtyShow();};
+$('addB').onclick=()=>addReagent('b');
+$('addA').onclick=()=>addReagent('a');
+
+/* ---------- démarrage ---------- */
+applyVis();setMethod('paper');setProbe(125);setSolution(PRESETS.find(p=>p.id==='vin'));
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

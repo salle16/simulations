@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ébullition de l'eau – expérience animée</title>
+<link href="fonts-eau.css" rel="stylesheet"><style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+    --liq:#3b82f6; --liq-soft:#dbeafe;
+    --mix:#8b5cf6; --mix-soft:#ede9fe;
+    --sol:#0891b2; --sol-soft:#cffafe;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:22px 28px 6px;max-width:1280px;margin:0 auto}
+  h1{margin:0;font-size:clamp(1.3rem,2.4vw,1.9rem);font-weight:800;letter-spacing:-.01em}
+  h1 span{color:var(--liq)}
+  header p{margin:4px 0 0;color:var(--muted)}
+  .main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(380px,1.4fr);gap:18px;padding:16px 28px;max-width:1280px;margin:0 auto}
+  @media (max-width:920px){.main{grid-template-columns:1fr;padding:12px}}
+  .card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);padding:16px 18px}
+  .card h2{margin:0 0 8px;font-size:1rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+  svg{display:block;width:100%;height:auto}
+  .state{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin-top:10px;transition:background .4s,color .4s}
+  .state .dot{width:14px;height:14px;border-radius:50%;flex:none;transition:background .4s}
+  .state .name{font-weight:800;font-size:1.15rem}
+  .state .sub{font-size:.9rem;opacity:.85}
+  .bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:6px;width:180px}
+  .bar i{display:block;height:100%;width:0;background:#0284c7;transition:width .1s}
+  .micro{margin-top:14px}
+  .mesures{margin-top:14px}
+  .mesures table{border-collapse:collapse;width:100%;margin-bottom:8px;table-layout:fixed;font-family:'JetBrains Mono',monospace;font-size:.78rem}
+  .mesures th,.mesures td{border:1px solid #cbd5e1;text-align:center;padding:4px 1px;height:26px}
+  .mesures th{background:#f1f5f9;font-family:'Nunito',sans-serif;font-weight:800;width:62px;font-size:.8rem}
+  .mesures tr.t td{background:#f8fafc;color:#475569}
+  .mesures tr.T td{font-weight:700;transition:background .4s}
+  .mesures td.new{background:var(--c);color:#fff}
+  .conclu{margin-top:12px;padding:12px 16px;border-radius:12px;background:#f8fafc;border-left:5px solid #9333ea;font-size:1.05rem;line-height:1.45;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+  .conclu.show{opacity:1;transform:none;transition:opacity .8s 2.6s,transform .8s 2.6s}
+  .sign{text-align:right;font-weight:800;font-size:1.25rem;color:#1e293b;margin-top:10px}
+  .microTxt{font-weight:700;margin:-2px 0 8px;color:#334155}
+  .micro canvas{width:100%;height:auto;aspect-ratio:5/2;border-radius:14px;display:block;transition:background .5s}
+  .explain{margin-top:12px;font-size:1rem;line-height:1.45;min-height:3em}
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;max-width:1280px;margin:0 auto 8px}
+  .controls .card{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%}
+  button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;transition:transform .1s,background .2s}
+  button:active{transform:scale(.97)}
+  #play{background:var(--liq);color:#fff;min-width:130px}
+  #play:hover{background:#2563eb}
+  #reset{background:#e2e8f0;color:var(--ink)}
+  .speed{display:flex;gap:4px;background:#eef2f7;border-radius:12px;padding:4px}
+  .speed button{padding:6px 12px;background:transparent;color:var(--muted)}
+  .speed button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .scrub{flex:1;min-width:220px;display:flex;align-items:center;gap:10px}
+  input[type=range]{flex:1;accent-color:var(--liq)}
+  .time{font-family:'JetBrains Mono',monospace;font-weight:700;min-width:84px;text-align:right}
+  label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;cursor:pointer}
+  footer{max-width:1280px;margin:0 auto;padding:0 28px 24px;color:var(--muted);font-size:.85rem}
+  .fade{transition:opacity .6s}
+
+  /* ---- mise en page compacte + panneaux masquables ---- */
+  header{padding:14px 20px 2px;max-width:1180px}
+  h1{font-size:clamp(1.15rem,2vw,1.55rem)}
+  header p{font-size:.92rem}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 20px 6px;max-width:1180px;margin:0 auto}
+  .topbar .card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px}
+  .topbar button#play,.topbar button#reset{padding:8px 14px}
+  .toggles{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;border-top:1px solid var(--line);padding-top:8px;font-size:.9rem;color:var(--muted);font-weight:700}
+  .chip{font:inherit;font-size:.88rem;font-weight:800;border-radius:999px;padding:5px 12px;border:1.5px solid #cbd5e1;background:#fff;color:#94a3b8;cursor:pointer}
+  .chip::before{content:'○ '}
+  .chip.on{background:#eff6ff;border-color:#3b82f6;color:#1d4ed8}
+  .chip.on::before{content:'● '}
+  .main{display:flex;gap:14px;align-items:flex-start;padding:6px 20px 10px;max-width:1180px;margin:0 auto}
+  .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:14px}
+  #colR{flex-grow:1.3}
+  .col.empty,[data-panel].hidden{display:none}
+  @media (max-width:860px){.main{flex-direction:column;align-items:stretch;padding:6px 10px}.col{width:100%}}
+  .card{padding:12px 14px;border-radius:16px}
+  .card h2{font-size:.85rem;margin-bottom:6px}
+  #scene{max-height:330px;margin:0 auto}
+  #graph{max-width:560px;margin:0 auto}
+  .micro canvas{max-width:560px;margin:0 auto}
+  #scene{max-height:300px}
+  .endbar .conclu{max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;margin-top:0}
+  .endbar .conclu.show{max-height:220px;padding-top:12px;padding-bottom:12px;margin-top:4px;transition:opacity .8s 2.6s,transform .8s 2.6s,max-height .01s 2.6s,padding .01s 2.6s}
+  .micro{margin-top:0}
+  .state{margin-top:0}
+  .explain{margin-top:8px;font-size:.95rem}
+  .mesures{margin-top:0}
+  .endbar{max-width:1180px;margin:0 auto;padding:0 20px 6px}
+  .endbar .conclu{margin-top:4px}
+  footer{max-width:1180px;padding:4px 20px 18px}
+  .titlerow{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+  .room{font-weight:700;font-size:.95rem;color:#245fa8;background:#e7eefc;border:1px solid #c7d7f7;border-radius:999px;padding:3px 12px;white-space:nowrap}
+  /* deux panneaux seulement (ex. expérience + particules) : toujours côte à côte, en grand */
+  .main.duo{flex-direction:row!important;align-items:stretch;max-width:none;padding:6px 20px 10px}
+  .main.duo .col{width:auto;flex:1 1 0}
+  .main.duo .col>section:not(.hidden){flex:1;display:flex;flex-direction:column;justify-content:center}
+  .main.duo #scene{max-height:calc(100vh - 250px);width:100%}
+  .main.duo .micro canvas{max-width:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="titlerow"><h1>L'<span>ébullition</span> de l'eau</h1><span class="room">Salle 16</span></div>
+  <p>On chauffe de l'eau dans un bécher et on relève la température toutes les minutes.</p>
+</header>
+
+<div class="topbar">
+  <div class="card">
+    <button id="play">▶ Lancer</button>
+    <button id="reset">↺ Recommencer</button>
+    <div class="speed" id="speed">
+      <button data-s="0.5">×½</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button>
+    </div>
+    <div class="scrub">
+      <input type="range" id="slider" min="0" max="20" step="0.01" value="0" aria-label="Temps">
+      <span class="time" id="tlabel">0,0 min</span>
+    </div>
+    <div class="toggles">Afficher :
+      <button class="chip" data-p="exp">L'expérience</button>
+      <button class="chip" data-p="steps">Étapes</button>
+      <button class="chip" data-p="table">Tableau de mesures</button>
+      <button class="chip" data-p="graph">Courbe</button>
+      <button class="chip" data-p="micro">Particules</button>
+    </div>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div class="col" id="colL">
+    <section class="card" data-panel="exp">
+      <h2>L'expérience</h2>
+      <svg id="scene" viewBox="0 0 400 440" aria-label="Montage expérimental">
+      <defs>
+        <clipPath id="beakerClip"><path d="M112,150 L112,336 Q112,352 128,352 L272,352 Q288,352 288,336 L288,150 Z"/></clipPath>
+        <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#3b82f6"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="50%" cy="0%" r="70%">
+          <stop offset="0" stop-color="#f97316" stop-opacity=".9"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Chronomètre -->
+      <text x="70" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">CHRONOMÈTRE</text>
+      <rect x="10" y="20" width="120" height="52" rx="10" fill="#0f172a"/>
+      <text id="chrono" x="70" y="55" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" fill="#fbbf24">00:00</text>
+
+      <!-- Thermomètre -->
+      <text x="322" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">THERMOMÈTRE</text>
+      <rect x="255" y="20" width="135" height="52" rx="10" fill="#0f172a"/>
+      <text id="thermo" x="322" y="55" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" fill="#6ee7b7">20 °C</text>
+      <path d="M255,46 C225,46 205,20 200,30" fill="none" stroke="#334155" stroke-width="2.5"/>
+
+      <!-- vapeur au-dessus du bécher -->
+      <g id="vapor" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" opacity="0"></g>
+
+      <!-- Bécher : eau -->
+      <g clip-path="url(#beakerClip)">
+        <rect x="110" y="150" width="180" height="210" fill="rgba(255,255,255,.6)"/>
+        <rect id="water" x="110" y="200" width="180" height="160" fill="url(#waterGrad)" opacity=".85"/>
+        <g id="bubbles" fill="rgba(255,255,255,.55)" stroke="#e0f2fe" stroke-width="1.2"></g>
+      </g>
+      <!-- sonde -->
+      <rect x="197" y="26" width="6" height="292" rx="3" fill="#64748b"/>
+      <rect x="197" y="304" width="6" height="16" rx="3" fill="#334155"/>
+      <!-- Bécher : verre -->
+      <path d="M106,146 L112,150 L112,336 Q112,352 128,352 L272,352 Q288,352 288,336 L288,150 L294,146" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/>
+      <g stroke="#94a3b8" stroke-width="1.5"><line x1="270" y1="190" x2="285" y2="190"/><line x1="276" y1="230" x2="285" y2="230"/><line x1="270" y1="270" x2="285" y2="270"/><line x1="276" y1="310" x2="285" y2="310"/></g>
+
+      <!-- plaque chauffante -->
+      <rect id="plateGlow" x="90" y="330" width="220" height="40" fill="url(#glow)" opacity="0"/>
+      <rect x="96" y="354" width="208" height="12" rx="4" fill="#475569"/>
+      <rect id="plateTop" x="104" y="352" width="192" height="5" rx="2" fill="#94a3b8"/>
+      <rect x="86" y="366" width="228" height="40" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="270" cy="386" r="9" fill="#fff" stroke="#64748b" stroke-width="2"/>
+      <line x1="270" y1="386" x2="276" y2="380" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="120" cy="386" r="5" fill="#ef4444"/>
+      <text x="134" y="390" font-size="11" font-weight="700" fill="#475569">chauffage</text>
+
+      <!-- étiquette contenu -->
+      <line x1="60" y1="118" x2="150" y2="270" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle cx="150" cy="270" r="3" fill="#94a3b8"/>
+      <rect id="tagBox" x="4" y="96" width="132" height="28" rx="14" fill="#ffedd5"/>
+      <text id="tag" x="70" y="115" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">Eau liquide</text>
+
+      <text x="200" y="428" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">Plaque chauffante allumée pendant toute l'expérience</text>
+    </svg>
+    </section>
+    <section class="card" data-panel="steps">
+      <h2>Étapes</h2>
+      <div class="state" id="stateBox">
+      <div class="dot" id="stateDot"></div>
+      <div>
+        <div class="name" id="stateName">Liquide</div>
+        <div class="sub" id="stateSub">Ébullition : non</div>
+        <div class="bar"><i id="iceBar"></i></div>
+      </div>
+    </div>
+      <div class="explain" id="explain"></div>
+    </section>
+    <section class="card mesures" data-panel="table">
+      <h2>Tableau de mesures</h2>
+      <div id="tables"></div>
+    </section>
+  </div>
+  <div class="col" id="colR">
+    <section class="card" data-panel="graph">
+      <h2>Courbe d'ébullition de l'eau</h2>
+      <svg id="graph" viewBox="0 0 580 430" aria-label="Courbe température en fonction du temps"></svg>
+    </section>
+    <section class="card micro" data-panel="micro">
+      <h2>Ce qui se passe à l'échelle des particules</h2>
+      <div id="microTxt" class="microTxt"></div>
+      <canvas id="micro" width="800" height="400" style="aspect-ratio:2/1"></canvas>
+    </section>
+  </div>
+</div>
+<div class="endbar">
+  <div class="conclu" id="conclu"><b>Conclusion :</b> la température d'ébullition de l'eau est de <b>100 °C</b>. Il y a un palier de température : l'eau utilisée est donc <b>pure</b>.</div>
+</div>
+<footer>Astuce : faites glisser le curseur pour revenir à n'importe quel instant de l'expérience. Valeurs typiques pour de l'eau pure sous pression atmosphérique normale.</footer>
+
+<script>
+(function(){
+const T0=20, Tinf=130, Teb=100, t1=8, tEnd=20;
+const k1=Math.log((Tinf-T0)/(Tinf-Teb))/t1;
+const SEC_PER_MIN=2.5;
+const COL={liq:'#ea580c',gas:'#dc2626'};
+function temp(t){ return t<t1 ? Tinf-(Tinf-T0)*Math.exp(-k1*t) : Teb; }
+function vap(t){ return t<t1?0 : (t-t1)/(tEnd-t1); }      // avancement de l'ébullition (0 → 1)
+const fr=(x,d=1)=>x.toFixed(d).replace('.',',').replace('-','−');
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const clamp=v=>Math.max(0,Math.min(1,v));
+
+/* ---------- graphique ---------- */
+const G=document.getElementById('graph');
+const L=62,R=560,TOP=50,BOT=370, Ymin=0,Ymax=110;
+const X=t=>L+(t/tEnd)*(R-L), Y=T=>TOP+(Ymax-T)/(Ymax-Ymin)*(BOT-TOP);
+const zones=[
+  {a:0,b:t1,c:COL.liq,name:'LIQUIDE'},
+  {a:t1,b:tEnd,c:COL.gas,name:'LIQUIDE + GAZ'}];
+const zoneEls=zones.map(z=>{
+  z.tint=el('rect',{x:X(z.a),y:TOP,width:X(z.b)-X(z.a),height:BOT-TOP,fill:z.c,opacity:0},G);
+  const g=el('g',{class:'fade',opacity:0},G);
+  const cx=(X(z.a)+X(z.b))/2;
+  el('rect',{x:cx-(z.name.length*4.3+14),y:TOP-34,width:z.name.length*8.6+28,height:24,rx:12,fill:z.c},g);
+  const tx=el('text',{x:cx,y:TOP-17,'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#fff','letter-spacing':'.04em'},g); tx.textContent=z.name;
+  return g;});
+for(let T=Ymin;T<=Ymax;T+=5){
+  el('line',{x1:L,x2:R,y1:Y(T),y2:Y(T),stroke:T===100?'#94a3b8':'#e2e8f0','stroke-width':T===100?1.4:1},G);
+  if(T%10===0){const tx=el('text',{x:L-8,y:Y(T)+4,'text-anchor':'end','font-size':12,fill:'#64748b','font-family':'JetBrains Mono, monospace'},G);tx.textContent=T;}
+}
+for(let t=0;t<=tEnd;t+=1){
+  el('line',{x1:X(t),x2:X(t),y1:TOP,y2:BOT,stroke:'#eef2f7'},G);
+  if(t%2===0){const tx=el('text',{x:X(t),y:BOT+18,'text-anchor':'middle','font-size':12,fill:'#64748b','font-family':'JetBrains Mono, monospace'},G);tx.textContent=t;}
+}
+el('line',{x1:L,x2:R+8,y1:BOT,y2:BOT,stroke:'#334155','stroke-width':1.6},G);
+el('line',{x1:L,x2:L,y1:BOT,y2:TOP-6,stroke:'#334155','stroke-width':1.6},G);
+let tx=el('text',{x:(L+R)/2,y:BOT+42,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#334155'},G);tx.textContent='Temps t (min)';
+tx=el('text',{x:16,y:(TOP+BOT)/2,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#334155',transform:`rotate(-90 16 ${(TOP+BOT)/2})`},G);tx.textContent='Température T (°C)';
+const vline=el('line',{x1:X(t1),x2:X(t1),y1:TOP-6,y2:BOT,stroke:'#475569','stroke-width':2,'stroke-dasharray':'6 6',opacity:0},G);
+const plat=el('g',{class:'fade',opacity:0},G);
+const px=X(14);
+el('rect',{x:px-125,y:Y(100)+40,width:250,height:30,rx:8,fill:'#fff',stroke:COL.gas,'stroke-width':1.5},plat);
+tx=el('text',{x:px,y:Y(100)+60,'text-anchor':'middle','font-size':12.5,'font-weight':800,fill:COL.gas},plat);tx.textContent='Palier : T = 100 °C (ébullition)';
+el('path',{d:`M${px},${Y(100)+40} L${px},${Y(100)+10}`,stroke:COL.gas,'stroke-width':1.5},plat);
+let fullD='M'+X(0)+','+Y(temp(0));
+for(let s=0.05;s<=tEnd+1e-9;s+=0.05)fullD+=' L'+X(s).toFixed(1)+','+Y(temp(s)).toFixed(1);
+const curve=el('path',{d:fullD,pathLength:1,fill:'none',stroke:'#1e293b','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':1,'stroke-dashoffset':1},G);
+const dotsG=el('g',{},G);
+let dots=[], curveShown=false, lastN=-1;
+const cells=[];
+(function(){
+  const STEP=1, box=document.getElementById('tables'), NPTS=Math.round(tEnd/STEP)+1, PER=11;
+  for(let b=0;b<NPTS;b+=PER){
+    const tb=document.createElement('table');
+    const r1=tb.insertRow(); r1.className='t'; const r2=tb.insertRow(); r2.className='T';
+    r1.innerHTML='<th>t (min)</th>'; r2.innerHTML='<th>T (°C)</th>';
+    for(let i=b;i<b+PER;i++){
+      const c1=r1.insertCell(), c2=r2.insertCell();
+      if(i<NPTS){c1.textContent=i;cells.push(c2);} else {c1.style.border='0';c1.style.background='transparent';c2.style.border='0';}
+    }
+    box.appendChild(tb);
+  }
+})();
+
+/* ---------- bulles et vapeur dans le bécher ---------- */
+const bubG=document.getElementById('bubbles'), vapG=document.getElementById('vapor');
+let bubbles=[];
+const wisps=[0,1,2].map(i=>({el:el('path',{},vapG),ph:i*2.1,x:160+i*40}));
+function waterTop(t){ return 200+14*vap(t); }   // le niveau baisse un peu pendant l'ébullition
+function stepScene(t,dt){
+  const T=temp(t), wt=waterTop(t);
+  // petites bulles (frémissement) à partir de 75 °C, grosses bulles à 100 °C
+  const rate = T>=100 ? 26 : T>75 ? (T-75)/25*6 : 0;
+  if(Math.random()<rate*dt){
+    const big=T>=100;
+    bubbles.push({x:125+Math.random()*150,y:345,r:big?3+Math.random()*3:1.5+Math.random()*1.5,vy:big?60+Math.random()*40:25,big,life:big?99:0.6+Math.random()*0.6,
+      el:el('circle',{},bubG)});
+  }
+  bubbles=bubbles.filter(b=>{
+    b.y-=b.vy*dt; b.life-=dt; if(b.big) b.r=Math.min(14,b.r+dt*5);
+    b.x+=Math.sin(b.y/9)*0.4;
+    if(b.y-b.r<wt||b.life<=0){b.el.remove();return false;}
+    b.el.setAttribute('cx',b.x);b.el.setAttribute('cy',b.y);b.el.setAttribute('r',b.r);return true;});
+  // vapeur
+  vapG.setAttribute('opacity',T>=100?0.8:T>90?(T-90)/10*0.4:0);
+  const now=performance.now()/1000;
+  wisps.forEach(w=>{const y0=wt-20,a=now*1.4+w.ph;
+    w.el.setAttribute('d',`M${w.x},${y0} C${w.x+14*Math.sin(a)},${y0-30} ${w.x-14*Math.sin(a+1)},${y0-60} ${w.x+8*Math.sin(a+2)},${y0-95}`);});
+}
+
+/* ---------- particules ---------- */
+// Bécher dessiné au centre. Liquide : particules très proches, tassées au fond, qui glissent lentement.
+// Gaz (vapeur d'eau) : les particules quittent le liquide, sortent du bécher et se dispersent partout,
+// très éloignées les unes des autres et rapides.
+const cv=document.getElementById('micro'), ctx=cv.getContext('2d');
+const W=800,H=400, BX0=255, BX1=545, PBOT=388, PRIM=150;
+const RL=28.5, N=48, parts=[];
+for(let i=0;i<N;i++){
+  parts.push({x:BX0+20+Math.random()*(BX1-BX0-40), y:PBOT-20-Math.random()*150, vx:0,vy:0,ang:Math.random()*6.28,va:0,gas:false,sz:0.92+Math.random()*0.18,off:0});
+}
+// surface du liquide plane et horizontale : sa hauteur dépend du nombre de particules restées liquides
+const AREA=RL*RL*0.95;     // place occupée par une particule (empilement compact)
+function surfaceY(){ const nl=parts.filter(p=>!p.gas).length; return PBOT-nl*AREA/(BX1-BX0)+RL*0.5; }
+function liquidTop(){ return surfaceY(); }
+function stepMicro(t){
+  const T=temp(t);
+  const agit=0.4+(T-T0)/(Teb-T0)*0.8;
+  // nombre de particules passées à l'état gazeux (augmente pendant l'ébullition)
+  const target=Math.round(0.45*vap(t)*N);
+  let ng=parts.filter(p=>p.gas).length;
+  while(ng<target){ // la particule la plus haute du liquide s'échappe
+    let best=null; for(const p of parts) if(!p.gas&&(!best||p.y<best.y)) best=p;
+    best.gas=true; const a=-Math.PI/2+(Math.random()-.5)*1.2; best.vx=Math.cos(a)*5; best.vy=Math.sin(a)*5; ng++;
+  }
+  while(ng>target){ // retour en arrière avec le curseur
+    const p=parts.find(q=>q.gas); p.gas=false; p.x=BX0+30+Math.random()*(BX1-BX0-60); p.y=liquidTop()-20; p.vx=p.vy=0; ng--;
+  }
+  const top=liquidTop();
+  for(const p of parts){
+    if(p.gas){
+      p.vx+=(Math.random()-.5)*0.6; p.vy+=(Math.random()-.5)*0.6;
+      const sp=Math.hypot(p.vx,p.vy)||1, v=Math.max(3.5,Math.min(6,sp)); p.vx*=v/sp; p.vy*=v/sp;
+      const ox=p.x, oy=p.y; p.x+=p.vx; p.y+=p.vy;
+      const m=22;
+      if(p.x<m){p.x=m;p.vx=Math.abs(p.vx);} if(p.x>W-m){p.x=W-m;p.vx=-Math.abs(p.vx);}
+      if(p.y<m){p.y=m;p.vy=Math.abs(p.vy);} if(p.y>H-m){p.y=H-m;p.vy=-Math.abs(p.vy);}
+      // parois du bécher (verre) : on rebondit dessus, on peut passer par le haut
+      if(p.y>PRIM-6){
+        for(const wx of [BX0-4,BX1+4]){
+          if((ox-wx)*(p.x-wx)<=0 || Math.abs(p.x-wx)<15){ p.x=ox<wx?wx-15:wx+15; p.vx=-p.vx; }
+        }
+        if(p.x>BX0&&p.x<BX1&&p.y>top-26){ p.y=top-26; p.vy=-Math.abs(p.vy); }
+        if((p.x<BX0-4||p.x>BX1+4)&&p.y>PBOT-10){ p.y=PBOT-10; p.vy=-Math.abs(p.vy); }
+      }
+    } else {
+      p.vx+=(Math.random()-.5)*2*agit+(Math.random()-.5)*0.8; p.vy+=(Math.random()-.5)*2*agit+0.2;
+      p.vx*=0.88; p.vy*=0.88;
+      const sp=Math.hypot(p.vx,p.vy), mx=0.9*agit+0.3; if(sp>mx){p.vx*=mx/sp;p.vy*=mx/sp;}
+      p.x+=p.vx; p.y+=p.vy;
+    }
+  }
+  const surf=surfaceY();
+  // liquide : les particules se touchent presque ; gaz : elles s'écartent beaucoup
+  for(let it=0;it<6;it++){
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+      const a=parts[i],b=parts[j]; if(a.gas!==b.gas&&it>0) continue;
+      const rl=(a.gas&&b.gas)?60:RL*(a.sz+b.sz)/2;   // tailles d'encombrement un peu différentes : évite un rangement trop régulier (aspect solide)
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01;
+      if(d<rl){const ux=dx/d,uy=dy/d;
+        if(a.gas&&b.gas){a.vx-=ux*.3;a.vy-=uy*.3;b.vx+=ux*.3;b.vy+=uy*.3;}
+        else {const wa=a.gas?0.1:1, wb=b.gas?0.1:1, o=(rl-d)/(wa+wb); a.x-=ux*o*wa;a.y-=uy*o*wa;b.x+=ux*o*wb;b.y+=uy*o*wb;}}
+    }
+    for(const p of parts){ if(p.gas) continue; const m=15;
+      if(p.x<BX0+m){p.x=BX0+m;p.vx=Math.abs(p.vx)*.5;} if(p.x>BX1-m){p.x=BX1-m;p.vx=-Math.abs(p.vx)*.5;}
+      if(p.y>PBOT-m){p.y=PBOT-m;p.vy=-Math.abs(p.vy)*.5;}
+      if(p.y<surf+p.off){p.y=surf+p.off;p.vy=Math.abs(p.vy)*.3;} }
+  }
+  for(const p of parts){ p.va+=(Math.random()-.5)*(p.gas?0.15:0.03*agit); p.va*=0.95; p.ang+=p.va; }
+}
+function drawMicro(t){
+  const z= t<t1?zones[0]:zones[1];
+  const prog=clamp((t-z.a)/(z.b-z.a));
+  const rgb=[1,3,5].map(i=>parseInt(z.c.slice(i,i+2),16)), a=0.05+0.22*prog;
+  cv.style.background=`linear-gradient(rgba(${rgb},${a}),rgba(${rgb},${a})),#fff`;
+  ctx.clearRect(0,0,W,H);
+  // modèle particulaire : pas de fond coloré pour le liquide,
+  // ce sont les particules elles-mêmes qui constituent le liquide.
+  ctx.strokeStyle='#64748b'; ctx.lineWidth=4; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(BX0-4,PRIM); ctx.lineTo(BX0-4,PBOT+4); ctx.lineTo(BX1+4,PBOT+4); ctx.lineTo(BX1+4,PRIM); ctx.stroke();
+  for(const p of parts){
+    for(const s of [-0.92,0.92]){
+      const hx=p.x+Math.cos(p.ang+s)*13, hy=p.y+Math.sin(p.ang+s)*13;
+      ctx.beginPath();ctx.arc(hx,hy,7,0,6.283);ctx.fillStyle='#f8fafc';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(p.x,p.y,13,0,6.283);ctx.fillStyle='#ef4444';ctx.fill();
+    ctx.beginPath();ctx.arc(p.x-4,p.y-4,4,0,6.283);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fill();
+  }
+  // étiquettes (par-dessus les particules, sur fond blanc pour rester lisibles)
+  ctx.font='700 16px Nunito, sans-serif';
+  const label=(s,x,y)=>{const w=ctx.measureText(s).width; ctx.fillStyle='rgba(255,255,255,.88)'; ctx.beginPath(); ctx.roundRect(x-6,y-17,w+12,24,7); ctx.fill(); ctx.fillStyle='#1e3a8a'; ctx.fillText(s,x,y);};
+  if(parts.some(p=>p.gas)) label('vapeur d\'eau',16,28);
+  const txt= t<t1?'Liquide : les particules sont très proches les unes des autres et désordonnées ; elles se déplacent sans cesse en glissant les unes sur les autres, de plus en plus vite quand la température augmente.'
+                 :'Liquide + gaz : des particules quittent le liquide et sortent du bécher ; dans la vapeur d\'eau, elles sont très éloignées les unes des autres et se déplacent très vite.';
+  const mt=document.getElementById('microTxt'); if(mt.textContent!==txt) mt.textContent=txt;
+}
+
+/* ---------- mise à jour ---------- */
+const $=id=>document.getElementById(id);
+let t=0, playing=false, speed=1, last=null;
+const explain={
+  liq:'<b>Étape 1 – Chauffage du liquide.</b> L\'eau est liquide : sa température augmente. Vers 80-90 °C, de petites bulles apparaissent au fond puis disparaissent avant d\'atteindre la surface.',
+  gas:'<b>Étape 2 – Ébullition.</b> À 100 °C, de grosses bulles de vapeur d\'eau se forment dans tout le liquide et éclatent à la surface. On continue de chauffer, mais la température <b>reste constante</b> : c\'est le palier d\'ébullition. Le niveau de l\'eau baisse peu à peu.'
+};
+function render(){
+  const T=temp(t), v=vap(t);
+  const ph= t<t1?'liq':'gas';
+  $('thermo').textContent=Math.round(T)+' °C';
+  const sec=Math.round(t*60); $('chrono').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  $('tlabel').textContent=fr(t)+' min'; $('slider').value=t;
+  const wt=waterTop(t); $('water').setAttribute('y',wt); $('water').setAttribute('height',360-wt);
+  $('plateGlow').setAttribute('opacity',t>0?0.9:0.3); $('plateTop').setAttribute('fill',t>0?'#f97316':'#94a3b8');
+  const names={liq:'Liquide',gas:'Liquide + Gaz'};
+  const tags={liq:['Eau liquide','#ffedd5','#c2410c'],gas:['Eau liquide + vapeur','#fee2e2','#b91c1c']};
+  $('tag').textContent=tags[ph][0]; $('tagBox').setAttribute('fill',tags[ph][1]); $('tag').setAttribute('fill',tags[ph][2]);
+  $('stateName').textContent=names[ph]; $('stateDot').style.background=COL[ph];
+  $('stateBox').style.background=tags[ph][1]; $('stateBox').style.color=tags[ph][2];
+  $('stateSub').textContent= ph==='liq' ? 'Ébullition : non' : 'Ébullition : oui – vapeur d\'eau formée';
+  $('iceBar').style.width=(v*100)+'%'; $('iceBar').style.background=COL.gas;
+  $('explain').innerHTML=explain[ph];
+  zones.forEach((z,i)=>{
+    const prog=clamp((t-z.a)/(z.b-z.a));
+    z.tint.setAttribute('opacity',t>z.a||i===0&&t>0?0.03+0.22*prog:0);
+    zoneEls[i].setAttribute('opacity',t>=(z.a+z.b)/2?1:0);
+  });
+  { const z=zones[1], mid=(z.a+z.b)/2; vline.setAttribute('opacity',clamp((t-mid)/((z.b-z.a)/4))); }
+  plat.setAttribute('opacity',t>=t1+3?1:0);
+  const n=Math.floor(t/1+1e-9)+1;
+  while(dots.length<n){const tt=dots.length,x=X(tt),y=Y(Math.round(temp(tt)));
+    const c=el('path',{d:`M${x-6},${y} H${x+6} M${x},${y-6} V${y+6}`,stroke:'#1e293b','stroke-width':2.5,'stroke-linecap':'round'},dotsG);dots.push(c);}
+  while(dots.length>n)dots.pop().remove();
+  if(n!==lastN){lastN=n;
+    cells.forEach((c,i)=>{c.textContent=i<n?Math.round(temp(i)):'';c.classList.toggle('new',i===n-1&&t<tEnd);});}
+  const nc=cells[n-1]; if(nc) nc.style.setProperty('--c',COL[ph]);
+  dots.forEach((c,i)=>c.setAttribute('stroke',i===dots.length-1&&t<tEnd?COL[ph]:'#1e293b'));
+  const done=t>=tEnd-1e-9;
+  if(done&&!curveShown){curveShown=true;curve.style.transition='stroke-dashoffset 2.5s ease-in-out';curve.getBoundingClientRect();curve.setAttribute('stroke-dashoffset',0);}
+  document.getElementById('conclu').classList.toggle('show',done);
+  if(!done&&curveShown){curveShown=false;curve.style.transition='none';curve.setAttribute('stroke-dashoffset',1);}
+}
+function loop(ts){
+  if(last===null)last=ts; const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(playing){ t+=dt*speed/SEC_PER_MIN; if(t>=tEnd){t=tEnd;setPlaying(false);} render(); }
+  stepScene(t,dt); stepMicro(t); drawMicro(t);
+  requestAnimationFrame(loop);
+}
+function setPlaying(v){playing=v;$('play').textContent=v?'❚❚ Pause':(t>=tEnd?'▶ Relancer':(t>0?'▶ Reprendre':'▶ Lancer'));}
+$('play').onclick=()=>{ if(!playing&&t>=tEnd){t=0;} setPlaying(!playing); render(); };
+$('reset').onclick=()=>{ t=0; setPlaying(false); render(); };
+$('slider').oninput=e=>{ t=parseFloat(e.target.value); setPlaying(playing); render(); };
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{speed=parseFloat(b.dataset.s);document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b));});
+render(); requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function(){
+  const KEY='anim-panneaux-'+document.title;
+  let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  const chips=document.querySelectorAll('.chip');
+  function apply(){
+    chips.forEach(c=>{const p=c.dataset.p,on=st[p]!==false;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);
+      document.querySelectorAll('[data-panel="'+p+'"]').forEach(el=>el.classList.toggle('hidden',!on));});
+    document.querySelectorAll('.col').forEach(col=>col.classList.toggle('empty',![...col.querySelectorAll('[data-panel]')].some(e=>!e.classList.contains('hidden'))));
+    { const vis=document.querySelectorAll('[data-panel]:not(.hidden)').length, cols=document.querySelectorAll('.col:not(.empty)').length;
+      document.getElementById('main').classList.toggle('duo', vis===2 && cols===2); }
+    try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+  }
+  chips.forEach(c=>c.addEventListener('click',()=>{st[c.dataset.p]=(st[c.dataset.p]===false);apply();}));
+  apply();
+})();
+</script>
+</body>
+</html>

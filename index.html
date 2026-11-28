@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulations Salle 16</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Simulations">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts-eau.css">
+<style>
+  /* Barre d'onglets compacte en haut, simulation plein cadre en dessous */
+  :root{--bg:#eef2f8;--bar:#ffffff;--fg:#1e293b;--muted:#64748b;--accent:#2563eb;--accent-soft:#e0eaff;--line:#d8e0ec;
+    --ui:'Nunito',system-ui,-apple-system,sans-serif}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1723;--bar:#172131;--fg:#e2e8f0;--muted:#94a3b8;--accent:#7aa7ff;--accent-soft:#1f3354;--line:#2a3648;color-scheme:dark}}
+  :root[data-theme="dark"]{--bg:#0f1723;--bar:#172131;--fg:#e2e8f0;--muted:#94a3b8;--accent:#7aa7ff;--accent-soft:#1f3354;--line:#2a3648;color-scheme:dark}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--fg);font-family:var(--ui);display:flex;flex-direction:column}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--bar);border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;font-size:1rem;letter-spacing:.01em;margin-right:auto;white-space:nowrap}
+  .brand small{display:block;font-weight:600;font-size:.78rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;flex-wrap:wrap}
+  .tab,.fs{font:inherit;font-weight:800;font-size:.95rem;border:0;border-radius:9px;padding:10px 16px;min-height:44px;background:transparent;color:var(--muted);cursor:pointer;touch-action:manipulation}
+  .tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+  .fs{border:1px solid var(--line);background:var(--bar);color:var(--fg)}
+  .tab:focus-visible,.fs:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .stage{flex:1;min-height:0;display:flex}
+  iframe{flex:1;width:100%;border:0;background:#f4f7fb;display:block}
+  @media (max-width:520px){.brand{width:100%}}
+</style>
+<style>body{margin:0} .bar{padding-top:max(10px,env(safe-area-inset-top,0px))}</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Simulations<small>Salle 16 · physique-chimie</small></div>
+  <nav class="tabs" role="tablist" aria-label="Choisir la simulation"><button type="button" class="tab" id="tab-ebullition-eau" data-sim="ebullition-eau" role="tab">Ébullition</button><button type="button" class="tab" id="tab-solidification-eau" data-sim="solidification-eau" role="tab">Solidification</button><button type="button" class="tab" id="tab-solidification-eau-salee" data-sim="solidification-eau-salee" role="tab">Eau salée</button><button type="button" class="tab" id="tab-dissolution-sel" data-sim="dissolution-sel" role="tab">Dissolution</button><button type="button" class="tab" id="tab-ph-solution" data-sim="ph-solution" role="tab">pH</button><button type="button" class="tab" id="tab-solutions-ioniques" data-sim="solutions-ioniques" role="tab">Solutions ioniques</button><button type="button" class="tab" id="tab-combustions" data-sim="combustions" role="tab">Combustions</button><button type="button" class="tab" id="tab-atomes-ions-classification" data-sim="atomes-ions-classification" role="tab">Atomes et ions</button></nav>
+  <button type="button" class="fs" id="fs">Plein écran</button>
+</header>
+<main class="stage" id="stage"><iframe id="sim" title="Simulation" allow="fullscreen"></iframe></main>
+<script>
+(()=>{
+  const SIMS={"ebullition-eau": "ebullition-eau.html", "solidification-eau": "solidification-eau.html", "solidification-eau-salee": "solidification-eau-salee.html", "dissolution-sel": "dissolution-sel.html", "ph-solution": "ph-solution.html", "solutions-ioniques": "solutions-ioniques.html", "combustions": "combustions.html", "atomes-ions-classification": "atomes-ions-classification.html"};
+  const frame=document.getElementById('sim'), tabs=[...document.querySelectorAll('.tab')];
+  function show(slug){
+    if(!SIMS[slug]) slug=Object.keys(SIMS)[0];
+    tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.sim===slug));
+    frame.src=SIMS[slug];
+    try{localStorage.setItem('sim-courante',slug);}catch(e){}
+    if(location.hash.slice(1)!==slug) history.replaceState(null,'','#'+slug);
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.sim)));
+  window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  let first=location.hash.slice(1); if(!SIMS[first]){try{first=localStorage.getItem('sim-courante')||'';}catch(e){}}
+  show(first);
+  const fsBtn=document.getElementById('fs'), el=document.documentElement;
+  if(!(el.requestFullscreen||el.webkitRequestFullscreen) || navigator.standalone || matchMedia('(display-mode: standalone)').matches) fsBtn.hidden=true;
+  fsBtn.addEventListener('click',()=>{
+    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+    const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el); if(p&&p.catch) p.catch(()=>{fsBtn.hidden=true;});
+  });
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

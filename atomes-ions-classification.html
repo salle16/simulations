@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomes, ions et classification périodique</title>
+<link href="fonts-atomes-ions-classification.css" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#1d2433;--muted:#6b7280;--line:#e3ddd0;--ok:#1f9d6b;--bad:#d93a3a}
+*{box-sizing:border-box}
+:root{color-scheme:light}
+button,select,option,input{color:#1d2433;-webkit-text-fill-color:currentColor}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px 4px}
+.titlerow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.room{font-weight:700;font-size:.95rem;color:#245fa8;background:#e7eefc;border:1px solid #c7d7f7;border-radius:999px;padding:3px 12px}
+h1{margin:0;font-size:1.5rem;font-weight:800}
+header p{margin:4px 0 0;color:var(--muted)}
+main{padding:10px 24px 30px;display:flex;flex-direction:column;gap:16px;max-width:1400px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h2{margin:0 0 8px;font-size:1.05rem;font-weight:700}
+.panel h2 small{font-weight:500;color:var(--muted);font-size:.95rem}
+
+.top{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media (max-width:980px){.top{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto;padding:12px 8px 4px}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(27px,1fr));grid-auto-rows:33px;gap:2px;min-width:540px}
+.cell{position:relative;border-radius:5px;border:1px solid rgba(0,0,0,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1;transition:transform .25s,box-shadow .25s,opacity .25s;user-select:none}
+.cell .z{position:absolute;top:2px;left:3px;font-size:.48rem;font-weight:500;opacity:.75}
+.cell:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.15);z-index:2}
+.cell.sel{transform:scale(1.5);z-index:5;border:2px solid #111;box-shadow:0 8px 18px rgba(0,0,0,.35),0 0 0 3px rgba(242,183,5,.9);animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(1)}60%{transform:scale(1.7)}100%{transform:scale(1.5)}}
+.ptable.dim .cell:not(.sel){opacity:.55}
+.ph{display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--muted);border:1px dashed #c9c1b0;border-radius:5px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:.74rem;color:#374151}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.1);display:inline-block}
+.c-alk{background:#ffb4a2}.c-ae{background:#ffd6a5}.c-tr{background:#fdf0b5}.c-pt{background:#cfe8c4}
+.c-md{background:#b8e0d2}.c-nm{background:#b9d6f2}.c-ha{background:#d5c6f5}.c-ng{background:#f5c6e0}
+.c-la{background:#e6d3b3}.c-ac{background:#d9c2a7}
+
+.card{width:250px;height:270px;margin:6px auto 12px;border-radius:14px;border:2px solid #222;position:relative;box-shadow:0 12px 24px rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.08)}
+.card .ca,.card .cz{position:absolute;left:14px;font-weight:800;font-size:1.9rem;line-height:1}
+.card .ca{top:12px}.card .cz{bottom:12px}
+.card .lbl{display:block;font-size:.62rem;font-weight:600;color:#4b5563;letter-spacing:.02em}
+.card .cz .lbl{margin-bottom:2px}.card .ca .lbl{margin-top:2px}
+.card .csym{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card .csym b{font-size:5.6rem;font-weight:800;line-height:1}
+.card .cname{font-size:1.3rem;font-weight:600;margin-top:2px}
+.card .ccat{position:absolute;top:12px;right:12px;font-size:.66rem;color:#4b5563;max-width:90px;text-align:right}
+.card.flash{animation:flash .5s}
+@keyframes flash{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.info{font-size:.88rem;line-height:1.45}
+.usage{background:#f6f2e8;border-radius:10px;padding:8px 10px;margin:6px 0}
+
+.atomzone{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media (max-width:1000px){.atomzone{grid-template-columns:1fr}}
+.svgbox{background:radial-gradient(circle at 50% 50%,#1f2a44 0%,#121a2e 70%);border-radius:14px;position:relative;overflow:hidden}
+svg#atom{width:100%;height:auto;display:block;max-height:580px}
+.status{position:absolute;top:10px;left:10px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem;background:#e7f7ef;color:var(--ok)}
+.status.cat{background:#fff1e6;color:#c2410c}.status.an{background:#e8efff;color:#1d4ed8}
+.formula{position:absolute;top:8px;right:14px;color:#fff;text-align:right;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.formula .nt{display:inline-flex;align-items:center;font-size:3.2rem;font-weight:800;line-height:1}
+.formula .stack{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:1.15rem;line-height:1.1;font-weight:600;margin-right:3px;opacity:.9}
+.formula .chg{align-self:flex-start;font-size:1.6rem;font-weight:800;margin-left:2px}
+.formula .chg.pos{color:#ffb38a}.formula .chg.neg{color:#9cc0ff}
+.formula .nm{font-size:.95rem;opacity:.85;margin-top:2px}
+.spin{transform-box:view-box;transform-origin:250px 250px;animation:rot linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.paused .spin{animation-play-state:paused}
+
+.controls{display:flex;flex-direction:column;gap:10px}
+.ctl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.ctl h3{margin:0 0 8px;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;border:1px solid #cfc7b6;background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600}
+button:hover{background:#f5efe2}
+button:active{transform:scale(.96)}
+button.big{min-width:46px;font-size:1.15rem}
+select{font:inherit;font-weight:700;font-size:1.05rem;padding:6px 28px 6px 12px;border-radius:10px;border:1px solid #cfc7b6;-webkit-appearance:none;appearance:none;background-color:#fff;color:#1d2433;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d2433' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+option{background:#fff;color:#1d2433}
+.seg{display:flex;border:1px solid #cfc7b6;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;padding:7px 6px;font-size:.85rem}
+.seg button+button{border-left:1px solid #cfc7b6}
+.seg button.on{background:#1d2433;color:#fff;-webkit-text-fill-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:.85rem;padding:4px 10px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe}
+.chip.none{background:#f3f4f6;border-color:#e5e7eb;color:var(--muted);cursor:default}
+.toggles label{display:flex;align-items:center;gap:8px;font-size:.88rem;margin:3px 0;cursor:pointer}
+
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.count{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.count .v{font-size:1.7rem;font-weight:800}
+.count .l{font-size:.75rem;color:var(--muted)}
+.count.hide .v{color:transparent;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.eq{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.6}
+.eq code{font-family:inherit;font-weight:700;background:#f6f2e8;padding:1px 6px;border-radius:6px}
+.msg{margin-top:10px;border-radius:12px;padding:10px 12px;font-size:.95rem;line-height:1.45;background:#eef7f2;border-left:5px solid var(--ok);min-height:46px}
+.msg.err{background:#fdecec;border-left-color:var(--bad);animation:shake .35s}
+.msg.warn{background:#fff6e5;border-left-color:#e59e0b}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.note{font-size:.78rem;color:var(--muted);margin-top:6px}
+
+/* orbitales */
+.orbbox{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:none}
+.orbbox.show{display:block}
+.cfg{font-size:1.05rem;font-weight:600;margin-bottom:8px}
+.cfg sup{font-size:.7em}
+.boxes{display:flex;flex-wrap:wrap;gap:10px 16px}
+.sub{display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:4px;border-radius:8px;border:2px solid transparent}
+.sub.on{border-color:#f2b705;background:#fffbea}
+.sub .lb{font-size:.8rem;font-weight:700;margin-top:3px}
+.sub .bx{display:flex}
+.sub .bx span{width:24px;height:26px;border:1.5px solid #374151;margin-left:-1.5px;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;letter-spacing:-2px;background:#fff}
+.pred{background:#fff6e5;border-left:4px solid #e59e0b;padding:6px 10px;border-radius:8px;font-size:.85rem;margin-bottom:8px}
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="titlerow"><h1>Structure de l'atome et des ions</h1><span class="room">Salle 16</span></div>
+  <p>Clique sur un élément, puis ajoute ou retire des protons, des neutrons ou des électrons pour voir ce qui change.</p>
+</header>
+<main>
+  <section class="top">
+    <div class="panel">
+      <h2>Classification périodique interactive</h2>
+      <div class="tablewrap"><div class="ptable" id="ptable"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="panel">
+      <h2>Carte de l'élément <small>— isotope le plus courant</small></h2>
+      <div class="card" id="card"></div>
+      <div class="info" id="info"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>L'atome (ou l'ion) en direct</h2>
+    <div class="atomzone">
+      <div>
+        <div class="svgbox" id="svgbox">
+          <div class="status" id="status">Atome neutre</div>
+          <div class="formula" id="formula"></div>
+          <svg id="atom" viewBox="0 0 500 500" aria-label="Modèle de l'atome"></svg>
+        </div>
+        <div class="orbbox" id="orbbox"></div>
+        <div class="counts" id="counts"></div>
+        <div class="eq" id="eq"></div>
+        <div class="msg" id="msg"></div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <h3>Visualisation</h3>
+          <div class="seg" id="modes"></div>
+        </div>
+        <div class="ctl">
+          <h3><span class="dot" style="background:#e4473b"></span>Protons (noyau)</h3>
+          <div class="row"><button class="big" id="pm">−</button><button class="big" id="pp">+</button><span class="note" style="margin:0">change l'élément</span></div>
+        </div>
+        <div class="ctl">
+          <h3><span class="dot" style="background:#7f9cc4"></span>Neutrons (noyau)</h3>
+          <div class="row"><button class="big" id="nm">−</button><button class="big" id="np">+</button><span class="note" style="margin:0">change l'isotope</span></div>
+        </div>
+        <div class="ctl">
+          <h3><span class="dot" style="background:#f2b705"></span>Électrons</h3>
+          <div class="row">
+            <select id="eqty"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            <button id="em">Retirer</button><button id="ep">Ajouter</button>
+          </div>
+          <div class="note">Ions qui existent pour cet élément (clique pour les former) :</div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="ctl toggles">
+          <h3>Affichage</h3>
+          <label><input type="checkbox" id="tP" checked> Nombre de protons</label>
+          <label><input type="checkbox" id="tN" checked> Nombre de neutrons</label>
+          <label><input type="checkbox" id="tE" checked> Nombre d'électrons</label>
+          <label><input type="checkbox" id="tA" checked> Nombre de nucléons</label>
+          <label><input type="checkbox" id="tR"> Répartition des électrons</label>
+          <label><input type="checkbox" id="tAnim" checked> Électrons en mouvement</label>
+        </div>
+        <button id="reset">↺ Revenir à l'atome neutre (isotope courant)</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const WITH_ORBITALS = false;
+const RAW = `H|Hydrogène|1|+1 -1|Carburant des fusées et des piles à combustible
+He|Hélium|4||Gonflage des ballons, refroidissement des aimants d'IRM
+Li|Lithium|7|+1|Batteries des téléphones et des voitures électriques
+Be|Béryllium|9|+2|Fenêtres des tubes à rayons X, alliages pour ressorts
+B|Bore|11||Verre résistant à la chaleur (type Pyrex)
+C|Carbone|12||Mine des crayons (graphite), diamant
+N|Azote|14|-3|Engrais, conservation des aliments sous atmosphère protectrice
+O|Oxygène|16|-2|Respiration, bouteilles d'oxygène médical et de plongée
+F|Fluor|19|-1|Dentifrice (fluorures), revêtement antiadhésif des poêles
+Ne|Néon|20||Enseignes lumineuses
+Na|Sodium|23|+1|Sel de cuisine (chlorure de sodium), éclairage public orangé
+Mg|Magnésium|24|+2|Alliages légers (jantes, vélos), feux d'artifice blancs
+Al|Aluminium|27|+3|Canettes, papier aluminium, carlingues d'avions
+Si|Silicium|28||Puces électroniques, panneaux solaires
+P|Phosphore|31|-3|Grattoirs des boîtes d'allumettes, engrais
+S|Soufre|32|-2|Vulcanisation du caoutchouc des pneus
+Cl|Chlore|35|-1|Désinfection de l'eau des piscines, eau de Javel, PVC
+Ar|Argon|40||Gaz de remplissage des ampoules, soudure
+K|Potassium|39|+1|Engrais (potasse) ; présent dans les bananes
+Ca|Calcium|40|+2|Os et dents, craie, ciment
+Sc|Scandium|45|+3|Alliages légers pour cadres de vélo
+Ti|Titane|48|+2 +3 +4|Prothèses de hanche, peinture blanche
+V|Vanadium|51|+2 +3|Aciers d'outils très résistants
+Cr|Chrome|52|+2 +3|Chromage, acier inoxydable
+Mn|Manganèse|55|+2 +3|Aciers, piles alcalines
+Fe|Fer|56|+2 +3|Acier (bâtiments, voitures), hémoglobine du sang
+Co|Cobalt|59|+2 +3|Batteries, pigment bleu des céramiques
+Ni|Nickel|58|+2|Pièces de monnaie, acier inoxydable
+Cu|Cuivre|63|+1 +2|Fils électriques, tuyauterie
+Zn|Zinc|64|+2|Galvanisation (protection du fer), gouttières
+Ga|Gallium|69|+3|LED ; fond dans la main (29,8 °C)
+Ge|Germanium|74||Fibres optiques, optique infrarouge
+As|Arsenic|75||Semi-conducteurs (arséniure de gallium)
+Se|Sélénium|80|-2|Cellules photoélectriques, compléments alimentaires
+Br|Brome|79|-1|Retardateurs de flamme
+Kr|Krypton|84||Flashs d'appareils photo
+Rb|Rubidium|85|+1|Horloges atomiques
+Sr|Strontium|88|+2|Couleur rouge des feux d'artifice
+Y|Yttrium|89|+3|Luminophores des écrans, lasers
+Zr|Zirconium|90|+4|Gaines de combustible nucléaire, céramiques dentaires
+Nb|Niobium|93||Aimants supraconducteurs, bijoux
+Mo|Molybdène|98||Aciers résistant à la chaleur
+Tc|Technétium|98||Imagerie médicale (scintigraphie)
+Ru|Ruthénium|102|+3|Contacts électriques, catalyseurs
+Rh|Rhodium|103|+3|Pots catalytiques
+Pd|Palladium|106|+2|Pots catalytiques, or blanc
+Ag|Argent|107|+1|Bijoux, miroirs, contacts électriques
+Cd|Cadmium|114|+2|Anciennes batteries Ni-Cd, pigments jaunes
+In|Indium|115|+3|Écrans tactiles (oxyde d'indium-étain)
+Sn|Étain|120|+2 +4|Soudure électronique, boîtes de conserve (fer-blanc)
+Sb|Antimoine|121|+3|Retardateurs de flamme, alliages
+Te|Tellure|130|-2|Panneaux solaires en couches minces
+I|Iode|127|-1|Désinfectant (teinture d'iode), sel iodé
+Xe|Xénon|132||Phares de voiture, propulsion des satellites
+Cs|Césium|133|+1|Horloges atomiques (définition de la seconde)
+Ba|Baryum|138|+2|Radiographie digestive, feux d'artifice verts
+La|Lanthane|139|+3|Objectifs d'appareils photo, batteries de voitures hybrides
+Ce|Cérium|140|+3 +4|Pierres à briquet, polissage du verre
+Pr|Praséodyme|141|+3|Verres de protection des soudeurs, aimants
+Nd|Néodyme|142|+3|Aimants très puissants (éoliennes, écouteurs)
+Pm|Prométhium|145|+3|Piles nucléaires, peintures luminescentes
+Sm|Samarium|152|+2 +3|Aimants samarium-cobalt
+Eu|Europium|153|+2 +3|Encre anti-contrefaçon des billets en euros
+Gd|Gadolinium|158|+3|Produit de contraste pour l'IRM
+Tb|Terbium|159|+3|Couleur verte des écrans
+Dy|Dysprosium|164|+3|Aimants des moteurs de voitures électriques
+Ho|Holmium|165|+3|Lasers médicaux
+Er|Erbium|166|+3|Amplificateurs des fibres optiques
+Tm|Thulium|169|+3|Appareils de radiographie portables
+Yb|Ytterbium|174|+2 +3|Lasers, horloges atomiques optiques
+Lu|Lutécium|175|+3|Imagerie médicale (TEP), radiothérapie
+Hf|Hafnium|180|+4|Barres de contrôle des réacteurs nucléaires
+Ta|Tantale|181||Condensateurs des téléphones portables
+W|Tungstène|184||Filaments d'ampoules, outils de coupe
+Re|Rhénium|187||Moteurs d'avions à réaction
+Os|Osmium|192||Pointes de stylos plume
+Ir|Iridium|193|+3|Bougies d'allumage
+Pt|Platine|195|+2 +4|Pots catalytiques, bijoux
+Au|Or|197|+1 +3|Bijoux, connecteurs électroniques
+Hg|Mercure|202|+1 +2|Anciens thermomètres, lampes fluorescentes
+Tl|Thallium|205|+1 +3|Détecteurs infrarouges, imagerie cardiaque
+Pb|Plomb|208|+2 +4|Batteries de voiture, protection contre les rayons X
+Bi|Bismuth|209|+3|Médicaments contre les maux d'estomac
+Po|Polonium|209||Dispositifs antistatiques
+At|Astate|210|-1|Recherche en radiothérapie
+Rn|Radon|222||Gaz radioactif naturel surveillé dans les maisons
+Fr|Francium|223|+1|Recherche uniquement (extrêmement rare)
+Ra|Radium|226|+2|Radiothérapie ; ancienne peinture luminescente
+Ac|Actinium|227|+3|Radiothérapie ciblée des cancers
+Th|Thorium|232|+4|Combustible nucléaire envisagé
+Pa|Protactinium|231||Recherche uniquement
+U|Uranium|238|+3 +4|Combustible des centrales nucléaires
+Np|Neptunium|237|+3|Détecteurs de neutrons
+Pu|Plutonium|244|+3 +4|Générateurs électriques des sondes spatiales
+Am|Américium|243|+3|Détecteurs de fumée
+Cm|Curium|247|+3|Spectromètres des robots martiens
+Bk|Berkélium|247|+3|Fabrication d'éléments plus lourds (recherche)
+Cf|Californium|251|+3|Démarrage des réacteurs nucléaires
+Es|Einsteinium|252|+3|Recherche uniquement
+Fm|Fermium|257||Recherche uniquement
+Md|Mendélévium|258||Recherche uniquement
+No|Nobélium|259||Recherche uniquement
+Lr|Lawrencium|266||Recherche uniquement
+Rf|Rutherfordium|267||Élément synthétique : quelques atomes produits en laboratoire
+Db|Dubnium|268||Élément synthétique : quelques atomes produits en laboratoire
+Sg|Seaborgium|269||Élément synthétique : quelques atomes produits en laboratoire
+Bh|Bohrium|270||Élément synthétique : quelques atomes produits en laboratoire
+Hs|Hassium|269||Élément synthétique : quelques atomes produits en laboratoire
+Mt|Meitnérium|278||Élément synthétique : quelques atomes produits en laboratoire
+Ds|Darmstadtium|281||Élément synthétique : quelques atomes produits en laboratoire
+Rg|Roentgenium|282||Élément synthétique : quelques atomes produits en laboratoire
+Cn|Copernicium|285||Élément synthétique : quelques atomes produits en laboratoire
+Nh|Nihonium|286||Élément synthétique : quelques atomes produits en laboratoire
+Fl|Flérovium|289||Élément synthétique : quelques atomes produits en laboratoire
+Mc|Moscovium|290||Élément synthétique : quelques atomes produits en laboratoire
+Lv|Livermorium|293||Élément synthétique : quelques atomes produits en laboratoire
+Ts|Tennesse|294||Élément synthétique : quelques atomes produits en laboratoire
+Og|Oganesson|294||Élément synthétique : quelques atomes produits en laboratoire`;
+const EL = RAW.split('\n').map((l,i)=>{const [s,n,a,io,u]=l.split('|');
+  return {Z:i+1,sym:s,name:n,A:+a,ions:io.trim()?io.trim().split(/\s+/).map(Number):[],use:u};});
+const ANION={1:'hydrure',7:'nitrure',8:'oxyde',9:'fluorure',15:'phosphure',16:'sulfure',17:'chlorure',34:'séléniure',35:'bromure',52:'tellurure',53:'iodure',85:'astature'};
+const CATS={alk:'Métal alcalin',ae:'Métal alcalino-terreux',tr:'Métal de transition',pt:'Autre métal',md:'Métalloïde',nm:'Non-métal',ha:'Halogène',ng:'Gaz noble',la:'Lanthanide',ac:'Actinide'};
+function cat(Z){
+  if([2,10,18,36,54,86,118].includes(Z))return'ng';
+  if([9,17,35,53,85,117].includes(Z))return'ha';
+  if([3,11,19,37,55,87].includes(Z))return'alk';
+  if([4,12,20,38,56,88].includes(Z))return'ae';
+  if([5,14,32,33,51,52].includes(Z))return'md';
+  if([1,6,7,8,15,16,34].includes(Z))return'nm';
+  if(Z>=57&&Z<=71)return'la'; if(Z>=89&&Z<=103)return'ac';
+  if((Z>=21&&Z<=30)||(Z>=39&&Z<=48)||(Z>=72&&Z<=80)||(Z>=104&&Z<=112))return'tr';
+  return'pt';
+}
+function pos(Z){
+  if(Z===1)return[1,1]; if(Z===2)return[1,18];
+  if(Z<=10)return[2,Z<=4?Z-2:Z+8];
+  if(Z<=18)return[3,Z<=12?Z-10:Z];
+  if(Z<=36)return[4,Z-18];
+  if(Z<=54)return[5,Z-36];
+  if(Z>=57&&Z<=71)return[9,Z-54];
+  if(Z>=89&&Z<=103)return[10,Z-86];
+  if(Z<=86)return[6,Z<=56?Z-54:Z-68];
+  return[7,Z<=88?Z-86:Z-100];
+}
+const pt=document.getElementById('ptable');
+EL.forEach(e=>{const [r,c]=pos(e.Z);const d=document.createElement('div');
+  d.className='cell c-'+cat(e.Z);d.style.gridRow=r;d.style.gridColumn=c;d.id='cell'+e.Z;
+  d.title=e.name+' (Z = '+e.Z+')';d.innerHTML='<span class="z">'+e.Z+'</span>'+e.sym;
+  d.onclick=()=>selectElement(e.Z);pt.appendChild(d);});
+[[6,'57–71'],[7,'89–103']].forEach(([r,t])=>{const d=document.createElement('div');d.className='ph';d.style.gridRow=r;d.style.gridColumn=3;d.textContent=t;pt.appendChild(d);});
+const gp=document.createElement('div');gp.style.gridRow=8;gp.style.gridColumn='1/-1';gp.style.height='6px';pt.appendChild(gp);
+document.getElementById('legend').innerHTML=Object.entries(CATS).map(([k,v])=>'<span><i class="c-'+k+'"></i>'+v+'</span>').join('');
+
+// ---- Configuration électronique ----
+const LL='spdf';
+const ORB=[];for(let n=1;n<=7;n++)for(let l=0;l<n&&l<4;l++)ORB.push({n,l,cap:2*(2*l+1),k:n+LL[l]});
+ORB.sort((a,b)=>(a.n+a.l)-(b.n+b.l)||a.n-b.n);
+// principales exceptions à la règle de remplissage (atomes neutres, configurations mesurées)
+const EXC={24:{'4s':1,'3d':5},29:{'4s':1,'3d':10},41:{'5s':1,'4d':4},42:{'5s':1,'4d':5},44:{'5s':1,'4d':7},45:{'5s':1,'4d':8},46:{'5s':0,'4d':10},47:{'5s':1,'4d':10},
+  57:{'4f':0,'5d':1},58:{'4f':1,'5d':1},64:{'4f':7,'5d':1},78:{'6s':1,'5d':9},79:{'6s':1,'5d':10},
+  89:{'5f':0,'6d':1},90:{'5f':0,'6d':2},91:{'5f':2,'6d':1},92:{'5f':3,'6d':1},93:{'5f':4,'6d':1},96:{'5f':7,'6d':1},103:{'6d':0,'7p':1}};
+function config(Z,e){
+  const occ=ORB.map(()=>0);let full=Z;
+  for(let i=0;i<ORB.length&&full>0;i++){const k=Math.min(ORB[i].cap,full);occ[i]=k;full-=k;}
+  if(EXC[Z])for(const key in EXC[Z]){occ[ORB.findIndex(o=>o.k===key)]=EXC[Z][key];}
+  if(e<Z){let rem=Z-e;
+    while(rem>0){let b=-1;ORB.forEach((o,i)=>{if(occ[i]>0&&(b<0||o.n>ORB[b].n||(o.n===ORB[b].n&&o.l>ORB[b].l)))b=i;});occ[b]--;rem--;}
+  }else if(e>Z){let add=e-Z;for(let i=0;i<ORB.length&&add>0;i++){const k=Math.min(ORB[i].cap-occ[i],add);occ[i]+=k;add-=k;}}
+  return occ;
+}
+function shells(Z,e){const occ=config(Z,e),s=[0,0,0,0,0,0,0];ORB.forEach((o,i)=>s[o.n-1]+=occ[i]);while(s.length&&s[s.length-1]===0)s.pop();return s;}
+const SHELLNAMES=['K','L','M','N','O','P','Q'];
+
+// ---- État ----
+let Z=17,N=18,E=17,busy=false,mode='shell',selSub=null;
+const $=id=>document.getElementById(id);
+const el=()=>EL[Z-1];
+const chargeTxt=q=>q===0?'':(Math.abs(q)===1?'':Math.abs(q))+(q>0?'+':'−');
+const roman=n=>['','I','II','III','IV','V','VI'][n];
+function ionName(z,q){const e=EL[z-1];
+  if(q<0)return'ion '+(ANION[z]||e.name.toLowerCase());
+  return'ion '+e.name.toLowerCase()+(e.ions.filter(x=>x>0).length>1?' ('+roman(q)+')':'');}
+const formula=(z,q)=>EL[z-1].sym+(q?'<sup>'+chargeTxt(q)+'</sup>':'');
+const ionExists=(z,q)=>q===0||EL[z-1].ions.includes(q);
+function setMsg(html,type){const m=$('msg');m.className='msg'+(type?' '+type:'');void m.offsetWidth;m.innerHTML=html;}
+
+// ---- Carte ----
+function renderCard(){
+  const e=el(),c=cat(Z);
+  const card=$('card');card.className='card c-'+c;
+  card.innerHTML='<div class="csym"><b>'+e.sym+'</b><div class="cname">'+e.name+'</div></div>'+
+    '<div class="ca">'+e.A+'<span class="lbl">A (nucléons)</span></div>'+
+    '<div class="cz"><span class="lbl">Z (protons)</span>'+Z+'</div>'+
+    '<div class="ccat">'+CATS[c]+'</div>';
+  $('info').innerHTML='<div class="usage"><b>Exemple d\'utilisation :</b> '+e.use+'</div>'+
+    '<div><b>Noyau de l\'isotope le plus courant :</b> '+Z+' protons et '+(e.A-Z)+' neutrons</div>'+
+    '<div><b>Ions existants :</b> '+(e.ions.length?e.ions.map(x=>formula(Z,x)).join(', '):'aucun ion courant')+'</div>';
+  const ch=$('chips');ch.innerHTML='';
+  [0,...e.ions].forEach(qq=>{const b=document.createElement('button');b.className='chip';b.innerHTML=qq===0?'atome '+e.sym:formula(Z,qq);b.onclick=()=>changeElectrons(Z-qq-E);ch.appendChild(b);});
+  if(!e.ions.length){const s=document.createElement('span');s.className='chip none';s.textContent='aucun ion courant';ch.appendChild(s);}
+  document.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));
+  $('cell'+Z).classList.add('sel');pt.classList.add('dim');
+}
+
+// ---- Symbole / formule sur l'atome ----
+function renderFormula(){
+  const e=el(),q=Z-E;
+  $('formula').innerHTML='<div class="nt">'+e.sym+(q?'<span class="chg '+(q>0?'pos':'neg')+'">'+chargeTxt(q)+'</span>':'')+'</div>'+
+    '<div class="nm">'+(q===0?'atome de '+e.name.toLowerCase():ionName(Z,q))+'</div>';
+}
+
+// ---- SVG ----
+const svg=$('atom');const NS='http://www.w3.org/2000/svg';
+function mk(t,a){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n;}
+function rand(seed){let s=seed;return()=>((s=(s*9301+49297)%233280)/233280);}
+function computeGeom(A,nsh){const nucR=16+4.6*Math.sqrt(A);const r0=nucR+26,rMax=232;
+  const step=nsh>1?Math.min(46,(rMax-r0)/(nsh-1)):40;const radii=[];for(let i=0;i<nsh;i++)radii.push(r0+i*step);return{nucR,radii,step};}
+let geom;
+function drawNucleus(scale){
+  const A=Z+N,R=geom.nucR*scale;const s=R/Math.sqrt(A+0.5),pr=Math.max(2.2,s*0.62);
+  const types=[];for(let i=0;i<Z;i++)types.push('p');for(let i=0;i<N;i++)types.push('n');
+  const rnd=rand(A*7+Z);for(let i=types.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[types[i],types[j]]=[types[j],types[i]];}
+  svg.appendChild(mk('circle',{cx:250,cy:250,r:R+pr+3,fill:'rgba(255,255,255,.06)'}));
+  types.forEach((t,i)=>{const r=s*Math.sqrt(i+0.5),a=i*2.39996;
+    svg.appendChild(mk('circle',{cx:250+r*Math.cos(a),cy:250+r*Math.sin(a),r:pr,fill:t==='p'?'#e4473b':'#7f9cc4',stroke:'rgba(0,0,0,.35)','stroke-width':.6}));});
+  const lab=[];if($('tP').checked)lab.push(Z+' p⁺');if($('tN').checked)lab.push(N+' n');
+  if(lab.length){const t=mk('text',{x:250,y:250+R+pr+20,fill:'#fff','font-size':14,'font-weight':700,'text-anchor':'middle','font-family':'Outfit,system-ui,sans-serif',stroke:'#121a2e','stroke-width':4,'paint-order':'stroke'});t.textContent='Noyau : '+lab.join(' + ');svg.appendChild(t);}
+}
+function shellLabel(i,r,cnt){
+  const t=mk('text',{x:250+r*0.7071+6,y:250-r*0.7071-6,fill:'#ffe48a','font-size':13,'font-weight':700,'font-family':'Outfit,system-ui,sans-serif'});
+  t.textContent=SHELLNAMES[i]+($('tR').checked?' : '+cnt:'');svg.appendChild(t);}
+
+let cloudTimer=null;
+function renderAtom(){
+  svg.innerHTML='';clearInterval(cloudTimer);cloudTimer=null;
+  const sh=shells(Z,E);geom=computeGeom(Z+N,sh.length);
+  $('svgbox').classList.toggle('paused',!$('tAnim').checked);
+  $('orbbox').classList.toggle('show',mode==='orb');
+  if(mode==='orb'){renderOrbitals();return;}
+  if(mode==='shell'){
+    sh.forEach((cnt,i)=>{const r=geom.radii[i];
+      svg.appendChild(mk('circle',{cx:250,cy:250,r,fill:'none',stroke:'rgba(255,255,255,.18)','stroke-width':1.2,'stroke-dasharray':'3 5'}));
+      const g=mk('g',{class:'spin'});g.style.animationDuration=(8+i*5)+'s';if(i%2)g.style.animationDirection='reverse';
+      const er=cnt>18?4:cnt>8?5:6.5;
+      for(let k=0;k<cnt;k++){const a=2*Math.PI*k/cnt-Math.PI/2;
+        g.appendChild(mk('circle',{cx:250+r*Math.cos(a),cy:250+r*Math.sin(a),r:er,fill:'#f2b705',stroke:'#fff3c4','stroke-width':1}));}
+      svg.appendChild(g);shellLabel(i,r,cnt);});
+    drawNucleus(1);
+  }else{ // nuage électronique
+    const defs=mk('defs',{});const f=mk('filter',{id:'blur',x:'-50%',y:'-50%',width:'200%',height:'200%'});
+    f.appendChild(mk('feGaussianBlur',{stdDeviation:9}));defs.appendChild(f);svg.appendChild(defs);
+    const sig=Math.max(7,geom.step*0.3);
+    sh.forEach((cnt,i)=>{const r=geom.radii[i],cap=2*(i+1)*(i+1);
+      svg.appendChild(mk('circle',{cx:250,cy:250,r,fill:'none',stroke:'#7fb2ff','stroke-width':sig*2.6,opacity:(0.14+0.5*Math.min(1,cnt/Math.min(cap,18))).toFixed(2),filter:'url(#blur)'}));
+      shellLabel(i,r,cnt);});
+    const dots=mk('g',{});svg.appendChild(dots);
+    drawNucleus(1);
+    const total=sh.reduce((a,b)=>a+b,0),per=Math.min(22,1500/Math.max(1,total));
+    const gauss=()=>Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(2*Math.PI*Math.random());
+    const draw=()=>{let h='';sh.forEach((cnt,i)=>{const r=geom.radii[i];const n=Math.round(cnt*per);
+      for(let k=0;k<n;k++){const rr=Math.max(geom.nucR+4,r+gauss()*sig),a=Math.random()*6.2832;
+        h+='<circle cx="'+(250+rr*Math.cos(a)).toFixed(1)+'" cy="'+(250+rr*Math.sin(a)).toFixed(1)+'" r="1.3" fill="#fff6c8" opacity="'+(0.35+Math.random()*0.5).toFixed(2)+'"/>';}});
+      dots.innerHTML=h;};
+    draw();if($('tAnim').checked)cloudTimer=setInterval(draw,120);
+  }
+}
+
+// ---- Orbitales (version avec orbitales) ----
+const PH=['#5aa0ff','#ff7a95'];
+const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+function occupied(){const occ=config(Z,E);return ORB.map((o,i)=>({...o,c:occ[i]})).filter(o=>o.c>0).sort((a,b)=>a.n-b.n||a.l-b.l);}
+const ORBNAMES={0:['s'],1:['pₓ','p_y','p_z'],2:['d_xy','d_xz','d_yz','d_x²−y²','d_z²'],3:['f_z³','f_xz²','f_yz²','f_xyz','f_z(x²−y²)','f_x(x²−3y²)','f_y(3x²−y²)']};
+const prettyName=s=>s.replace(/_([^ ]+)/,'<tspan baseline-shift="sub" font-size="10">$1</tspan>');
+function hund(c,m){const up=Math.min(c,m),dn=c-up;return Array.from({length:m},(_,j)=>(j<up?1:0)+(j<dn?1:0));}
+function lobe(g,ang,len,wid,col,op,dash){const e=mk('ellipse',{cx:len/2,cy:0,rx:len/2,ry:wid/2,fill:col,'fill-opacity':op,stroke:col,'stroke-width':1.3,'stroke-opacity':.9,transform:'rotate('+ang+')'});if(dash)e.setAttribute('stroke-dasharray','4 3');g.appendChild(e);}
+function ring(g,cy,rx,ry,col,op,dash){const e=mk('ellipse',{cx:0,cy,rx,ry,fill:'none',stroke:col,'stroke-width':ry*0.9,'stroke-opacity':Math.max(.25,op)});if(dash)e.setAttribute('stroke-dasharray','4 3');g.appendChild(e);}
+function drawShape(g,l,j,R,occ){
+  const op=occ===0?0.06:occ===1?0.35:0.7,dash=occ===0;
+  const L=R*0.95,W=R*0.55;
+  const multi=(n,off,len,wid)=>{for(let k=0;k<n;k++)lobe(g,off+k*360/n,len,wid,PH[k%2],op,dash);};
+  if(l===0){const gr='g'+Math.random().toString(36).slice(2);
+    const d=mk('defs',{});const rg=mk('radialGradient',{id:gr});rg.appendChild(mk('stop',{offset:'0%','stop-color':PH[0],'stop-opacity':Math.min(1,op+0.25)}));rg.appendChild(mk('stop',{offset:'100%','stop-color':PH[0],'stop-opacity':op*0.3}));d.appendChild(rg);g.appendChild(d);
+    const c=mk('circle',{r:R*0.8,fill:'url(#'+gr+')',stroke:PH[0],'stroke-width':1.3});if(dash)c.setAttribute('stroke-dasharray','4 3');g.appendChild(c);
+    for(let k=1;k<selSubN;k++)g.appendChild(mk('circle',{r:R*0.8*k/selSubN,fill:'none',stroke:'#fff','stroke-opacity':.35,'stroke-dasharray':'2 3'}));
+    return;}
+  if(l===1){const ang=[0,-40,-90][j],len=j===1?L*0.75:L,wid=j===1?W*0.8:W;lobe(g,ang,len,wid,PH[0],op,dash);lobe(g,ang+180,len,wid,PH[1],op,dash);return;}
+  if(l===2){const s=[[45,1],[45,1],[67,0.75],[0,1],[null]][j];
+    if(j===4){lobe(g,-90,L,W*0.8,PH[0],op,dash);lobe(g,90,L,W*0.8,PH[0],op,dash);ring(g,0,R*0.5,R*0.13,PH[1],op,dash);return;}
+    for(let k=0;k<4;k++){const a=s[0]+k*90;lobe(g,a,L*0.9*(k%2&&j===2?0.8:1),W*0.75,PH[k%2],op,dash);}return;}
+  // f : représentation simplifiée
+  if(j===0){lobe(g,-90,L,W*0.6,PH[0],op,dash);lobe(g,90,L,W*0.6,PH[1],op,dash);ring(g,-R*0.3,R*0.45,R*0.1,PH[1],op,dash);ring(g,R*0.3,R*0.45,R*0.1,PH[0],op,dash);return;}
+  if(j===1||j===2){const a=j===1?0:-40;lobe(g,a,L,W*0.6,PH[0],op,dash);lobe(g,a+180,L,W*0.6,PH[1],op,dash);
+    for(const s of[-1,1]){const e=mk('ellipse',{cx:s*R*0.3,cy:0,rx:R*0.1,ry:R*0.45,fill:'none',stroke:PH[s>0?1:0],'stroke-width':R*0.09,'stroke-opacity':Math.max(.25,op),transform:'rotate('+a+')'});if(dash)e.setAttribute('stroke-dasharray','4 3');g.appendChild(e);}return;}
+  if(j===3){multi(8,22.5,L*0.9,W*0.45);return;}
+  if(j===4){multi(8,0,L*0.9,W*0.45);return;}
+  multi(6,j===5?0:30,L*0.9,W*0.5);
+}
+let selSubN=1;
+function renderOrbitals(){
+  const occ=occupied(),box=$('orbbox');
+  if(!occ.length){box.innerHTML='<div class="cfg">Aucun électron : pas d\'orbitale occupée (le noyau est seul).</div>';
+    const t=mk('text',{x:250,y:250,fill:'#fff','text-anchor':'middle','font-size':18,'font-family':'Outfit,system-ui,sans-serif'});t.textContent='Aucun électron';svg.appendChild(t);return;}
+  if(!selSub||!occ.find(o=>o.k===selSub)){ // par défaut : dernière sous-couche remplie
+    const all=config(Z,E);let last=null;ORB.forEach((o,i)=>{if(all[i]>0)last=o.k;});selSub=last;}
+  const predicted=Z>=103;
+  box.innerHTML=(predicted?'<div class="pred">⚠ Pour cet élément, la configuration électronique n\'est pas connue expérimentalement : elle est seulement <b>prédite</b> par le calcul. Les orbitales affichées sont donc hypothétiques.</div>':'')+
+    '<div class="cfg">Configuration : '+occ.map(o=>o.k+'<sup>'+o.c+'</sup>').join(' ')+(EXC[Z]&&E===Z?' <span class="note">(exception à la règle de remplissage)</span>':'')+'</div>'+
+    '<div class="note" style="margin:0 0 6px">Cases quantiques — clique sur une sous-couche pour voir ses orbitales :</div><div class="boxes" id="boxes"></div>';
+  const bx=$('boxes');
+  occ.forEach(o=>{const m=2*o.l+1,h=hund(o.c,m);const d=document.createElement('div');d.className='sub'+(o.k===selSub?' on':'');
+    d.innerHTML='<div class="bx">'+h.map(x=>'<span>'+(x===2?'↑↓':x===1?'↑':'')+'</span>').join('')+'</div><div class="lb">'+o.k+'</div>';
+    d.onclick=()=>{selSub=o.k;renderAtom();};bx.appendChild(d);});
+  // dessin des orbitales de la sous-couche choisie
+  const o=occ.find(x=>x.k===selSub),m=2*o.l+1,h=hund(o.c,m);selSubN=o.n;
+  const cols=m===1?1:m===3?3:m===5?3:4,rows=Math.ceil(m/cols);
+  const cw=500/cols,chh=(500-50)/rows,R=Math.min(cw,chh)*0.36;
+  const tt=mk('text',{x:20,y:478,fill:'#ffe48a','font-size':15,'font-weight':700,'font-family':'Outfit,system-ui,sans-serif'});
+  tt.textContent='Sous-couche '+o.k+' : '+m+' orbitale'+(m>1?'s':'')+', '+o.c+' électron'+(o.c>1?'s':'')+' sur '+2*m+' possibles'+(o.l===3?' (formes simplifiées)':'');svg.appendChild(tt);
+  for(let j=0;j<m;j++){const r=Math.floor(j/cols),inRow=Math.min(cols,m-r*cols),c=j-r*cols;
+    const cx=(500-inRow*cw)/2+cw*(c+0.5),cy=50+chh*(r+0.5)-10;
+    const g=mk('g',{transform:'translate('+cx+','+cy+')'});
+    g.appendChild(mk('line',{x1:-R*1.1,y1:0,x2:R*1.1,y2:0,stroke:'rgba(255,255,255,.15)'}));g.appendChild(mk('line',{x1:0,y1:-R*1.1,x2:0,y2:R*1.1,stroke:'rgba(255,255,255,.15)'}));
+    drawShape(g,o.l,j,R,h[j]);
+    g.appendChild(mk('circle',{r:3,fill:'#e4473b'}));
+    const lb=mk('text',{x:0,y:-R*1.1-8,fill:'#fff','text-anchor':'middle','font-size':14,'font-weight':700,'font-family':'Outfit,system-ui,sans-serif'});
+    lb.innerHTML=o.n+prettyName(ORBNAMES[o.l][j]);g.appendChild(lb);
+    const el2=mk('text',{x:0,y:R*1.1+18,fill:h[j]?'#ffe48a':'rgba(255,255,255,.45)','text-anchor':'middle','font-size':15,'font-weight':700,'font-family':'Outfit,system-ui,sans-serif'});
+    el2.textContent=h[j]===2?'↑↓  2 électrons':h[j]===1?'↑  1 électron':'vide';g.appendChild(el2);
+    svg.appendChild(g);}
+  if(predicted){const t=mk('text',{x:250,y:30,fill:'#ffcf70','text-anchor':'middle','font-size':14,'font-weight':700,'font-family':'Outfit,system-ui,sans-serif'});t.textContent='Configuration prédite (non mesurée)';svg.appendChild(t);}
+}
+
+// ---- Compteurs ----
+function renderCounts(){
+  const A=Z+N,q=Z-E;
+  const box=(v,l,show,color)=>'<div class="count'+(show?'':' hide')+'"><div class="v" style="color:'+color+'">'+v+'</div><div class="l">'+l+'</div></div>';
+  $('counts').innerHTML=box(Z,'protons (Z)',$('tP').checked,'#e4473b')+box(N,'neutrons (N)',$('tN').checked,'#4f6f9b')+box(A,'nucléons (A)',$('tA').checked,'#374151')+box(E,'électrons',$('tE').checked,'#b98900');
+  const st=$('status');
+  if(q===0){st.className='status';st.textContent='Atome neutre';}
+  else if(q>0){st.className='status cat';st.textContent='Ion positif (cation)';}
+  else{st.className='status an';st.textContent='Ion négatif (anion)';}
+  const sh=shells(Z,E).map((c,i)=>SHELLNAMES[i]+'<sup>'+c+'</sup>').join(' ');
+  $('eq').innerHTML='Nombre de nucléons : <code>A = Z + N = '+Z+' + '+N+' = '+A+'</code><br>'+
+    'Charge : <code>Z − électrons = '+Z+' − '+E+' = '+(q>0?'+':'')+q+'</code> → '+(q===0?'atome électriquement neutre':(q>0?'il manque '+q+' électron'+(q>1?'s':''):'il y a '+(-q)+' électron'+(q<-1?'s':'')+' en trop'))+'<br>'+
+    ($('tR').checked?'Répartition des électrons : <code>'+(sh||'aucun électron')+'</code><br>':'')+
+    '<span class="note">Les électrons ne comptent pas dans A : gagner ou perdre des électrons ne change ni le noyau ni l\'élément.</span>';
+}
+function renderAll(){renderCard();renderFormula();renderAtom();renderCounts();}
+
+// ---- Animations de particules ----
+function fly(from,to,color,r,dur,fadeOut){return new Promise(res=>{
+  if(mode==='orb'){res();return;}
+  const c=mk('circle',{cx:from[0],cy:from[1],r,fill:color,stroke:'#fff','stroke-width':1.2});svg.appendChild(c);const t0=performance.now();
+  function step(t){const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    c.setAttribute('cx',from[0]+(to[0]-from[0])*e);c.setAttribute('cy',from[1]+(to[1]-from[1])*e);if(fadeOut)c.setAttribute('opacity',1-k);
+    if(k<1)requestAnimationFrame(step);else{c.remove();res();}}
+  requestAnimationFrame(step);});}
+const edge=()=>{const a=Math.random()*6.2832;return[250+330*Math.cos(a),250+330*Math.sin(a)];};
+const onCircle=r=>{const a=Math.random()*6.2832;return[250+r*Math.cos(a),250+r*Math.sin(a)];};
+
+// ---- Actions ----
+async function changeElectrons(delta){
+  if(busy||delta===0)return;
+  const e=el(),newE=E+delta,q=Z-newE;
+  if(newE<0){setMsg('<b>Impossible :</b> l\'atome de '+e.name.toLowerCase()+' ne possède que '+E+' électron'+(E>1?'s':'')+', on ne peut pas en retirer '+(-delta)+'.','err');return;}
+  if(!ionExists(Z,q)){
+    setMsg('<b>'+formula(Z,q)+' : n\'existe pas.</b> '+(e.ions.length?'Cet élément ne forme que '+e.ions.map(x=>formula(Z,x)).join(' ou ')+'.':'Cet élément ne forme pas d\'ion courant'+(cat(Z)==='ng'?' : c\'est un gaz noble, très stable.':'.'))+' Changement refusé.','err');return;}
+  busy=true;const g0=computeGeom(Z+N,shells(Z,E).length),g1=computeGeom(Z+N,shells(Z,newE).length);const an=[];
+  if(delta>0){for(let k=0;k<delta;k++){const r=g1.radii[g1.radii.length-1];an.push(new Promise(res=>setTimeout(()=>fly(edge(),onCircle(r),'#f2b705',7,900).then(res),k*180)));}
+    await Promise.all(an);E=newE;renderAll();}
+  else{const r=g0.radii[g0.radii.length-1]||40;E=newE;renderAll();
+    for(let k=0;k<-delta;k++){const p=onCircle(r);an.push(new Promise(res=>setTimeout(()=>fly(p,[p[0]+(p[0]-250)*2.2,p[1]+(p[1]-250)*2.2],'#f2b705',7,1000,true).then(res),k*180)));}
+    await Promise.all(an);}
+  busy=false;const n=Math.abs(delta),v=delta>0?'gagné':'perdu';
+  if(q===0)setMsg('L\'ion a '+v+' '+n+' électron'+(n>1?'s':'')+' : on retrouve l\'<b>atome neutre de '+e.name.toLowerCase()+'</b> ('+Z+' protons, '+E+' électrons). Le nombre de nucléons n\'a pas changé : A = '+(Z+N)+'.');
+  else setMsg('Bilan : '+Z+' protons et '+E+' électrons → c\'est l\'<b>'+ionName(Z,q)+' '+formula(Z,q)+'</b>. '+(q>0?'Il y a plus de protons que d\'électrons : ion positif.':'Il y a plus d\'électrons que de protons : ion négatif.')+' Le noyau est inchangé : toujours '+Z+' protons, '+N+' neutrons, A = '+(Z+N)+'.');
+}
+async function changeProtons(d){
+  if(busy)return;const nz=Z+d;
+  if(nz<1){setMsg('<b>Impossible :</b> un noyau doit contenir au moins 1 proton.','err');return;}
+  if(nz>118){setMsg('<b>Impossible :</b> aucun élément connu n\'a plus de 118 protons.','err');return;}
+  busy=true;const old=el();
+  if(d>0)await fly(edge(),[250,250],'#e4473b',8,800);
+  Z=nz;E=nz;selSub=null;renderAll();
+  if(d<0)await fly([250,250],edge(),'#e4473b',8,800,true);
+  busy=false;$('card').classList.add('flash');setTimeout(()=>$('card').classList.remove('flash'),500);
+  const e=el();
+  setMsg((d>0?'On a ajouté':'On a retiré')+' un proton : '+old.name.toLowerCase()+' (Z = '+old.Z+') devient <b>'+e.name.toLowerCase()+' (Z = '+e.Z+')</b>. Changer le nombre de protons change l\'<b>élément chimique</b> et sa case dans la classification. Le nombre d\'électrons a été ajusté à '+E+' pour garder un atome neutre.'+isotopeWarn(),isoFar()?'warn':'');
+}
+async function changeNeutrons(d){
+  if(busy)return;
+  if(N+d<0){setMsg('<b>Impossible :</b> il n\'y a plus de neutron à retirer.','err');return;}
+  busy=true;
+  if(d>0){await fly(edge(),[250,250],'#7f9cc4',8,800);N+=d;renderAll();}
+  else{N+=d;renderAll();await fly([250,250],edge(),'#7f9cc4',8,800,true);}
+  busy=false;const e=el();
+  setMsg('Neutron '+(d>0?'ajouté':'retiré')+' : c\'est toujours du <b>'+e.name.toLowerCase()+'</b> (même Z = '+Z+'), mais un autre <b>isotope</b> : <sup>'+(Z+N)+'</sup>'+e.sym+' (A = '+(Z+N)+'). Le nombre d\'électrons ne change pas.'+isotopeWarn(),isoFar()?'warn':'');
+}
+function isoFar(){const Nc=el().A-Z;return Math.abs(N-Nc)>Math.max(3,Math.round(0.2*Nc));}
+function isotopeWarn(){const e=el();
+  if(Z+N===e.A)return' C\'est l\'isotope le plus courant (A = '+e.A+').';
+  if(isoFar())return'<br>⚠ Ce noyau est très éloigné de l\'isotope courant (A = '+e.A+') : il est très instable et n\'existe pas dans la nature.';
+  return'';}
+function selectElement(z){
+  if(busy)return;Z=z;N=EL[z-1].A-z;E=z;selSub=null;renderAll();const e=el();
+  setMsg('<b>'+e.name+'</b> : '+Z+' protons, '+N+' neutrons ('+Z+' + '+N+' = '+(Z+N)+' nucléons) et '+E+' électrons dans l\'atome neutre (autant d\'électrons que de protons).');
+}
+
+// ---- Modes de visualisation ----
+const MODES=[['shell','Couches'],['cloud','Nuage électronique']];if(WITH_ORBITALS)MODES.push(['orb','Orbitales']);
+MODES.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.m=k;b.onclick=()=>{mode=k;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x.dataset.m===k));renderAtom();};$('modes').appendChild(b);});
+$('modes').firstChild.classList.add('on');
+
+$('pp').onclick=()=>changeProtons(1);$('pm').onclick=()=>changeProtons(-1);
+$('np').onclick=()=>changeNeutrons(1);$('nm').onclick=()=>changeNeutrons(-1);
+$('ep').onclick=()=>changeElectrons(+$('eqty').value);$('em').onclick=()=>changeElectrons(-$('eqty').value);
+$('reset').onclick=()=>selectElement(Z);
+['tP','tN','tE','tA','tR','tAnim'].forEach(id=>$(id).onchange=()=>{renderAtom();renderCounts();});
+
+selectElement(17);
+setMsg('Exemple : le <b>chlore 35</b> a 17 protons et 18 neutrons, soit 35 nucléons, et 17 électrons. Essaie d\'<b>ajouter 1 électron</b> pour former l\'ion chlorure Cl<sup>−</sup>, puis d\'en ajouter un deuxième…');
+</script>
+</body>
+</html>

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les solutions ioniques</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1f2a37;--mute:#647184;--line:#dde3ec;--acc:#2f6fd1;--el:#f2b705;--I:#e8453c}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header.bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(20,30,50,.06);padding:8px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.row+.row{margin-top:6px}
+h1{font-size:19px;margin:0}
+.room{font-size:12px;font-weight:700;color:#1f4f9e;background:#e3edfc;border:1px solid #9db7e6;border-radius:999px;padding:2px 9px;margin-right:10px}
+select,button{font:inherit;font-size:14px;border:1px solid #c9d2df;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+button:hover:not(:disabled){background:#f0f4fa}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;min-width:170px}
+button.primary:hover:not(:disabled){background:#2560b8}
+button.primary.closed{background:#2e7d32;border-color:#2e7d32}
+button.lampon{background:#fff7d1;border-color:#e2c04a;font-weight:600}
+.lbl{font-size:13px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid #c9d2df;border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 10px}
+.seg button.on{background:#1f2a37;color:#fff}
+.tog{font-size:13px;padding:4px 9px;border-radius:999px;background:#f3f5f9;color:var(--mute)}
+.tog.on{background:#e3edfc;border-color:#9db7e6;color:#1f4f9e;font-weight:600}
+.tog.on::before{content:"✓ "}
+.tog.plus{border-style:dashed}
+.tog.plus.on{background:#fbeee3;border-color:#e0a676;color:#8a4a12}
+main{max-width:1180px;margin:12px auto;padding:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px}
+.wide{grid-column:1/-1}
+.card h2{font-size:16px;margin:2px 0 8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.hidden{display:none!important}
+svg{display:block;width:100%;height:auto}
+#circuit{max-width:900px;margin:0 auto}
+#switchG{cursor:pointer}
+.msg{min-height:42px;margin:6px 0 0;padding:7px 10px;background:#f6f8fb;border-left:4px solid var(--acc);border-radius:6px;font-size:14px}
+.msg.ok{border-left-color:#2e7d32}.msg.no{border-left-color:#c0392b}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#f8fbfd;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px;color:#3d4a5c}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;border:1.5px solid rgba(0,0,0,.35)}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.big{font-size:24px;font-weight:700;text-align:center;margin:8px 0;letter-spacing:.3px}
+.charges{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.charges .ln{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.charges .ln b{min-width:150px}
+.tok{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.tok.p{background:#e8453c}.tok.m{background:#2f6fd1}
+.toks{display:flex;flex-wrap:wrap;gap:3px}
+.verdict{margin-top:8px;padding:7px 10px;border-radius:8px;font-weight:600;font-size:14px}
+.verdict.ok{background:#e7f5e9;color:#1e6b26}.verdict.no{background:#fdecea;color:#a52a22}.verdict.mid{background:#fff6dc;color:#7a5a00}
+.build{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.build .box{background:#f6f8fb;border-radius:10px;padding:8px 10px}
+.build label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.step{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.step button{padding:2px 10px;font-weight:700}
+.step b{min-width:22px;text-align:center;font-size:17px}
+.ely{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.ely p{margin:4px 0 8px}
+.eqn{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f6fa;border-radius:6px;padding:3px 8px;display:inline-block;font-weight:600}
+.counter{font-size:14px;background:#f3f6fa;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.counter b{font-size:18px}
+.concl ul{margin:4px 0;padding-left:20px}
+.concl li{margin:4px 0}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:6px 0 18px}
+@media (max-width:860px){main{grid-template-columns:1fr}.ely,.build{grid-template-columns:1fr}}
+main.duo{grid-template-columns:1.3fr 1fr!important;align-items:center;max-width:none}
+main.duo>.wide{grid-column:auto!important}
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="row">
+    <h1>Les solutions ioniques</h1><span class="room">Salle 16</span>
+    <label class="lbl">Solution <select id="sol"></select></label>
+    <button id="btnSwitch" class="primary">Fermer le circuit</button>
+    <button id="btnLamp">💡 Ajouter une lampe</button>
+    <span class="lbl">Nombre d'ions :</span>
+    <span class="seg" id="qtySeg"><button data-q="0">Peu</button><button data-q="1" class="on">Moyen</button><button data-q="2">Beaucoup</button></span>
+    <button id="reset">Recommencer</button>
+  </div>
+  <div class="row" id="toggles"><span class="lbl">Afficher :</span></div>
+</header>
+
+<main>
+  <!-- ============ CIRCUIT ============ -->
+  <section class="card wide" id="sec-circ">
+    <h2>Le circuit électrique <small>— clique sur l'interrupteur pour ouvrir ou fermer le circuit</small></h2>
+    <svg id="circuit" viewBox="0 0 760 470" aria-label="Circuit avec générateur, interrupteur, électrodes plongées dans une solution">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff59d" stop-opacity="1"/><stop offset=".45" stop-color="#ffe66d" stop-opacity=".7"/><stop offset="1" stop-color="#ffe66d" stop-opacity="0"/></radialGradient>
+        <clipPath id="inside"><path d="M230 170 L230 424 Q230 430 236 430 L524 430 Q530 430 530 424 L530 170 Z"/></clipPath>
+        <marker id="arrI" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e8453c"/></marker>
+      </defs>
+      <!-- fils -->
+      <polyline points="340,50 60,50 60,120 288,120 288,140" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linejoin="round"/>
+      <polyline points="420,50 700,50 700,120 472,120 472,140" fill="none" stroke="#4a4f57" stroke-width="4" stroke-linejoin="round"/>
+      <!-- bécher -->
+      <path d="M230 170 L230 424 Q230 430 236 430 L524 430 Q530 430 530 424 L530 170 Z" fill="#f8fbfd"/>
+      <g clip-path="url(#inside)">
+        <rect id="liquid" x="230" y="200" width="300" height="240" fill="#7cc3ef" opacity=".5"/>
+        <rect x="230" y="198" width="300" height="3" fill="#fff" opacity=".8"/>
+      </g>
+      <!-- électrodes -->
+      <rect id="anTop" x="280" y="140" width="16" height="62" fill="#c8743a" stroke="#7d3f1c" stroke-width="1"/>
+      <polygon id="anSub" points="" fill="#c8743a" stroke="#7d3f1c" stroke-width="1"/>
+      <rect id="caTop" x="464" y="140" width="16" height="62" fill="#c8743a" stroke="#7d3f1c" stroke-width="1"/>
+      <polygon id="caSub" points="" fill="#c8743a" stroke="#7d3f1c" stroke-width="1"/>
+      <polygon id="caDep" points="" fill="#9c4f25" stroke="#6e3417" stroke-width="1" opacity="0"/>
+      <rect id="anOrig" x="280" y="200" width="16" height="170" fill="none" stroke="#7d3f1c" stroke-width="1.3" stroke-dasharray="4 3" opacity="0"/>
+      <g id="bubbles"></g>
+      <g id="elyLbl" style="display:none" font-size="12" font-weight="700">
+        <text x="222" y="342" text-anchor="end" fill="#a0461a">Cette électrode</text>
+        <text x="222" y="357" text-anchor="end" fill="#a0461a">s'use →</text>
+        <text x="222" y="371" text-anchor="end" font-size="10" font-weight="400" fill="#647184">(pointillés : forme de départ)</text>
+        <text x="538" y="342" fill="#6e3417">← Dépôt</text>
+        <text x="538" y="357" fill="#6e3417">de cuivre</text>
+        <text x="222" y="392" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" fill="#3d4a5c">Cu → Cu²⁺ + 2 e⁻</text>
+        <text x="538" y="377" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" fill="#3d4a5c">Cu²⁺ + 2 e⁻ → Cu</text>
+      </g>
+      <g id="elecIn"></g>
+      <!-- ions -->
+      <g id="ionsG"></g>
+      <!-- ovales des formules -->
+      <g id="ovC">
+        <ellipse cx="305" cy="400" rx="68" ry="23" fill="#fff" fill-opacity=".9" stroke-width="3"/>
+        <text x="305" y="400" text-anchor="middle" font-size="19" font-weight="800"></text>
+        <text x="305" y="415" text-anchor="middle" font-size="11" fill="#3d4a5c"></text>
+      </g>
+      <g id="ovA">
+        <ellipse cx="455" cy="400" rx="68" ry="23" fill="#fff" fill-opacity=".9" stroke-width="3"/>
+        <text x="455" y="400" text-anchor="middle" font-size="19" font-weight="800"></text>
+        <text x="455" y="415" text-anchor="middle" font-size="11" fill="#3d4a5c"></text>
+      </g>
+      <!-- parois du bécher -->
+      <path d="M224 164 L230 170 L230 424 Q230 430 236 430 L524 430 Q530 430 530 424 L530 170 L536 164" fill="none" stroke="#7a8899" stroke-width="3" stroke-linejoin="round"/>
+      <text x="222" y="190" text-anchor="end" font-size="13" font-weight="700" fill="#1f2a37">Électrode reliée</text>
+      <text x="222" y="206" text-anchor="end" font-size="13" font-weight="700" fill="#1f2a37">à la borne <tspan fill="#d32f2f">+</tspan></text>
+      <text x="222" y="221" text-anchor="end" font-size="11" fill="#647184">(anode)</text>
+      <text x="538" y="190" font-size="13" font-weight="700" fill="#1f2a37">Électrode reliée</text>
+      <text x="538" y="206" font-size="13" font-weight="700" fill="#1f2a37">à la borne −</text>
+      <text x="538" y="221" font-size="11" fill="#647184">(cathode)</text>
+      <text id="solLbl" x="380" y="452" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2a37"></text>
+      <text id="elLbl" x="380" y="467" text-anchor="middle" font-size="12" fill="#647184"></text>
+      <!-- générateur -->
+      <rect x="340" y="28" width="80" height="44" rx="6" fill="#3a4350"/>
+      <text x="380" y="46" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">Générateur</text>
+      <text x="380" y="62" text-anchor="middle" font-size="11" fill="#cfd8e3">6 V</text>
+      <circle cx="340" cy="50" r="5" fill="#d32f2f"/><circle cx="420" cy="50" r="5" fill="#111"/>
+      <text x="330" y="38" font-size="18" font-weight="800" fill="#d32f2f" text-anchor="middle">+</text>
+      <text x="431" y="38" font-size="18" font-weight="800" fill="#111" text-anchor="middle">−</text>
+      <!-- lampe -->
+      <g id="lampG" style="display:none">
+        <circle cx="580" cy="50" r="40" fill="url(#glow)" id="lampGlow" opacity="0"/>
+        <circle cx="580" cy="50" r="16" fill="#fff" stroke="#3a4350" stroke-width="3" id="lampBulb"/>
+        <line x1="569" y1="39" x2="591" y2="61" stroke="#3a4350" stroke-width="2.5"/>
+        <line x1="591" y1="39" x2="569" y2="61" stroke="#3a4350" stroke-width="2.5"/>
+        <text x="580" y="86" text-anchor="middle" font-size="12" fill="#3d4a5c">Lampe</text>
+      </g>
+      <!-- électrons libres -->
+      <g id="elecG"></g>
+      <!-- interrupteur -->
+      <g id="switchG" role="button" aria-label="Interrupteur">
+        <rect x="140" y="22" width="80" height="56" fill="transparent"/>
+        <rect x="153" y="45" width="54" height="10" fill="#fff"/>
+        <line id="lever" x1="150" y1="50" x2="210" y2="50" stroke="#3a4350" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="150" cy="50" r="5" fill="#3a4350"/><circle cx="210" cy="50" r="5" fill="#fff" stroke="#3a4350" stroke-width="2.5"/>
+        <text x="180" y="20" text-anchor="middle" font-size="12" fill="#3d4a5c">Interrupteur</text>
+        <text id="swLbl" x="180" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">ouvert</text>
+      </g>
+      <!-- sens du courant -->
+      <g id="arrowsI" style="display:none" stroke="#e8453c" stroke-width="2.5" fill="#e8453c" font-size="14" font-weight="800">
+        <line x1="290" y1="36" x2="250" y2="36" marker-end="url(#arrI)"/><text x="270" y="30" stroke="none" text-anchor="middle">I</text>
+        <line x1="46" y1="70" x2="46" y2="104" marker-end="url(#arrI)"/><text x="36" y="92" stroke="none" text-anchor="middle">I</text>
+        <line x1="160" y1="134" x2="200" y2="134" marker-end="url(#arrI)"/><text x="180" y="152" stroke="none" text-anchor="middle">I</text>
+        <line x1="580" y1="134" x2="620" y2="134" marker-end="url(#arrI)"/><text x="600" y="152" stroke="none" text-anchor="middle">I</text>
+        <line x1="714" y1="104" x2="714" y2="70" marker-end="url(#arrI)"/><text x="726" y="92" stroke="none" text-anchor="middle">I</text>
+        <line x1="500" y1="36" x2="460" y2="36" marker-end="url(#arrI)"/><text x="480" y="30" stroke="none" text-anchor="middle">I</text>
+      </g>
+      <!-- légende -->
+      <g font-size="12" fill="#3d4a5c">
+        <circle cx="30" cy="222" r="5" fill="#f2b705" stroke="#6b5200"/><text x="42" y="226">électron libre (e⁻)</text>
+        <circle id="lgC" cx="30" cy="246" r="8" fill="#1e88e5"/><text id="lgCt" x="42" y="250">cation (ion +)</text>
+        <circle id="lgA" cx="30" cy="272" r="8" fill="#d9730d"/><text id="lgAt" x="42" y="276">anion (ion −)</text>
+        <g id="lgI" style="display:none"><line x1="20" y1="298" x2="36" y2="298" stroke="#e8453c" stroke-width="2.5" marker-end="url(#arrI)"/><text x="50" y="302">sens conventionnel</text><text x="50" y="316">du courant</text></g>
+      </g>
+      <text id="flowE" x="640" y="262" font-size="12" fill="#6b5200" text-anchor="middle"></text>
+      <text id="flowE2" x="640" y="278" font-size="12" fill="#6b5200" text-anchor="middle"></text>
+    </svg>
+    <div class="msg" id="msg"></div>
+    <p class="note">Le nombre d'ions dessinés n'est pas à l'échelle : une vraie solution en contient des milliards de milliards. Avec le réglage « Nombre d'ions » (peu, moyen, beaucoup), le nombre change, mais la proportion entre cations et anions reste toujours la même : la solution reste électriquement neutre.</p>
+  </section>
+
+  <!-- ============ ZOOM MÉTAL ============ -->
+  <section class="card" id="sec-zm">
+    <h2>Zoom dans un fil métallique <small>— les électrons libres</small></h2>
+    <canvas id="cvM" width="520" height="230"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#c8743a">+</i> atome de cuivre (fixe)</span>
+      <span><i class="dot" style="background:#f2b705;width:11px;height:11px"></i> électron libre</span>
+    </div>
+    <p class="hint" id="zmTxt"></p>
+  </section>
+
+  <!-- ============ ZOOM SOLUTION ============ -->
+  <section class="card" id="sec-zs">
+    <h2>Zoom dans la solution <small>— les ions</small></h2>
+    <canvas id="cvS" width="520" height="230"></canvas>
+    <div class="legend" id="zsLeg"></div>
+    <p class="hint" id="zsTxt"></p>
+  </section>
+
+  <!-- ============ ÉLECTRONEUTRALITÉ ============ -->
+  <section class="card" id="sec-neu">
+    <h2>Électroneutralité et formule de la solution</h2>
+    <div id="neuBox"></div>
+  </section>
+
+  <!-- ============ À TOI ============ -->
+  <section class="card" id="sec-bui">
+    <h2>À toi : écris la formule d'une solution ionique</h2>
+    <div class="build">
+      <div class="box">
+        <label>Cation (ion positif)</label>
+        <select id="bCat"></select>
+        <div class="step"><button id="cM">−</button><b id="cN">1</b><button id="cP">+</button><span class="lbl">ion(s)</span></div>
+      </div>
+      <div class="box">
+        <label>Anion (ion négatif)</label>
+        <select id="bAn"></select>
+        <div class="step"><button id="aM">−</button><b id="aN">1</b><button id="aP">+</button><span class="lbl">ion(s)</span></div>
+      </div>
+    </div>
+    <div class="charges" id="bCharges"></div>
+    <div class="verdict" id="bVerdict"></div>
+  </section>
+
+  <!-- ============ POUR ALLER PLUS LOIN ============ -->
+  <section class="card wide" id="sec-ely">
+    <h2>Pour aller plus loin : dépôt de métal sur une électrode, usure de l'autre <small>— l'électrolyse</small></h2>
+    <div class="ely">
+      <div>
+        <p id="elyIntro"></p>
+        <p>Sur l'<b>électrode reliée à la borne +</b>, des atomes de cuivre de l'électrode perdent chacun 2 électrons et partent dans la solution sous forme d'ions Cu²⁺ : cette électrode <b>s'use</b>, elle devient plus fine et plus légère.<br><span class="eqn">Cu → Cu²⁺ + 2 e⁻</span></p>
+        <p>Sur l'<b>électrode reliée à la borne −</b>, des ions cuivre Cu²⁺ de la solution captent chacun 2 électrons : il se forme des atomes de cuivre, qui se <b>déposent</b> sur l'électrode.<br><span class="eqn">Cu²⁺ + 2 e⁻ → Cu</span></p>
+        <p class="hint">La couleur bleue de la solution ne change pas : il apparaît sur l'électrode reliée au + autant d'ions Cu²⁺ qu'il en disparaît sur l'électrode reliée au −.</p>
+      </div>
+      <div>
+        <div class="counter">Masse gagnée par l'électrode reliée au − : <b id="mCa">+0,00 g</b></div>
+        <div class="counter">Masse perdue par l'électrode reliée au + : <b id="mAn">−0,00 g</b></div>
+        <div class="counter">Durée de l'électrolyse : <b id="tEl">0 min 00 s</b> <span class="lbl">(temps simulé)</span></div>
+        <div class="row">
+          <span class="lbl">Vitesse :</span>
+          <button id="sp1">×1</button><button id="sp5">×5</button>
+          <button id="newEl">Électrodes neuves</button>
+        </div>
+        <p class="note" id="elyNote"></p>
+      </div>
+    </div>
+    <h2 style="margin-top:10px">Zoom sur la surface des deux électrodes</h2>
+    <canvas id="cvE" width="520" height="250" style="max-width:860px;margin:0 auto"></canvas>
+    <div class="legend" style="justify-content:center">
+      <span><i class="dot" style="background:#c8743a"></i> atome de cuivre Cu (neutre)</span>
+      <span><i class="dot" style="background:#9c4f25"></i> atome de cuivre déposé</span>
+      <span><i class="dot" style="background:#1e78d4;font-size:8px">2+</i> ion cuivre II Cu²⁺</span>
+      <span><i class="dot" style="background:#f2b705;width:11px;height:11px"></i> électron e⁻</span>
+      <span>Compteur : <b id="zeCnt">0 atome parti — 0 atome déposé</b></span>
+    </div>
+  </section>
+
+  <!-- ============ CONCLUSION ============ -->
+  <section class="card wide concl" id="sec-con">
+    <h2>Ce qu'il faut retenir</h2>
+    <ul>
+      <li>Une <b>solution ionique</b> contient des <b>ions</b> : des <b>cations</b> (ions positifs, ex. Cu²⁺, Na⁺) et des <b>anions</b> (ions négatifs, ex. Cl⁻, SO₄²⁻).</li>
+      <li>Une solution ionique est <b>électriquement neutre</b> : il y a autant de charges positives que de charges négatives. Sa formule l'indique : (Cu²⁺ + 2 Cl⁻) contient 2 ions chlorure pour 1 ion cuivre II.</li>
+      <li>Dans un <b>métal</b>, le courant est dû au déplacement des <b>électrons libres</b>, de la borne − vers la borne + du générateur (en sens inverse du sens conventionnel du courant).</li>
+      <li>Dans une <b>solution ionique</b>, le courant est dû au déplacement des <b>ions</b> : les cations vont vers l'<b>électrode reliée à la borne −</b>, les anions vont vers l'<b>électrode reliée à la borne +</b>. Les deux déplacements ont lieu en même temps, en sens opposés.</li>
+      <li>Une solution qui ne contient pas d'ions (eau sucrée, eau pure) <b>ne conduit pas</b> le courant (ou très mal).</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fr=(v,d)=>v.toFixed(d).replace('.',',');
+
+/* ---------- données ---------- */
+const ION={
+  Cu:{f:'Cu²⁺',n:'ion cuivre II',z:2,col:'#1e78d4'},
+  Na:{f:'Na⁺',n:'ion sodium',z:1,col:'#8e44ad'},
+  Fe3:{f:'Fe³⁺',n:'ion fer III',z:3,col:'#c0392b'},
+  SO4:{f:'SO₄²⁻',n:'ion sulfate',z:-2,col:'#d9730d'},
+  Cl:{f:'Cl⁻',n:'ion chlorure',z:-1,col:'#2e9e4f'}
+};
+const SOLS=[
+ {id:'cuso4',name:'Sulfate de cuivre',c:ION.Cu,a:ION.SO4,nc:1,na:1,solid:'CuSO₄',color:'#5fb0ea',op:.55,cu:true},
+ {id:'cucl2',name:'Chlorure de cuivre II',c:ION.Cu,a:ION.Cl,nc:1,na:2,solid:'CuCl₂',color:'#5cc0b0',op:.5,cu:true},
+ {id:'nacl',name:'Chlorure de sodium (eau salée)',c:ION.Na,a:ION.Cl,nc:1,na:1,solid:'NaCl',color:'#d7ecf9',op:.6},
+ {id:'na2so4',name:'Sulfate de sodium',c:ION.Na,a:ION.SO4,nc:2,na:1,solid:'Na₂SO₄',color:'#d7ecf9',op:.6},
+ {id:'fecl3',name:'Chlorure de fer III',c:ION.Fe3,a:ION.Cl,nc:1,na:3,solid:'FeCl₃',color:'#e8a93a',op:.5},
+ {id:'sucre',name:'Eau sucrée',sugar:true,color:'#e6f2fa',op:.6}
+];
+const chargeTxt=z=>{const a=Math.abs(z);return (a>1?a:'')+(z>0?'+':'−');};
+
+/* ---------- état ---------- */
+const S={sol:SOLS[0],closed:false,lamp:false,dep:0,elT:0,speed:1,lever:-28,qty:1};
+const TOT=[8,18,32],ZTOT=[6,10,16],SUG=[7,14,24],ZSUG=[4,7,11];
+const kOf=(s,tot)=>Math.max(1,Math.round(tot/(s.nc+s.na)));
+const current=()=>S.closed&&!S.sol.sugar;
+
+/* ---------- rubriques à afficher ---------- */
+const TOG=[
+ {k:'zm',t:'Zoom métal',sec:'sec-zm',on:true},
+ {k:'zs',t:'Zoom solution',sec:'sec-zs',on:true},
+ {k:'cur',t:'Sens du courant',on:true},
+ {k:'neu',t:'Électroneutralité',sec:'sec-neu',on:true},
+ {k:'bui',t:'À toi : formules',sec:'sec-bui',on:true},
+ {k:'ely',t:'Pour aller plus loin : électrolyse',sec:'sec-ely',on:false,plus:true},
+ {k:'con',t:'Ce qu\'il faut retenir',sec:'sec-con',on:true}
+];
+const KEY='elea-3e-solutions-ioniques';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+const T={};
+TOG.forEach(o=>{T[o.k]=(o.k in saved)?!!saved[o.k]:o.on;
+  const b=document.createElement('button');b.className='tog'+(o.plus?' plus':'');b.textContent=o.t;b.dataset.k=o.k;
+  b.onclick=()=>{T[o.k]=!T[o.k];try{localStorage.setItem(KEY,JSON.stringify(T));}catch(e){}applyTog();};
+  $('toggles').appendChild(b);});
+function applyTog(){
+  TOG.forEach(o=>{if(o.sec)$(o.sec).classList.toggle('hidden',!T[o.k]);});
+  document.querySelectorAll('.tog').forEach(b=>b.classList.toggle('on',!!T[b.dataset.k]));
+  { const shown=[...document.querySelectorAll('main>section')].filter(s=>!s.classList.contains('hidden'));
+    document.querySelector('main').classList.toggle('duo', shown.length===2 && !$('sec-zs').classList.contains('hidden')); }
+  if(typeof drawElectrodes==='function'&&ions)drawElectrodes();
+  updateStatic();
+}
+
+/* ---------- circuit : chemins des électrons ---------- */
+const PATHS=[
+  [[420,50],[700,50],[700,120],[472,120],[472,140]],   // borne − → cathode
+  [[288,140],[288,120],[60,120],[60,50],[340,50]]      // anode → borne +
+];
+const SP=22, elecs=[];
+PATHS.forEach((pts,pi)=>{
+  const segs=[];let L=0;
+  for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1];const l=Math.hypot(x2-x1,y2-y1);segs.push({x1,y1,x2,y2,l,s0:L});L+=l;}
+  PATHS[pi]={segs,L};
+  const n=Math.floor(L/SP);
+  for(let i=0;i<n;i++){
+    const c=el('circle',{r:4.2,fill:'#f2b705',stroke:'#6b5200','stroke-width':1},$('elecG'));
+    elecs.push({p:pi,s:i*(L/n)+rnd(0,4),jx:0,jy:0,node:c});
+  }
+});
+function posOn(pi,s){
+  const P=PATHS[pi];s=((s%P.L)+P.L)%P.L;
+  for(const g of P.segs){if(s<=g.s0+g.l){const t=(s-g.s0)/g.l;return [g.x1+(g.x2-g.x1)*t,g.y1+(g.y2-g.y1)*t];}}
+  const g=P.segs[P.segs.length-1];return [g.x2,g.y2];
+}
+
+/* ---------- circuit : ions du bécher ---------- */
+const BX0=303,BX1=457,BY0=212,BY1=364;
+let ions=[];
+function buildIons(){
+  const g=$('ionsG');g.innerHTML='';ions=[];clearInE();
+  const s=S.sol;
+  const add=(type,ion)=>{
+    const o={type,ion,x:rnd(BX0,BX1),y:rnd(BY0,BY1),vx:rnd(-20,20),vy:rnd(-20,20),st:'free',tm:0};
+    const n=el('g',{},g);
+    if(type==='s'){
+      el('polygon',{points:hexPts(0,0,9),fill:'#b8c2cc',stroke:'#7a8899','stroke-width':1.2},n);
+    }else{
+      el('circle',{r:type==='c'?8.5:9.5,fill:ion.col,stroke:'rgba(0,0,0,.35)','stroke-width':1.2},n);
+      el('text',{y:3.5,'text-anchor':'middle','font-size':Math.abs(ion.z)>1?8.5:11,'font-weight':800,fill:'#fff'},n,chargeTxt(ion.z));
+    }
+    o.node=n;ions.push(o);
+  };
+  if(s.sugar){for(let i=0;i<SUG[S.qty];i++)add('s');}
+  else{const k=kOf(s,TOT[S.qty]);for(let i=0;i<s.nc*k;i++)add('c',s.c);for(let i=0;i<s.na*k;i++)add('a',s.a);}
+  ions.sort(()=>Math.random()-.5).forEach(o=>g.appendChild(o.node));
+}
+/* ---------- électrons dans les électrodes ---------- */
+let inE=[],inAcc=0;
+function clearInE(){inE.forEach(e=>e.node.remove());inE=[];}
+function addInE(pts,dur,delay,mode,done){
+  const n=el('circle',{r:4.2,fill:'#f2b705',stroke:'#6b5200','stroke-width':1,opacity:0},$('elecIn'));
+  inE.push({pts,dur,t:-delay,mode,done,node:n});
+}
+function polyAt(pts,u){
+  let L=0;const ls=[];for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);ls.push(l);L+=l;}
+  let d=u*L;for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1){const t=ls[i]?Math.min(1,d/ls[i]):1;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];}d-=ls[i];}
+}
+function stepInE(dt){
+  inE=inE.filter(e=>{
+    e.t+=dt;if(e.t<0)return true;
+    const u=Math.min(1,e.t/e.dur),[x,y]=polyAt(e.pts,u);
+    let op=1;if(e.mode==='in'&&u>.85)op=(1-u)/.15;if(e.mode==='out'&&u<.12)op=u/.12;
+    e.node.setAttribute('cx',x.toFixed(1));e.node.setAttribute('cy',y.toFixed(1));e.node.setAttribute('opacity',op.toFixed(2));
+    if(u>=1){e.node.remove();if(e.done)e.done();return false;}
+    return true;
+  });
+}
+const parkX=()=>Math.min(BX1,455-S.dep*7);
+const anodeBot=()=>370-S.dep*70;
+function ionLook(o,copper){const c=o.node.querySelector('circle'),t=o.node.querySelector('text');c.setAttribute('fill',copper?'#c8743a':o.ion.col);t.style.display=copper?'none':'';}
+function hexPts(cx,cy,r){let p=[];for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');}
+
+/* ---------- électrodes (dépôt / usure) ---------- */
+const NZ=[],NZ2=[];for(let i=0;i<=17;i++){NZ.push(Math.random());NZ2.push(Math.random());}
+function drawElectrodes(){
+  const cu=!!S.sol.cu, d=(T.ely&&cu)?S.dep:0;
+  const fill=cu?'#c8743a':'#5b6470', st=cu?'#7d3f1c':'#353b44';
+  ['anTop','caTop','anSub','caSub'].forEach(id=>{$(id).setAttribute('fill',fill);$(id).setAttribute('stroke',st);});
+  // anode qui s'use
+  let L=[],R=[];
+  const bot=370-d*70;
+  for(let i=0;i<=34;i++){const y=200+i*5;if(y>bot)break;const k=Math.min(1,(y-200)/12+.35);
+    L.push([280+k*d*7.2*(0.35+0.65*NZ[i>>1]),y]);R.push([296-k*d*7.2*(0.35+0.65*NZ2[i>>1]),y]);}
+  L.push([288-d*1.5,bot]);R.push([288+d*1.5,bot]);
+  $('anSub').setAttribute('points',L.concat(R.reverse()).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '));
+  $('caSub').setAttribute('points','464,200 480,200 480,370 464,370');
+  // dépôt sur la cathode
+  if(d>0){
+    L=[];R=[];
+    for(let i=0;i<=17;i++){const y=203+i*10;if(y>370)break;L.push([464-d*9*(0.5+0.5*NZ2[i]),y]);R.push([480+d*9*(0.5+0.5*NZ[i]),y]);}
+    L.push([464-d*7,370+d*4]);R.push([480+d*7,370+d*4]);
+    $('caDep').setAttribute('points',L.concat(R.reverse()).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '));
+    $('caDep').setAttribute('opacity',Math.min(1,d*6));
+  }else $('caDep').setAttribute('opacity',0);
+  const showE=T.ely&&cu;
+  $('anOrig').setAttribute('opacity',showE&&d>0.02?.9:0);
+  $('elyLbl').style.display=showE?'':'none';
+}
+
+/* ---------- bulles (électrolyse sans dépôt) ---------- */
+let bubbles=[];
+function stepBubbles(dt){
+  const g=$('bubbles');
+  const on=T.ely&&current()&&!S.sol.cu;
+  if(on&&Math.random()<dt*14){
+    const side=Math.random()<.5?0:1, x=side?rnd(462,482):rnd(278,298);
+    const c=el('circle',{cx:x,cy:rnd(300,368),r:rnd(1.8,3.6),fill:'#fff',stroke:'#7a8899','stroke-width':.8,opacity:.9},g);
+    bubbles.push({n:c,x,y:+c.getAttribute('cy'),v:rnd(35,60)});
+  }
+  bubbles=bubbles.filter(b=>{b.y-=b.v*dt;b.x+=rnd(-.4,.4);if(b.y<203){b.n.remove();return false;}b.n.setAttribute('cy',b.y.toFixed(1));b.n.setAttribute('cx',b.x.toFixed(1));return true;});
+}
+
+/* ---------- zoom métal ---------- */
+const cvM=$('cvM'),cxM=cvM.getContext('2d');
+const W=520,H=230;
+const lattice=[],free=[];
+for(let r=0;r<4;r++)for(let c=0;c<10;c++)lattice.push({x:30+c*51+(r%2?25:0),y:36+r*52,ph:Math.random()*6});
+for(let i=0;i<34;i++){const a=rnd(0,6.28),v=rnd(90,150);free.push({x:rnd(0,W),y:rnd(10,H-10),vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.05,.3)});}
+function drawMetal(dt,time){
+  const cur=current();
+  cxM.clearRect(0,0,W,H);
+  cxM.fillStyle='#fbf3ec';cxM.fillRect(0,0,W,H);
+  for(const a of lattice){
+    const x=a.x+Math.sin(time*7+a.ph)*1.2,y=a.y+Math.cos(time*6+a.ph)*1.2;
+    cxM.beginPath();cxM.arc(x,y,13,0,6.283);cxM.fillStyle='#c8743a';cxM.fill();cxM.strokeStyle='#7d3f1c';cxM.lineWidth=1.2;cxM.stroke();
+    cxM.fillStyle='#fff';cxM.font='bold 15px system-ui';cxM.textAlign='center';cxM.textBaseline='middle';cxM.fillText('+',x,y+1);
+  }
+  for(const e of free){
+    e.t-=dt;if(e.t<=0){const a=rnd(0,6.28),v=rnd(90,150);e.vx=Math.cos(a)*v;e.vy=Math.sin(a)*v;e.t=rnd(.05,.3);}
+    e.x+=(e.vx+(cur?70:0))*dt;e.y+=e.vy*dt;
+    if(e.x>W)e.x-=W;if(e.x<0)e.x+=W;
+    if(e.y<6){e.y=6;e.vy=Math.abs(e.vy);}if(e.y>H-6){e.y=H-6;e.vy=-Math.abs(e.vy);}
+    cxM.beginPath();cxM.arc(e.x,e.y,5,0,6.283);cxM.fillStyle='#f2b705';cxM.fill();cxM.strokeStyle='#6b5200';cxM.lineWidth=1;cxM.stroke();
+  }
+  banner(cxM,cur?'Déplacement d\'ensemble des électrons libres  →':'Agitation désordonnée : aucun déplacement d\'ensemble',cur?'#6b5200':'#647184');
+  if(cur&&T.cur){cxM.font='bold 13px system-ui';cxM.fillStyle='rgba(255,255,255,.88)';cxM.fillRect(4,5,cxM.measureText('←  sens conventionnel du courant I').width+12,22);cxM.fillStyle='#e8453c';cxM.textAlign='left';cxM.textBaseline='middle';cxM.fillText('←  sens conventionnel du courant I',10,16);}
+}
+function banner(cx,txt,col){
+  cx.font='bold 13px system-ui';const w=cx.measureText(txt).width+18;
+  cx.fillStyle='rgba(255,255,255,.88)';cx.fillRect(W/2-w/2,H-26,w,22);
+  cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,W/2,H-15);
+}
+
+/* ---------- zoom solution ---------- */
+const cvS=$('cvS'),cxS=cvS.getContext('2d');
+let zIons=[];const water=[];
+// liquide compact : la vue agrandie est remplie de molécules d'eau serrées (les ions prennent leur place)
+function fillWater(){
+  const ionArea=zIons.reduce((s,o)=>s+(o.type==='s'?1100:(o.type==='c'?1150:1300)),0);
+  const n=Math.max(120,Math.round((472*194-ionArea)/132));
+  while(water.length<n)water.push({x:rnd(26,W-26),y:rnd(8,H-32),vx:rnd(-30,30),vy:rnd(-30,30),a:rnd(0,6.28),va:rnd(-2,2)});
+  water.length=n;
+}
+function packSol(){
+  const L=water.map(w=>({o:w,r:6.1,k:1})).concat(zIons.map(o=>({o,r:o.type==='s'?16:(o.type==='c'?16:18),k:.12})));
+  for(let it=0;it<2;it++)for(let i=0;i<L.length;i++){const A=L[i],a=A.o;for(let j=i+1;j<L.length;j++){const B=L[j],b=B.o,m=A.r+B.r,dx=b.x-a.x,dy=b.y-a.y;
+    if(dx>m||dx<-m||dy>m||dy<-m)continue;const d=Math.hypot(dx,dy)||.01;if(d>=m)continue;
+    const s=A.k+B.k,o=(m-d)/s,ux=dx/d,uy=dy/d;a.x-=ux*o*A.k;a.y-=uy*o*A.k;b.x+=ux*o*B.k;b.y+=uy*o*B.k;}}
+}
+function buildZoom(){
+  zIons=[];const s=S.sol;
+  const add=(type,ion)=>zIons.push({type,ion,x:rnd(40,W-40),y:rnd(22,H-46),vx:rnd(-25,25),vy:rnd(-25,25)});
+  if(s.sugar){for(let i=0;i<ZSUG[S.qty];i++)add('s');}
+  else{const k=kOf(s,ZTOT[S.qty]);for(let i=0;i<s.nc*k;i++)add('c',s.c);for(let i=0;i<s.na*k;i++)add('a',s.a);}
+  fillWater();
+}
+function drawSol(dt){
+  const cur=current(),s=S.sol;
+  packSol();
+  cxS.clearRect(0,0,W,H);
+  cxS.fillStyle='#eef7fd';cxS.fillRect(0,0,W,H);
+  // électrodes de part et d'autre
+  cxS.fillStyle=s.cu?'#c8743a':'#5b6470';cxS.fillRect(0,0,16,H);cxS.fillRect(W-16,0,16,H);
+  cxS.save();cxS.fillStyle='#fff';cxS.font='bold 11px system-ui';cxS.textAlign='center';cxS.textBaseline='middle';
+  cxS.translate(8,H/2);cxS.rotate(-Math.PI/2);cxS.fillText('ÉLECTRODE RELIÉE AU +',0,0);cxS.restore();
+  cxS.save();cxS.fillStyle='#fff';cxS.font='bold 11px system-ui';cxS.textAlign='center';cxS.textBaseline='middle';
+  cxS.translate(W-8,H/2);cxS.rotate(Math.PI/2);cxS.fillText('ÉLECTRODE RELIÉE AU −',0,0);cxS.restore();
+  // molécules d'eau
+  for(const w of water){
+    w.vx+=rnd(-140,140)*dt;w.vy+=rnd(-140,140)*dt;w.vx*=.98;w.vy*=.98;w.x+=w.vx*dt;w.y+=w.vy*dt;w.a+=w.va*dt;
+    if(w.x<24||w.x>W-24)w.vx*=-1;if(w.y<6||w.y>H-30)w.vy*=-1;w.x=Math.max(24,Math.min(W-24,w.x));w.y=Math.max(6,Math.min(H-30,w.y));
+    cxS.fillStyle='#d3dbe3';
+    for(const da of [-.9,.9]){cxS.beginPath();cxS.arc(w.x+Math.cos(w.a+da)*5,w.y+Math.sin(w.a+da)*5,2.6,0,6.283);cxS.fill();}
+    cxS.fillStyle='#bfc9d3';cxS.beginPath();cxS.arc(w.x,w.y,4,0,6.283);cxS.fill();
+  }
+  // ions
+  for(const o of zIons){
+    o.vx+=rnd(-90,90)*dt;o.vy+=rnd(-90,90)*dt;o.vx*=.97;o.vy*=.97;
+    const sp=Math.hypot(o.vx,o.vy);if(sp>45){o.vx*=45/sp;o.vy*=45/sp;}
+    let drift=0;if(cur&&o.type==='c')drift=34;if(cur&&o.type==='a')drift=-34;
+    o.x+=(o.vx+drift)*dt;o.y+=o.vy*dt;
+    if(o.y<20){o.y=20;o.vy=Math.abs(o.vy);}if(o.y>H-46){o.y=H-46;o.vy=-Math.abs(o.vy);}
+    if(cur&&o.type==='c'&&o.x>W-34){o.x=34;o.y=rnd(22,H-46);}
+    else if(cur&&o.type==='a'&&o.x<34){o.x=W-34;o.y=rnd(22,H-46);}
+    else{if(o.x<34){o.x=34;o.vx=Math.abs(o.vx);}if(o.x>W-34){o.x=W-34;o.vx=-Math.abs(o.vx);}}
+    if(o.type==='s'){
+      cxS.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;cxS.lineTo(o.x+17*Math.cos(a),o.y+17*Math.sin(a));}cxS.closePath();
+      cxS.fillStyle='#b8c2cc';cxS.fill();cxS.strokeStyle='#7a8899';cxS.lineWidth=1.3;cxS.stroke();
+      cxS.fillStyle='#1f2a37';cxS.font='bold 10px system-ui';cxS.textAlign='center';cxS.textBaseline='middle';cxS.fillText('sucre',o.x,o.y);
+    }else{
+      const r=o.type==='c'?17:19;
+      cxS.beginPath();cxS.arc(o.x,o.y,r,0,6.283);cxS.fillStyle=o.ion.col;cxS.fill();cxS.strokeStyle='rgba(0,0,0,.35)';cxS.lineWidth=1.4;cxS.stroke();
+      cxS.fillStyle='#fff';cxS.font='bold 12px system-ui';cxS.textAlign='center';cxS.textBaseline='middle';cxS.fillText(o.ion.f,o.x,o.y+1);
+    }
+  }
+  let txt;
+  if(s.sugar)txt=S.closed?'Molécules de sucre neutres : aucune charge ne se déplace':'Agitation désordonnée des molécules';
+  else txt=cur?'← '+s.a.f+' vers l\'électrode +     '+s.c.f+' vers l\'électrode − →':'Agitation désordonnée : aucun déplacement d\'ensemble';
+  banner(cxS,txt,cur?'#1f2a37':'#647184');
+}
+
+/* ---------- textes ---------- */
+function updateStatic(){
+  const s=S.sol;
+  $('liquid').setAttribute('fill',s.color);$('liquid').setAttribute('opacity',s.op);
+  $('solLbl').textContent=s.sugar?'Eau sucrée (pas d\'ions)':s.name+' : '+formula(s);
+  $('elLbl').textContent=s.cu?'Électrodes en cuivre':'Électrodes en graphite';
+  // ovales
+  const setOv=(id,ion,cx,show)=>{const g=$(id);g.style.display=show?'':'none';if(!show)return;
+    const e=g.querySelector('ellipse'),t=g.querySelectorAll('text');
+    e.setAttribute('cx',cx);t[0].setAttribute('x',cx);t[1].setAttribute('x',cx);
+    e.setAttribute('stroke',ion.col);t[0].setAttribute('fill',ion.col);t[0].textContent=ion.f;t[1].textContent=ion.n;};
+  if(s.sugar){setOv('ovC',{col:'#7a8899',f:'C₁₂H₂₂O₁₁',n:'molécule de sucre (neutre)'},380,true);
+    const e=$('ovC').querySelector('ellipse');e.setAttribute('rx',92);setOv('ovA',null,0,false);}
+  else{$('ovC').querySelector('ellipse').setAttribute('rx',68);setOv('ovC',s.c,305,true);setOv('ovA',s.a,455,true);}
+  // légende
+  if(s.sugar){$('lgC').setAttribute('fill','#b8c2cc');$('lgCt').textContent='molécule de sucre';$('lgA').style.display='none';$('lgAt').style.display='none';}
+  else{$('lgA').style.display='';$('lgAt').style.display='';$('lgC').setAttribute('fill',s.c.col);$('lgA').setAttribute('fill',s.a.col);
+    $('lgCt').textContent='cation '+s.c.f+' (ion +)';$('lgAt').textContent='anion '+s.a.f+' (ion −)';}
+  // interrupteur + lampe + boutons
+  $('swLbl').textContent=S.closed?'fermé':'ouvert';$('swLbl').setAttribute('fill',S.closed?'#2e7d32':'#c0392b');
+  const b=$('btnSwitch');b.textContent=S.closed?'Ouvrir le circuit':'Fermer le circuit';b.classList.toggle('closed',S.closed);
+  $('btnLamp').textContent=S.lamp?'💡 Retirer la lampe':'💡 Ajouter une lampe';$('btnLamp').classList.toggle('lampon',S.lamp);
+  $('lampG').style.display=S.lamp?'':'none';
+  const lit=S.lamp&&current();
+  $('lampGlow').setAttribute('opacity',lit?1:0);$('lampBulb').setAttribute('fill',lit?'#fff59d':'#fff');
+  const showI=T.cur&&current();
+  $('arrowsI').style.display=showI?'':'none';$('lgI').style.display=T.cur?'':'none';
+  $('flowE').textContent=current()?'Électrons : de la borne −':'';$('flowE2').textContent=current()?'vers la borne + (par les fils)':'';
+  // message
+  const m=$('msg');m.className='msg';
+  if(!S.closed){m.innerHTML='<b>Circuit ouvert : aucun courant.</b> Les électrons libres du métal et les '+(s.sugar?'molécules de la solution':'ions de la solution')+' s\'agitent dans tous les sens, sans se déplacer dans une direction particulière.'+(S.lamp?'':' <span class="lbl">Tu peux ajouter une lampe pour vérifier si le courant passe.</span>');}
+  else if(s.sugar){m.classList.add('no');m.innerHTML='<b>Circuit fermé, mais le courant ne passe pas.</b> L\'eau sucrée ne contient pas d\'ions : les molécules de sucre sont neutres, aucune charge ne peut traverser la solution.'+(S.lamp?' La lampe reste éteinte.':'');}
+  else{m.classList.add('ok');m.innerHTML='<b>Circuit fermé : le courant passe'+(S.lamp?', la lampe brille':'')+'.</b> Dans les fils, les <b>électrons libres</b> se déplacent de la borne − vers la borne +. Dans la solution, ce sont les <b>ions</b> qui se déplacent : les cations '+s.c.f+' vers l\'électrode reliée à la borne −, les anions '+s.a.f+' vers l\'électrode reliée à la borne +. Les électrons <b>entrent</b> dans l\'électrode reliée à la borne − et <b>sortent</b> de l\'électrode reliée à la borne + : ils ne traversent pas la solution.'+(T.ely&&s.cu?' Ici, les électrons qui arrivent transforment des ions Cu²⁺ en cuivre (dépôt), et ceux qui repartent viennent d\'atomes de cuivre qui deviennent des ions Cu²⁺ (l\'électrode est rongée).':'');}
+  $('zmTxt').textContent=current()?'Le courant passe : en plus de leur agitation, les électrons libres avancent tous dans le même sens (de la borne − vers la borne + du générateur).':'Pas de courant : les électrons libres bougent au hasard ; en moyenne, ils ne vont nulle part. Les atomes de cuivre, eux, restent à leur place.';
+  $('zsTxt').textContent=s.sugar?'L\'eau sucrée contient des molécules d\'eau et de sucre, toutes neutres : il n\'y a pas de charges capables de se déplacer.':(current()?'Le courant passe : les cations (+) sont attirés par l\'électrode reliée à la borne −, et les anions (−) par l\'électrode reliée à la borne +. Les molécules d\'eau, neutres, ne se déplacent pas dans une direction.':'Pas de courant : les ions et les molécules d\'eau s\'agitent au hasard.');
+  $('zsLeg').innerHTML=s.sugar?'<span><i class="dot" style="background:#b8c2cc;border-radius:3px"></i> molécule de sucre (neutre)</span><span><i class="dot" style="background:#bfc9d3;width:11px;height:11px"></i> molécule d\'eau</span>':
+    '<span><i class="dot" style="background:'+s.c.col+'">+</i> cation '+s.c.f+' ('+s.c.n+')</span><span><i class="dot" style="background:'+s.a.col+'">−</i> anion '+s.a.f+' ('+s.a.n+')</span><span><i class="dot" style="background:#bfc9d3;width:11px;height:11px"></i> molécule d\'eau</span>';
+  updateNeu();updateEly();
+}
+function formula(s){return '('+(s.nc>1?s.nc+' ':'')+s.c.f+' + '+(s.na>1?s.na+' ':'')+s.a.f+')';}
+function toks(n,cls,sym){let h='<span class="toks">';for(let i=0;i<n;i++)h+='<i class="tok '+cls+'">'+sym+'</i>';return h+'</span>';}
+function updateNeu(){
+  const s=S.sol,box=$('neuBox');
+  if(s.sugar){box.innerHTML='<p>L\'eau sucrée <b>ne contient pas d\'ions</b>. Les molécules de sucre (C₁₂H₂₂O₁₁) et les molécules d\'eau (H₂O) sont électriquement neutres.</p><p>Ce n\'est donc pas une solution ionique : elle <b>ne conduit pas le courant électrique</b>.</p><p class="hint">Choisis une autre solution dans le menu pour étudier son électroneutralité.</p>';return;}
+  const k=kOf(s,TOT[S.qty]),NC=s.nc*k,NA=s.na*k,zc=s.c.z,za=-s.a.z;
+  box.innerHTML=
+   '<p>Une solution ionique contient des <b>cations</b> (ions +) et des <b>anions</b> (ions −). Elle est <b>électriquement neutre</b> : il y a autant de charges + que de charges −.</p>'+
+   '<p class="big"><span style="color:'+s.c.col+'">'+(s.nc>1?s.nc+' ':'')+s.c.f+'</span> + <span style="color:'+s.a.col+'">'+(s.na>1?s.na+' ':'')+s.a.f+'</span></p>'+
+   '<p style="text-align:center;margin:0 0 8px">Formule de la solution de '+(n=>n.charAt(0).toLowerCase()+n.slice(1))(s.name.replace(/ \(.*\)/,''))+' : <b>'+formula(s)+'</b><br><span class="lbl">Composé solide dissous : '+s.solid+'</span></p>'+
+   '<div class="charges"><div class="ln"><b>'+NC+' ions '+s.c.f+' :</b> '+NC+' × '+zc+' = '+(NC*zc)+' charges +</div>'+toks(NC*zc,'p','+')+
+   '<div class="ln"><b>'+NA+' ions '+s.a.f+' :</b> '+NA+' × '+za+' = '+(NA*za)+' charges −</div>'+toks(NA*za,'m','−')+'</div>'+
+   '<div class="verdict ok">Charge totale : '+(NC*zc)+' − '+(NA*za)+' = 0 → la solution est électriquement neutre ✓</div>'+
+   '<p class="hint">'+(s.nc===s.na?'Les deux ions portent des charges de même valeur : il y a autant de cations que d\'anions.':
+     (s.na>s.nc?'Un ion '+s.c.f+' porte '+zc+' charges + : il faut '+s.na+' ions '+s.a.f+' pour le compenser.':'Un ion '+s.a.f+' porte '+za+' charges − : il faut '+s.nc+' ions '+s.c.f+' pour le compenser.'))+
+   ' (Les nombres d\'ions dessinés dans le bécher respectent cette proportion, quel que soit le réglage « Nombre d\'ions ».)</p>';
+}
+
+/* ---------- À toi : formules ---------- */
+const BC=[{f:'Na⁺',s:'Na',z:1,n:'sodium'},{f:'K⁺',s:'K',z:1,n:'potassium'},{f:'Cu²⁺',s:'Cu',z:2,n:'cuivre II'},{f:'Fe²⁺',s:'Fe',z:2,n:'fer II'},{f:'Fe³⁺',s:'Fe',z:3,n:'fer III'},{f:'Zn²⁺',s:'Zn',z:2,n:'zinc'},{f:'Ca²⁺',s:'Ca',z:2,n:'calcium'},{f:'Al³⁺',s:'Al',z:3,n:'aluminium'}];
+const BA=[{f:'Cl⁻',s:'Cl',z:1,n:'chlorure',poly:false},{f:'HO⁻',s:'OH',z:1,n:'hydroxyde',poly:true},{f:'NO₃⁻',s:'NO₃',z:1,n:'nitrate',poly:true},{f:'SO₄²⁻',s:'SO₄',z:2,n:'sulfate',poly:true}];
+const B={c:4,a:0,nc:1,na:1};
+BC.forEach((o,i)=>{const op=document.createElement('option');op.value=i;op.textContent=o.f+' ('+o.n+')';$('bCat').appendChild(op);});
+BA.forEach((o,i)=>{const op=document.createElement('option');op.value=i;op.textContent=o.f+' ('+o.n+')';$('bAn').appendChild(op);});
+$('bCat').value=B.c;$('bAn').value=B.a;
+const SUB='₀₁₂₃₄₅₆₇₈₉';const sub=n=>n>1?String(n).split('').map(d=>SUB[+d]).join(''):'';
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function updateB(){
+  const c=BC[B.c],a=BA[B.a];$('cN').textContent=B.nc;$('aN').textContent=B.na;
+  const P=B.nc*c.z,M=B.na*a.z;
+  $('bCharges').innerHTML='<div class="ln"><b>'+B.nc+' ion'+(B.nc>1?'s':'')+' '+c.f+' :</b> '+B.nc+' × '+c.z+' = '+P+' charge'+(P>1?'s':'')+' +</div>'+toks(P,'p','+')+
+    '<div class="ln"><b>'+B.na+' ion'+(B.na>1?'s':'')+' '+a.f+' :</b> '+B.na+' × '+a.z+' = '+M+' charge'+(M>1?'s':'')+' −</div>'+toks(M,'m','−');
+  const v=$('bVerdict');
+  if(P!==M){v.className='verdict no';v.innerHTML='Charge totale : '+P+' − '+M+' = '+(P-M>0?'+':'−')+Math.abs(P-M)+' → pas neutre ✗ <span style="font-weight:400">Ajoute des '+(P>M?'anions':'cations')+'.</span>';return;}
+  if(gcd(B.nc,B.na)>1){v.className='verdict mid';v.innerHTML='Électriquement neutre ✓ … mais on écrit la formule avec les plus petits nombres possibles : simplifie !';return;}
+  const vow=/^[aeiouéèh]/i.test(c.n);
+  const solid=c.s+sub(B.nc)+((a.poly&&B.na>1)?'('+a.s+')'+sub(B.na):a.s+sub(B.na));
+  v.className='verdict ok';
+  v.innerHTML='Électriquement neutre ✓ &nbsp; Formule ionique : ('+(B.nc>1?B.nc+' ':'')+c.f+' + '+(B.na>1?B.na+' ':'')+a.f+')<br><span style="font-weight:400">'+a.n.charAt(0).toUpperCase()+a.n.slice(1)+(vow?' d\'':' de ')+c.n+' — composé : '+solid+'</span>';
+}
+$('bCat').onchange=e=>{B.c=+e.target.value;updateB();};$('bAn').onchange=e=>{B.a=+e.target.value;updateB();};
+$('cM').onclick=()=>{B.nc=Math.max(1,B.nc-1);updateB();};$('cP').onclick=()=>{B.nc=Math.min(6,B.nc+1);updateB();};
+$('aM').onclick=()=>{B.na=Math.max(1,B.na-1);updateB();};$('aP').onclick=()=>{B.na=Math.min(6,B.na+1);updateB();};
+
+/* ---------- électrolyse ---------- */
+function updateEly(){
+  const s=S.sol;
+  $('elyIntro').innerHTML=s.cu?'Avec une solution contenant des ions cuivre Cu²⁺ et des <b>électrodes en cuivre</b>, ferme le circuit et observe les électrodes dans le schéma du circuit.':
+    '<b>Choisis le sulfate de cuivre ou le chlorure de cuivre II</b> pour observer un dépôt de métal. Avec la solution actuelle ('+(s.sugar?'eau sucrée : rien ne se passe, aucun courant':'électrodes en graphite : on observe des bulles de gaz aux électrodes, mais pas de dépôt de métal')+').';
+  const m=S.dep*0.40;
+  $('mCa').textContent='+'+fr(m,2)+' g';$('mAn').textContent='−'+fr(m,2)+' g';
+  const t=Math.floor(S.elT);$('tEl').textContent=Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s';
+  $('sp1').classList.toggle('lampon',S.speed===1);$('sp5').classList.toggle('lampon',S.speed===5);
+  $('elyNote').textContent=S.dep>=1?'L\'électrode reliée au + est presque entièrement dissoute dans sa partie immergée. Clique sur « Électrodes neuves » pour recommencer.':
+    (s.cu&&!current()?'Ferme le circuit pour lancer l\'électrolyse.':'La masse gagnée par l\'électrode reliée au − est égale à la masse perdue par l\'électrode reliée au +.');
+}
+$('sp1').onclick=()=>{S.speed=1;updateEly();};$('sp5').onclick=()=>{S.speed=5;updateEly();};
+$('newEl').onclick=()=>{S.dep=0;S.elT=0;resetZE();drawElectrodes();updateEly();};
+
+/* ---------- zoom sur les électrodes ---------- */
+const cvE=$('cvE'),cxE=cvE.getContext('2d');
+const ROWS=9,CS=20,RY=50,NL=6,NR=3,WXL=22,WXR=498;
+let EL;
+function resetZE(){EL={L:[],R:[],Rres:[],anim:[],lost:0,gain:0,acc:0};for(let r=0;r<ROWS;r++){EL.L.push(NL);EL.R.push(NR);EL.Rres.push(NR);}if($('zeCnt'))$('zeCnt').textContent='0 atome parti — 0 atome déposé';}
+resetZE();
+const lpos=(r,c)=>[12+c*CS,RY+r*CS], rpos=(r,c)=>[520-12-c*CS,RY+r*CS];
+function pickW(arr,w){let tot=0;const ws=arr.map((v,i)=>{const x=w(v,i);tot+=x;return x;});if(tot<=0)return -1;let u=Math.random()*tot;for(let i=0;i<ws.length;i++){u-=ws[i];if(u<=0)return i;}return ws.length-1;}
+function spawnZE(){
+  const r=pickW(EL.L,v=>v*v*v);
+  if(r>=0){EL.L[r]--;const [x,y]=lpos(r,EL.L[r]);EL.anim.push({k:'ox',x,y,t:0,wob:rnd(0,6)});EL.lost++;}
+  const q=pickW(EL.Rres,v=>v<11?Math.pow(1/(v-1),3):0);
+  if(q>=0){const c=EL.Rres[q]++;const [tx,ty]=rpos(q,c);EL.anim.push({k:'red',r:q,tx,ty,x:rnd(272,300),y:rnd(RY,RY+(ROWS-1)*CS),t:0});}
+}
+function atom(x,y,col){cxE.beginPath();cxE.arc(x,y,9,0,6.283);cxE.fillStyle=col;cxE.fill();cxE.strokeStyle='rgba(0,0,0,.35)';cxE.lineWidth=1.1;cxE.stroke();}
+function cuIon(x,y,a){cxE.globalAlpha=a;cxE.beginPath();cxE.arc(x,y,9,0,6.283);cxE.fillStyle='#1e78d4';cxE.fill();cxE.strokeStyle='rgba(0,0,0,.35)';cxE.stroke();
+  cxE.fillStyle='#fff';cxE.font='bold 8px system-ui';cxE.textAlign='center';cxE.textBaseline='middle';cxE.fillText('2+',x,y+.5);cxE.globalAlpha=1;}
+function elec(x,y,a){cxE.globalAlpha=a;cxE.beginPath();cxE.arc(x,y,4,0,6.283);cxE.fillStyle='#f2b705';cxE.fill();cxE.strokeStyle='#6b5200';cxE.lineWidth=1;cxE.stroke();cxE.globalAlpha=1;}
+const lerp=(a,b,t)=>a+(b-a)*t, ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function drawZE(dt){
+  const W2=520,H2=250,cu=!!S.sol.cu,run=cu&&current()&&S.dep<1;
+  cxE.clearRect(0,0,W2,H2);
+  cxE.fillStyle='#e3f1fb';cxE.fillRect(0,0,255,H2);cxE.fillRect(265,0,255,H2);
+  cxE.fillStyle='#fff';cxE.fillRect(255,0,10,H2);
+  // titres
+  cxE.font='bold 13px system-ui';cxE.textBaseline='middle';
+  cxE.fillStyle='#a0461a';cxE.textAlign='left';cxE.fillText('Électrode reliée au + : elle s\'use',8,16);
+  cxE.fillStyle='#6e3417';cxE.textAlign='right';cxE.fillText('Électrode reliée au − : dépôt',W2-8,16);
+  cxE.font='bold 12px ui-monospace,Menlo,Consolas,monospace';
+  cxE.fillStyle='#3d4a5c';cxE.textAlign='left';cxE.fillText('Cu → Cu²⁺ + 2 e⁻',8,H2-14);
+  cxE.textAlign='right';cxE.fillText('Cu²⁺ + 2 e⁻ → Cu',W2-8,H2-14);
+  if(!cu){cxE.font='bold 13px system-ui';cxE.fillStyle='#647184';cxE.textAlign='center';cxE.fillText('Choisis le sulfate de cuivre ou le chlorure de cuivre II',W2/2,H2/2);return;}
+  // contour de départ de l'électrode +
+  cxE.setLineDash([4,3]);cxE.strokeStyle='#a0461a';cxE.lineWidth=1.2;cxE.strokeRect(2,RY-11,NL*CS-2,ROWS*CS+2);cxE.setLineDash([]);
+  if(EL.lost>0){cxE.save();cxE.translate(NL*CS+8,RY+ROWS*CS/2);cxE.rotate(-Math.PI/2);cxE.font='10px system-ui';cxE.fillStyle='#a0461a';cxE.textAlign='center';cxE.fillText('surface de départ',0,0);cxE.restore();}
+  for(let r=0;r<ROWS;r++){for(let c=0;c<EL.L[r];c++){const [x,y]=lpos(r,c);atom(x,y,'#c8743a');}
+    for(let c=0;c<EL.R[r];c++){const [x,y]=rpos(r,c);atom(x,y,c<NR?'#c8743a':'#9c4f25');}}
+  // fils de connexion
+  cxE.strokeStyle='#4a4f57';cxE.lineWidth=6;cxE.lineCap='round';
+  cxE.beginPath();cxE.moveTo(WXL,30);cxE.lineTo(WXL,RY-4);cxE.stroke();cxE.beginPath();cxE.moveTo(WXR,30);cxE.lineTo(WXR,RY-4);cxE.stroke();
+  cxE.font='11px system-ui';cxE.fillStyle='#3d4a5c';cxE.textBaseline='middle';
+  cxE.textAlign='left';cxE.fillText('↑ fil vers la borne +',WXL+8,34);
+  cxE.textAlign='right';cxE.fillText('fil venant de la borne − ↓',WXR-8,34);
+  if(cu&&EL.lost<Math.floor(S.dep*45))spawnZE();
+  EL.anim=EL.anim.filter(a=>{
+    a.t+=dt*(run?1:.6)*Math.min(S.speed,2);
+    if(a.k==='ox'){
+      // les 2 électrons libérés remontent dans l'électrode puis dans le fil
+      for(let k=0;k<2;k++){const u=(a.t-k*.15)/1.5;if(u>0&&u<1){const yy=a.y+(k?7:-7);const [x,y]=polyAt([[a.x,yy],[WXL,yy],[WXL,30]],ez(u));elec(x,y,u>.9?(1-u)/.1:1);}}
+      if(a.t<.6){const u=a.t/.6;
+        // l'atome se transforme en ion, 2 électrons repartent dans le métal
+        atom(a.x,a.y,'#c8743a');cuIon(a.x,a.y,u);
+      }else{const u=Math.min(1,(a.t-.6)/1.8);
+        const x=lerp(a.x,a.x+150,ez(u)),y=a.y+Math.sin(a.wob+u*8)*5;
+        cuIon(x,y,u>.8?(1-u)/.2:1);
+        if(u<.35){cxE.fillStyle='#1e78d4';cxE.font='bold 11px system-ui';cxE.textAlign='left';cxE.fillText('Cu²⁺ part dans la solution',Math.min(x+12,150),y-14);}
+        if(u>=1&&a.t>1.7)return false;}
+    }else{
+      // 2 électrons descendent du fil, traversent l'électrode et rejoignent l'ion
+      for(let k=0;k<2;k++){const u=(a.t-.2-k*.12)/1.6;if(u>0&&u<1){const yy=a.ty+(k?6:-6);const [x,y]=polyAt([[WXR,30],[WXR,yy],[a.tx+4,yy]],ez(u));elec(x,y,1);}}
+      if(a.t<1.3){const u=ez(a.t/1.3);cuIon(lerp(a.x,a.tx-14,u),lerp(a.y,a.ty,u),1);}
+      else if(a.t<1.95){cuIon(a.tx-14,a.ty,1);}
+      else if(a.t<2.3){const u=(a.t-1.95)/.35;cxE.globalAlpha=u;atom(a.tx-14+14*u,a.ty,'#9c4f25');cxE.globalAlpha=1;cuIon(a.tx-14+14*u,a.ty,1-u);}
+      else{EL.R[a.r]++;EL.gain++;return false;}
+    }
+    return true;
+  });
+  $('zeCnt').textContent=EL.lost+' atome'+(EL.lost>1?'s':'')+' parti'+(EL.lost>1?'s':'')+' — '+EL.gain+' atome'+(EL.gain>1?'s':'')+' déposé'+(EL.gain>1?'s':'');
+  if(!current()){cxE.font='bold 13px system-ui';const t='Ferme le circuit pour lancer l\'électrolyse';const w=cxE.measureText(t).width+18;
+    cxE.fillStyle='rgba(255,255,255,.9)';cxE.fillRect(W2/2-w/2,H2/2-12,w,24);cxE.fillStyle='#647184';cxE.textAlign='center';cxE.fillText(t,W2/2,H2/2);}
+}
+
+/* ---------- commandes ---------- */
+SOLS.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.sugar?'Eau sucrée (pas d\'ions)':s.name+' '+formula(s);$('sol').appendChild(o);});
+function setSol(i){S.sol=SOLS[i];S.dep=0;S.elT=0;resetZE();bubbles.forEach(b=>b.n.remove());bubbles=[];buildIons();buildZoom();drawElectrodes();updateStatic();}
+$('sol').onchange=e=>setSol(+e.target.value);
+const toggleSwitch=()=>{S.closed=!S.closed;updateStatic();};
+$('btnSwitch').onclick=toggleSwitch;$('switchG').addEventListener('click',toggleSwitch);
+$('btnLamp').onclick=()=>{S.lamp=!S.lamp;updateStatic();};
+function setQty(q){S.qty=q;document.querySelectorAll('#qtySeg button').forEach(b=>b.classList.toggle('on',+b.dataset.q===q));buildIons();buildZoom();updateStatic();}
+document.querySelectorAll('#qtySeg button').forEach(b=>b.onclick=()=>setQty(+b.dataset.q));
+$('reset').onclick=()=>{S.closed=false;S.lamp=false;S.speed=1;$('sol').value=0;setSol(0);setQty(1);};
+
+/* ---------- boucle d'animation ---------- */
+let last=performance.now(),time=0,lastTxt=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+  const cur=current();
+  // levier de l'interrupteur
+  const target=S.closed?0:-28;S.lever+=(target-S.lever)*Math.min(1,dt*12);
+  const a=S.lever*Math.PI/180;$('lever').setAttribute('x2',(150+60*Math.cos(a)).toFixed(1));$('lever').setAttribute('y2',(50+60*Math.sin(a)).toFixed(1));
+  // électrons des fils
+  for(const e of elecs){
+    if(cur)e.s+=70*dt;
+    e.jx=Math.max(-2.2,Math.min(2.2,e.jx+rnd(-1,1)*(cur?.6:1.4)));e.jy=Math.max(-2.2,Math.min(2.2,e.jy+rnd(-1,1)*(cur?.6:1.4)));
+    const [x,y]=posOn(e.p,e.s);
+    const hide=(S.lamp&&Math.hypot(x-580,y-50)<18)||(!S.closed&&y===50&&x>153&&x<207);
+    e.node.setAttribute('cx',(x+e.jx).toFixed(1));e.node.setAttribute('cy',(y+e.jy).toFixed(1));
+    e.node.style.display=hide?'none':'';
+  }
+  // ions du bécher
+  const left=BX0, elyCu=T.ely&&S.sol.cu;
+  for(const o of ions){
+    if(o.st==='park'){o.x=parkX();o.node.setAttribute('transform','translate('+o.x.toFixed(1)+','+o.y.toFixed(1)+')');continue;}
+    if(o.st==='merge'){o.tm+=dt;const u=Math.min(1,o.tm/.5);o.node.setAttribute('opacity',(1-u).toFixed(2));
+      o.node.setAttribute('transform','translate('+(parkX()+9*u).toFixed(1)+','+o.y.toFixed(1)+') scale('+(1-.4*u).toFixed(2)+')');
+      if(u>=1){ // un atome de cuivre de l'autre électrode passe en solution
+        o.st='born';o.tm=0;o.y=rnd(BY0+4,Math.min(BY1,anodeBot()-8));o.x=296-S.dep*4;ionLook(o,true);o.node.setAttribute('opacity',1);
+        for(let k=0;k<2;k++){const yy=o.y+(k?5:-5);addInE([[o.x-3,yy],[288,yy],[288,140]],1.1,k*.18,'out');}
+      }continue;}
+    if(o.st==='born'){o.tm+=dt;const u=Math.min(1,o.tm/.7);if(u>.35)ionLook(o,false);
+      o.x=296-S.dep*4+u*12;o.node.setAttribute('transform','translate('+o.x.toFixed(1)+','+o.y.toFixed(1)+')');
+      if(u>=1){o.st='free';o.vx=10;}continue;}
+    o.vx+=rnd(-80,80)*dt;o.vy+=rnd(-80,80)*dt;o.vx*=.97;o.vy*=.97;
+    const sp=Math.hypot(o.vx,o.vy);if(sp>28){o.vx*=28/sp;o.vy*=28/sp;}
+    let drift=0;if(cur&&o.type==='c')drift=22;if(cur&&o.type==='a')drift=-22;
+    o.x+=(o.vx+drift)*dt;o.y+=o.vy*dt;
+    if(o.y<BY0){o.y=BY0;o.vy=Math.abs(o.vy);}if(o.y>BY1){o.y=BY1;o.vy=-Math.abs(o.vy);}
+    if(cur&&o.type==='c'&&o.x>parkX()&&elyCu){ // l'ion attend 2 électrons venus par l'électrode reliée au −
+      o.st='park';o.x=parkX();
+      for(let k=0;k<2;k++){const yy=o.y+(k?5:-5);addInE([[472,140],[472,yy],[o.x+8,yy]],1.1,k*.18,'in',k?()=>{o.st='merge';o.tm=0;ionLook(o,true);}:null);}
+    }
+    else if(cur&&o.type==='c'&&o.x>BX1){o.x=left;o.y=rnd(BY0,BY1);}
+    else if(cur&&o.type==='a'&&o.x<left){o.x=BX1;o.y=rnd(BY0,BY1);}
+    else{if(o.x<left){o.x=left;o.vx=Math.abs(o.vx);}if(o.x>BX1){o.x=BX1;o.vx=-Math.abs(o.vx);}}
+    o.node.setAttribute('transform','translate('+o.x.toFixed(1)+','+o.y.toFixed(1)+')');
+  }
+  // électrons qui entrent dans l'électrode reliée au − et sortent de l'électrode reliée au +
+  if(cur&&!elyCu){inAcc+=dt*2.4;while(inAcc>=1){inAcc--;
+    const y1=rnd(215,355);addInE([[472,140],[472,y1],[465,y1]],1.2,0,'in');
+    const y2=rnd(215,355);addInE([[295,y2],[288,y2],[288,140]],1.2,rnd(0,.4),'out');}}
+  stepInE(dt);
+  // électrolyse
+  if(T.ely&&S.sol.cu&&cur&&S.dep<1){S.dep=Math.min(1,S.dep+dt*S.speed/100);S.elT+=dt*S.speed*8;drawElectrodes();
+    if(now-lastTxt>250){lastTxt=now;updateEly();}}
+  stepBubbles(dt);
+  if(T.zm)drawMetal(dt,time);
+  if(T.zs)drawSol(dt);
+  if(T.ely)drawZE(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- démarrage ---------- */
+setSol(0);applyTog();updateB();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

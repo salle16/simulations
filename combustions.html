@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combustions</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5d6678; --line:#d8dde6; --bg:#f6f7f9; --card:#fff;
+    --accent:#2563eb; --accent-soft:#e7eefc;
+    --react:#eaf2fd; --react-line:#9cc0ef; --prod:#e9f7ee; --prod-line:#8fd0a6;
+    --reste:#f3f3f1; --reste-line:#c4c4bd;
+    --q-bg:#fff6d6; --q-line:#e0a800; --q-ink:#9a6b00;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+  header h1{font-size:1.15rem;margin:0;font-weight:700}
+  header .sp{flex:1}
+  .room{font-weight:700;font-size:.95rem;color:#245fa8;background:var(--accent-soft);border:1px solid #c7d7f7;border-radius:999px;padding:3px 12px}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;color:var(--ink)}
+  .btn:hover{background:#f0f2f6}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1d4fd0}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;align-items:start}
+  body.no-panel .layout{grid-template-columns:1fr}
+  body.no-panel aside{display:none}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:16px}
+  aside h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+  .stepper{display:flex;align-items:center;gap:4px}
+  .stepper button{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:1.1rem;line-height:1}
+  .stepper button:disabled{opacity:.35;cursor:default}
+  .stepper output{min-width:26px;text-align:center;font-weight:700;font-size:1.05rem}
+  label.chk{display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer;font-size:.95rem}
+  label.chk input{width:17px;height:17px;accent-color:var(--accent)}
+  .trow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .trow{margin:5px 0}
+  .trow .tlab{flex:1;min-width:0;font-size:.95rem}
+  .mini{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+  .mini button{-webkit-appearance:none;appearance:none;border:0;background:#fff;width:28px;height:24px;font-size:.8rem;font-weight:700;color:#4a5568;padding:0}
+  .mini button+button{border-left:1px solid var(--line)}
+  .mini button.on{background:var(--accent-soft);color:var(--accent)}
+  .small{font-size:.82rem;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;padding:7px 6px;font-size:.85rem;color:var(--ink);-webkit-appearance:none;appearance:none}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .btnrow{display:flex;gap:6px;flex-wrap:wrap}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  select{font:inherit;padding:4px 6px;border-radius:7px;border:1px solid var(--line)}
+  .note{font-size:.85rem;background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:7px 9px;color:#6b5000}
+  .note:empty{display:none}
+
+  main{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+
+  /* ---------- scène ---------- */
+  .stage{position:relative;width:100%;aspect-ratio:1200/580;container-type:inline-size;--u:calc(100cqw/1200)}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .phase.ov{transition:none}
+  .ov{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;line-height:1.15}
+  .zone-title{font-size:calc(var(--u)*26);font-weight:800;letter-spacing:.08em}
+  .zone-title.r{color:#245fa8}.zone-title.p{color:#1f7a44}.zone-title.x{color:#6d6d66;font-size:calc(var(--u)*19)}
+  .cap-name{font-size:calc(var(--u)*21);color:var(--ink)}
+  .cap-form{font-size:calc(var(--u)*27);font-weight:700}
+  .cap-count{font-size:calc(var(--u)*19);color:var(--muted);font-weight:600}
+  .cap-reste{font-size:calc(var(--u)*17)}
+  .cap-reste b{font-weight:700}
+  .arrow-lab{font-size:calc(var(--u)*17);color:#7a3d00;font-weight:600;white-space:normal;width:calc(var(--u)*130)}
+  .phase{font-size:calc(var(--u)*19);font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:calc(var(--u)*4) calc(var(--u)*14)}
+  .legend{font-size:calc(var(--u)*15);text-align:left;line-height:1.55}
+  .legend i{display:inline-block;width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:50%;vertical-align:middle;margin-right:calc(var(--u)*6)}
+  .fade{transition:none}
+  .legend-line{display:table;margin:6px auto 0;font-size:.9rem;color:var(--ink)}
+  .legend-line .lg{margin:0 10px;white-space:nowrap}
+  .legend-line i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+  .phase-line{text-align:center;margin:0 0 4px}
+  #phase{display:inline-block;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:.95rem}
+  .model-cover{position:absolute;display:none;border-radius:12px}
+
+  /* ---------- équation ---------- */
+  .eq-wrap{display:flex;justify-content:center;padding:6px 0 2px;overflow-x:auto}
+  .eq{display:grid;grid-template-columns:12rem auto 12rem 8.5rem 12rem auto 12rem;column-gap:18px;row-gap:6px;align-items:center;justify-items:center}
+  .eq .f{font-size:2rem;font-weight:700;white-space:nowrap}
+  .eq .op{font-size:1.8rem;color:var(--muted)}
+  .eq .arrowcell{display:flex;flex-direction:column;align-items:center}
+  .eq .arr{font-size:2.3rem;line-height:1;color:#7a3d00}
+  .eq .n{font-size:1.05rem;color:var(--ink);white-space:nowrap}
+  .eq .role{grid-row:3;justify-self:stretch;text-align:center;border-top:3px solid;padding-top:4px;font-weight:800;letter-spacing:.06em;font-size:1rem;margin-top:4px}
+  .eq .role.r{grid-column:1 / 4;border-color:#9cc0ef;color:#245fa8}
+  .eq .role.p{grid-column:5 / 8;border-color:#8fd0a6;color:#1f7a44}
+  .eq .arrlab{grid-row:3;grid-column:4;font-size:.9rem;color:#7a3d00;font-weight:600;text-align:center;line-height:1.15}
+  .coef{color:var(--accent)}
+  .sentence{font-size:1rem;text-align:center;margin:10px 4px 2px;color:var(--ink)}
+
+  .playbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .playbar input[type=range]{flex:1;min-width:160px;width:auto}
+  .playbar .btn{padding:8px 14px}
+  .mass-grid{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+  @media (max-width:600px){.mass-grid{grid-template-columns:1fr}}
+  table.mass{border-collapse:collapse;font-size:.95rem;width:100%}
+  table.mass th,table.mass td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+  table.mass th{background:#f3f5f8;font-weight:600}
+  table.mass td:first-child{text-align:left}
+  table.mass tr.tot td{font-weight:800;background:#fbfaf3}
+  .full{grid-column:1 / -1}
+  .bottom{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (max-width:900px){.bottom{grid-template-columns:1fr}}
+  .eqhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:4px}
+  .eqhead h3{margin:0}
+  .eqbtns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .btn.sm{padding:4px 9px;font-size:.82rem}
+  body.no-panel .eqbtns{visibility:hidden}
+  .coefbox{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
+  .coefarrows{display:flex;flex-direction:column;gap:2px}
+  .carr{border:1px solid var(--line);background:#fff;border-radius:5px;width:22px;height:19px;font-size:.62rem;line-height:1;padding:0;color:var(--accent)}
+  .carr:hover{background:var(--accent-soft)}
+  .carr:disabled{opacity:.3;cursor:default}
+  .coef .one{color:#b8c3d9}
+  .coef > span{display:inline-block;min-width:.7em;text-align:center}
+  table.eqsign td.ok{color:#1f9d55} table.eqsign td.ko{color:#d93025}
+  .vok{color:#1f7a44;font-weight:700} .vko{color:#c62828;font-weight:700}
+  .eq .atoms-note{font-size:.95rem!important}
+  .eq .atoms{grid-row:4;margin-top:10px;justify-self:center}
+  .eq .atoms.r{grid-column:1 / 4}.eq .atoms.p{grid-column:5 / 8}
+  .eq .atoms.eqs{grid-column:4}
+  .eq .atoms-note{grid-row:5;grid-column:1 / 8;font-size:.82rem;color:var(--muted);text-align:center}
+  table.cons td,table.cons th{height:34px}
+  table.eqsign{border-collapse:collapse;font-size:1.3rem;font-weight:800;color:var(--accent)}
+  table.eqsign td,table.eqsign th{height:34px;padding:0 6px;text-align:center;border:1px solid transparent}
+  table.cons{border-collapse:collapse;margin:0 auto;font-size:1rem}
+  table.cons th,table.cons td{border:1px solid var(--line);padding:6px 14px;text-align:center}
+  table.cons th{background:#f3f5f8;font-weight:600}
+  .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+  .card h3{margin:0 0 8px;font-size:1rem}
+
+  /* ---------- masquage ---------- */
+  .mk.gone{display:none!important}
+  p .mk.gone{display:inline!important;visibility:hidden}
+  .mk.covered{position:relative;color:transparent!important;border-color:transparent!important;cursor:pointer}
+  .mk.covered > *{visibility:hidden}
+  .mk.covered::after{content:"?";position:absolute;inset:-3px -6px;display:flex;align-items:center;justify-content:center;
+    background:var(--q-bg);border:2px dashed var(--q-line);border-radius:8px;color:var(--q-ink);font-weight:800;visibility:visible;font-size:1.1em}
+  span.mk.covered{padding:0 .2em}
+  b.mk,p span.mk{white-space:nowrap}
+  b.mk.covered,p span.mk.covered{display:inline-block;padding:0 .2em;margin:0 .3em}
+  .ov.mk.covered,.model-cover.covered{position:absolute}
+  .mk.covered .mk::after{display:none}
+  .mk.covered:hover::after{background:#ffefb0}
+  .model-cover.covered{display:block}
+  .model-cover.covered::after{inset:0;font-size:calc(var(--u)*48);border-radius:14px}
+  .mk.revealed{outline:1.5px dashed #b9a24a;outline-offset:3px;border-radius:4px;cursor:pointer}
+  .model-cover.revealed{outline:none}
+  .stage.models-gone #atoms{visibility:hidden}
+  .help{font-size:.82rem;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">La combustion du méthane</h1>
+  <span class="room">Salle 16</span>
+  <span class="sp"></span>
+  <button class="btn" id="togglePanel" title="Masquer le panneau de réglages (pour projeter)">☰ Réglages</button>
+  <button class="btn" id="fs">⛶ Plein écran</button>
+</header>
+
+<div class="layout">
+<aside id="panel">
+  <section>
+    <h2>Réaction</h2>
+    <select id="reaction" style="width:100%"></select>
+  </section>
+
+  <section>
+    <h2>Quantités</h2>
+    <div id="qty"></div>
+    <label class="chk"><input type="checkbox" id="lock" checked> <span id="lockLab"></span></label>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section>
+    <h2>Afficher</h2>
+    <div id="toggles"></div>
+    <div class="small" style="margin:10px 0 4px">Pour toutes les rubriques :</div>
+    <div class="seg" id="allSeg">
+      <button data-m="show">👁 Afficher</button>
+      <button data-m="quiz">? Cacher</button>
+      <button data-m="erase">✕ Effacer</button>
+    </div>
+    <p class="small" style="margin:8px 0 0"><b>👁</b> affichée · <b>?</b> cache « ? » (cliquer dessus pour révéler) · <b>✕</b> effacée (gagne de la place)</p>
+  </section>
+</aside>
+
+<main>
+  <div class="card">
+    <div class="phase-line"><span id="phase">État initial</span></div>
+    <div class="stage" id="stage">
+      <svg id="stageSvg" viewBox="0 0 1200 580" aria-hidden="true">
+        <defs>
+          <radialGradient id="gC" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#7a7a7a"/><stop offset=".5" stop-color="#2b2b2b"/><stop offset="1" stop-color="#0a0a0a"/></radialGradient>
+          <radialGradient id="gO" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff9c8f"/><stop offset=".5" stop-color="#e3342f"/><stop offset="1" stop-color="#9d1612"/></radialGradient>
+          <radialGradient id="gH" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#eeeeee"/><stop offset="1" stop-color="#b9b9b9"/></radialGradient>
+          <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="30" markerHeight="30" refX="6" refY="15" orient="auto"><path d="M0,2 L28,15 L0,28 z" fill="#c25e00"/></marker>
+        </defs>
+        <rect id="reactZone" x="20" y="62" width="500" height="500" rx="18" fill="#eaf2fd" stroke="#9cc0ef" stroke-width="2"/>
+        <rect id="prodZone" x="680" y="62" width="340" height="500" rx="18" fill="#e9f7ee" stroke="#8fd0a6" stroke-width="2"/>
+        <rect id="resteZone" x="1032" y="62" width="150" height="500" rx="18" fill="#f3f3f1" stroke="#c4c4bd" stroke-width="2" stroke-dasharray="7 6"/>
+        <g id="atoms"></g>
+        <line id="arrowLine" x1="540" y1="260" x2="630" y2="260" stroke="#c25e00" stroke-width="7" stroke-linecap="round" marker-end="url(#ah)"/>
+      </svg>
+      <div id="overlay"></div>
+    </div>
+    <div class="legend-line mk" data-cat="legend" id="legendLine"></div>
+    <div class="playbar">
+      <button class="btn primary" id="play">▶ Lancer</button>
+      <button class="btn" id="toStart" title="Revenir à l'état initial">⏮ État initial</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Avancement de la transformation">
+      <button class="btn" id="toEnd" title="Aller à l'état final">État final ⏭</button>
+      <select id="speed" aria-label="Vitesse"><option value="14000">lente</option><option value="8500" selected>normale</option><option value="5000">rapide</option></select>
+    </div>
+    <div class="help" id="help"></div>
+  </div>
+
+  <div class="card mk" data-cat="equation" id="eqCard">
+    <div class="eqhead"><span></span><h3>Équation de la réaction</h3>
+      <span class="eqbtns"><button class="btn sm" id="coefAll1">Tous les coefficients à 1</button><button class="btn sm" id="coefOk">Équation ajustée</button></span></div>
+    <div class="eq-wrap"><div class="eq" id="eq"></div></div>
+    <p class="sentence" id="sentence"></p>
+  </div>
+
+  <div class="bottom">
+    <div class="card mk" data-cat="mass">
+      <h3>Conservation de la masse</h3>
+      <div class="mass-grid">
+        <svg viewBox="0 0 200 150" width="170" aria-hidden="true">
+          <rect x="94" y="40" width="12" height="90" rx="3" fill="#8a94a6"/>
+          <rect x="55" y="128" width="90" height="12" rx="4" fill="#5d6678"/>
+          <rect x="20" y="34" width="160" height="8" rx="4" fill="#5d6678"/>
+          <circle cx="100" cy="38" r="8" fill="#2563eb"/>
+          <line x1="35" y1="42" x2="35" y2="78" stroke="#8a94a6" stroke-width="2"/>
+          <line x1="165" y1="42" x2="165" y2="78" stroke="#8a94a6" stroke-width="2"/>
+          <path d="M8 78 h54 a27 12 0 0 1 -54 0z" fill="#9cc0ef"/>
+          <path d="M138 78 h54 a27 12 0 0 1 -54 0z" fill="#8fd0a6"/>
+          <text x="35" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#245fa8">État initial</text>
+          <text x="165" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a44">État final</text>
+          <text x="35" y="20" text-anchor="middle" font-size="14" font-weight="800" fill="#1d2433" id="balL"></text>
+          <text x="165" y="20" text-anchor="middle" font-size="14" font-weight="800" fill="#1d2433" id="balR"></text>
+          <text x="100" y="20" text-anchor="middle" font-size="18" font-weight="800" fill="#2563eb">=</text>
+        </svg>
+        <table class="mass" id="massTable"></table>
+      </div>
+      <p class="small" style="margin:8px 0 0" id="massEx"></p>
+      <p style="margin:8px 0 0;font-size:.95rem">La masse totale à l'état final est <b class="mk" data-cat="massrule">égale à la masse totale à l'état initial</b> : <b class="mk" data-cat="massrule">la masse se conserve car les atomes se conservent</b>.</p>
+    </div>
+    <div class="card mk" data-cat="retenir">
+      <h3>À retenir</h3>
+      <p style="margin:0;font-size:.95rem;line-height:1.45">Au cours d'une transformation chimique, les <b class="mk" data-cat="roles">réactifs</b> sont consommés et les <b class="mk" data-cat="roles">produits</b> se forment. La flèche indique le <b class="mk" data-cat="arrow">sens de la transformation</b>. Les molécules des <span class="mk" data-cat="roles">réactifs</span> se cassent et leurs atomes se réarrangent pour former de nouvelles molécules. Les atomes se conservent, donc <span class="mk" data-cat="massrule">la masse totale se conserve</span>.</p>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+(function(){
+  // ================= données =================
+  const R = {C:17, O:15, H:10};
+  const FILL = {C:'url(#gC)', O:'url(#gO)', H:'url(#gH)'};
+  const MM = {C:12, H:1, O:16};
+  const EL = {C:['carbone','#222'], H:['hydrogène','#fff'], O:['oxygène','#e3342f']};
+  // atomes : [élément, x, y, ordre de dessin]
+  const SPECIES = {
+    C:    {name:'carbone', form:'C', unit:'atome', shape:[['C',0,0,0]]},
+    H2:   {name:'dihydrogène', form:'H<sub>2</sub>', shape:[['H',-8,0,0],['H',8,0,0]]},
+    O2:   {name:'dioxygène', form:'O<sub>2</sub>', shape:[['O',-11,0,0],['O',11,0,0]]},
+    CO2:  {name:'dioxyde de carbone', form:'CO<sub>2</sub>', shape:[['O',-26,0,0],['O',26,0,0],['C',0,0,1]]},
+    H2O:  {name:'eau', form:'H<sub>2</sub>O', shape:[['O',0,-4,0],['H',-18,10,1],['H',18,10,1]]},
+    CH4:  {name:'méthane', form:'CH<sub>4</sub>', shape:[['H',0,-22,0],['H',21,6,0],['H',-21,6,0],['H',0,24,0],['C',0,0,1]]},
+    C3H8: {name:'propane', form:'C<sub>3</sub>H<sub>8</sub>', shape:[
+      ['H',-47,2,0],['H',-31,27,0],['H',-34,-14,0],['H',-10,-27,0],['H',10,-27,0],['H',47,2,0],['H',31,27,0],['H',34,-14,0],
+      ['C',-26,6,1],['C',0,-6,1],['C',26,6,1]]},
+    C4H10:{name:'butane', form:'C<sub>4</sub>H<sub>10</sub>', shape:[
+      ['H',-60,2,0],['H',-44,27,0],['H',-47,-14,0],['H',-20,-27,0],['H',0,-27,0],['H',0,27,0],['H',20,27,0],['H',60,-2,0],['H',44,-27,0],['H',47,14,0],
+      ['C',-39,6,1],['C',-13,-6,1],['C',13,6,1],['C',39,-6,1]]}
+  };
+  Object.values(SPECIES).forEach(s=>{
+    s.unit=s.unit||'molécule';
+    s.comp={}; s.shape.forEach(([e])=>s.comp[e]=(s.comp[e]||0)+1);
+    s.M=Object.entries(s.comp).reduce((m,[e,n])=>m+MM[e]*n,0);
+    s.plain=s.form.replace(/<[^>]+>/g,'');
+  });
+  const REACTIONS = [
+    {id:'methane',  title:'La combustion du méthane',     R:[['CH4',1],['O2',2]],   P:[['CO2',1],['H2O',2]], kmax:4},
+    {id:'butane',   title:'La combustion du butane',      R:[['C4H10',2],['O2',13]],P:[['CO2',8],['H2O',10]],kmax:1},
+    {id:'propane',  title:'La combustion du propane',     R:[['C3H8',1],['O2',5]],  P:[['CO2',3],['H2O',4]], kmax:2},
+    {id:'carbone',  title:'La combustion du carbone',     R:[['C',1],['O2',1]],     P:[['CO2',1]],           kmax:5},
+    {id:'dihydrogene',title:'La combustion du dihydrogène',R:[['H2',2],['O2',1]],   P:[['H2O',2]],           kmax:3}
+  ];
+  const COEF_MAX=15;
+  const CATS = [
+    ['models','Modèles moléculaires'],
+    ['names','Noms des espèces chimiques'],
+    ['formulas','Formules chimiques'],
+    ['counts','Nombres de molécules'],
+    ['coefs','Coefficients de l\'équation'],
+    ['roles','« Réactifs » et « Produits »'],
+    ['arrow','Flèche : « sens de la transformation »'],
+    ['equation','Équation de la réaction'],
+    ['conservation','Conservation des atomes'],
+    ['legend','Légende des atomes'],
+    ['mass','Conservation de la masse'],
+    ['massvals','Masses à l\'état final'],
+    ['massrule','Phrase « la masse se conserve »'],
+    ['retenir','Encadré « À retenir »']
+  ];
+  const state = {
+    rx:REACTIONS[0], coef:{}, q:[], k:1, lock:true, t:0, playing:false,
+    modeOf:Object.fromEntries(CATS.map(c=>[c[0],'quiz'])),
+    show:Object.fromEntries(CATS.map(c=>[c[0],true]))
+  };
+
+  const $ = id=>document.getElementById(id);
+  const stage=$('stage'), overlay=$('overlay'), atomsG=$('atoms');
+  const SVGNS='http://www.w3.org/2000/svg';
+
+  // ================= petits outils de texte =================
+  const de = name=>/^[aeiouyhéèê]/i.test(name)?"d'"+name:'de '+name;
+  const unitTxt=(sp,n)=>`${SPECIES[sp].unit}${n>1?'s':''}`;
+  const joinFr=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1];
+  const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+  // ================= modèle (nombres de molécules) =================
+  let atoms=[], model={};
+  function computeModel(){
+    const rx=state.rx, q=state.q;
+    const r=Math.min(...rx.R.map(([sp,c],i)=>Math.floor(q[i]/c)));
+    model={
+      q:q.slice(), r,
+      react: rx.R.map(([sp,c],i)=>({sp,n:q[i]})),
+      prod:  r>0 ? rx.P.map(([sp,c])=>({sp,n:r*c})) : [],
+      rest:  rx.R.map(([sp,c],i)=>({sp,n:q[i]-r*c})).filter(g=>g.n>0)
+    };
+  }
+
+  // ================= mise en page de la scène =================
+  const AREA_TOP=80, AREA_BOT=425, AREA_MID=(AREA_TOP+AREA_BOT)/2;
+  function shapeBox(sp){
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    SPECIES[sp].shape.forEach(([e,x,y])=>{x0=Math.min(x0,x-R[e]);x1=Math.max(x1,x+R[e]);y0=Math.min(y0,y-R[e]);y1=Math.max(y1,y+R[e]);});
+    return {w:x1-x0,h:y1-y0};
+  }
+  function makeGroup(g,sh){
+    const b=shapeBox(g.sp), cw=b.w+18, ch=b.h+20;
+    const maxRows=Math.max(1,Math.floor((AREA_BOT-AREA_TOP-6)/ch));
+    let rows=Math.max(1,Math.min(g.n,maxRows,Math.floor(Math.sqrt(g.n*cw/ch)+0.2))); const cols=Math.ceil(g.n/rows); rows=Math.ceil(g.n/cols);
+    let capW=0; const S=SPECIES[g.sp];
+    if(sh('names')) capW=Math.max(capW,S.name.length*10.5);
+    if(sh('formulas')) capW=Math.max(capW,S.plain.length*15);
+    if(sh('counts')) capW=Math.max(capW,(`${g.n} ${unitTxt(g.sp,g.n)}`).length*10);
+    const w=Math.max(sh('models')?cols*cw:0, capW+14, 70);
+    return {...g,cw,ch,rows,cols,w};
+  }
+  function computeLayout(){
+    const sh=k=>state.show[k]||state.modeOf[k]!=='erase';
+    const models=sh('models');
+    // horizontal
+    const zoneOf=list=>{
+      const gs=list.map(g=>makeGroup(g,sh));
+      const inner=gs.reduce((s,g)=>s+g.w,0)+30*Math.max(0,gs.length-1);
+      return {gs,inner,w:Math.max(inner+40,230)};
+    };
+    const zR=zoneOf(model.react), zP=zoneOf(model.prod), zX=model.rest.length?zoneOf(model.rest):null;
+    // hauteur de la zone des molécules ajustée au contenu
+    const allG=[...zR.gs,...zP.gs,...(zX?zX.gs:[])];
+    const need=Math.max(...allG.map(g=>g.rows*g.ch),0);
+    const areaTop=AREA_TOP, areaH=models?Math.max(need+40,110):0, areaBot=areaTop+areaH, areaMid=areaTop+areaH/2;
+    // vertical
+    let y=models?areaBot+8:62+16;
+    const rows={}, H={names:36,formulas:36,counts:38};
+    ['names','formulas','counts'].forEach(k=>{ if(sh(k)){ rows[k]=Math.round(y+H[k]/2); y+=H[k]; } else rows[k]=null; });
+    const nRows=['names','formulas','counts'].filter(sh).length;
+    let bottom=y+(models&&nRows===0?0:16);
+    bottom=Math.max(bottom,62+120);
+    let arrowY, labelY, legendY=null;
+    if(models){
+      arrowY=Math.round(areaMid-20); labelY=arrowY+48;
+      bottom=Math.max(bottom, labelY+36);
+    } else { arrowY=Math.round((62+bottom)/2-18); labelY=arrowY+52; }
+    const GAP=150;
+    let total=20+zR.w+GAP+zP.w+(zX?16+zX.w:0)+20;
+    const W=Math.max(1200,Math.round(total)), off=(W-total)/2;
+    let x=20+off;
+    const place=(z)=>{ z.x=x; let gx=x+(z.w-z.inner)/2; z.gs.forEach(g=>{g.x0=gx; g.cx=gx+g.w/2; gx+=g.w+30;}); x+=z.w; };
+    place(zR); const arrowX0=x+22, arrowX1=x+GAP-34; const arrowC=x+GAP/2; x+=GAP;
+    place(zP); if(zX){ x+=16; place(zX); }
+    return {W,H:bottom+18,bottom,rows,arrowY,labelY,legendY,areaTop,areaH,areaMid,
+            models,sh,zR,zP,zX,arrowX0,arrowX1,arrowC};
+  }
+  let L=null, layoutKey='';
+  function relayout(force){
+    const nl=computeLayout(), key=JSON.stringify(nl,(k,v)=>typeof v==='function'?undefined:v);
+    if(!force && key===layoutKey) return false;
+    L=nl; layoutKey=key;
+    $('stageSvg').setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);
+    stage.style.aspectRatio=`${L.W}/${L.H}`;
+    stage.style.setProperty('--u',`calc(100cqw / ${L.W})`);
+    const zh=L.bottom-62;
+    const setZ=(id,z)=>{const e=$(id); if(!z){e.style.display='none';return;} e.style.display=''; e.setAttribute('x',z.x); e.setAttribute('width',z.w); e.setAttribute('height',zh);};
+    setZ('reactZone',L.zR); setZ('prodZone',L.zP); setZ('resteZone',L.zX);
+    const a=$('arrowLine');
+    a.setAttribute('x1',L.arrowX0); a.setAttribute('x2',L.arrowX1); a.setAttribute('y1',L.arrowY); a.setAttribute('y2',L.arrowY);
+    return true;
+  }
+  function cells(g){
+    const out=[];
+    for(let i=0;i<g.n;i++){
+      const col=Math.floor(i/g.rows), row=i%g.rows;
+      out.push([g.cx-g.cols*g.cw/2+g.cw*(col+0.5), L.areaMid-g.ch*(g.rows-1)/2+row*g.ch]);
+    }
+    return out;
+  }
+
+  // ================= construction des atomes =================
+  function buildAtoms(){
+    atoms=[];
+    const rx=state.rx, r=model.r;
+    const reacting=[], slots=[];
+    L.zR.gs.forEach((g,i)=>{
+      const cs=cells(g), used=r*rx.R[i][1];
+      const restG=L.zX? L.zX.gs.find(x=>x.sp===g.sp):null, restCells=restG?cells(restG):[];
+      cs.forEach((c,m)=>{
+        SPECIES[g.sp].shape.forEach(([el,dx,dy,z])=>{
+          if(m<used) reacting.push({el,from:c,rf:[dx,dy],zr:z});
+          else atoms.push({el,from:c,rf:[dx,dy],to:restCells[m-used],rt:[dx,dy],zr:z,zp:z,rigid:true});
+        });
+      });
+    });
+    L.zP.gs.forEach(g=>{
+      cells(g).forEach(c=>SPECIES[g.sp].shape.forEach(([el,dx,dy,z])=>slots.push({el,to:c,rt:[dx,dy],zp:z})));
+    });
+    // appariement élément par élément, de haut en bas
+    const key=(p,d)=>(p[1]+d[1])*1000+(p[0]+d[0]);
+    ['C','H','O'].forEach(el=>{
+      const A=reacting.filter(a=>a.el===el).sort((a,b)=>key(a.from,a.rf)-key(b.from,b.rf));
+      const B=slots.filter(s=>s.el===el).sort((a,b)=>key(a.to,a.rt)-key(b.to,b.rt));
+      A.forEach((a,i)=>{const s=B[i]; atoms.push({...a,to:s.to,rt:s.rt,zp:s.zp,rigid:false});});
+    });
+    atomsG.innerHTML='';
+    atoms.forEach((a,idx)=>{
+      const ci=document.createElementNS(SVGNS,'circle');
+      ci.setAttribute('r',R[a.el]); ci.setAttribute('fill',FILL[a.el]);
+      if(a.el==='H'){ci.setAttribute('stroke','#9a9a9a');ci.setAttribute('stroke-width','1');}
+      a.node=ci; a.idx=idx;
+    });
+    lastOrder=null;
+  }
+
+  function build(){
+    computeModel();
+    relayout(true);
+    buildAtoms();
+    buildOverlay();
+    buildEquation();
+    buildConservation();
+    buildMass();
+    updateNote();
+    render();
+  }
+
+  // ================= animation =================
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const smooth=(a,b,t)=>{const x=clamp((t-a)/(b-a));return x*x*x*(x*(x*6-15)+10);};
+  // écartement des atomes d'une molécule cassée
+  const spread=(rx,ry,f)=>{const d=Math.hypot(rx,ry); if(!d) return [0,0]; const k=1+0.35*f+16*f/d; return [rx*k,ry*k];};
+  let lastOrder=null;
+  function render(){
+    const t=state.t;
+    const sep = smooth(0.00,0.34,t);   // les molécules de réactifs se cassent
+    const trav= smooth(0.16,0.84,t);   // les atomes se déplacent
+    const reg = smooth(0.66,1.00,t);   // les atomes se regroupent en produits
+    const free = Math.min(sep,1-reg);
+    atoms.forEach(a=>{
+      let x,y;
+      if(a.rigid){
+        x=a.from[0]+(a.to[0]-a.from[0])*trav+a.rf[0];
+        y=a.from[1]+(a.to[1]-a.from[1])*trav+a.rf[1] - 22*Math.sin(Math.PI*trav);
+      } else {
+        const [sx,sy]=spread(a.rf[0],a.rf[1],sep), [ex,ey]=spread(a.rt[0],a.rt[1],1-reg);
+        const ax=a.from[0]+sx, ay=a.from[1]+sy, bx=a.to[0]+ex, by=a.to[1]+ey;
+        x=ax+(bx-ax)*trav; y=ay+(by-ay)*trav - 18*Math.sin(Math.PI*trav);
+        x+=free*4*Math.sin(t*22+a.idx*1.7);
+        y+=free*4*Math.cos(t*19+a.idx*2.3);
+      }
+      a.node.setAttribute('cx',x.toFixed(1)); a.node.setAttribute('cy',y.toFixed(1));
+    });
+    const useP=t>=0.5, k=useP?'p':'r';
+    if(lastOrder!==k){
+      atoms.slice().sort((a,b)=>(useP?a.zp-b.zp:a.zr-b.zr)||a.idx-b.idx).forEach(a=>atomsG.appendChild(a.node));
+      lastOrder=k;
+    }
+    const reactOp = 1-0.6*smooth(0.2,0.5,t), prodOp = smooth(0.72,0.95,t);
+    overlay.querySelectorAll('.cap-r').forEach(e=>e.style.opacity=reactOp);
+    overlay.querySelectorAll('.cap-p').forEach(e=>e.style.opacity=prodOp);
+    $('phase').textContent =
+      t<0.02 ? 'État initial' :
+      t<0.30 ? 'Les molécules de réactifs se cassent…' :
+      t<0.70 ? 'Les atomes se déplacent…' :
+      t<0.98 ? 'Les atomes se regroupent en nouvelles molécules…' : 'État final';
+    $('scrub').value=Math.round(t*1000);
+  }
+  let raf=null, lastTs=null;
+  function tick(ts){
+    if(!state.playing) return;
+    if(lastTs==null) lastTs=ts;
+    state.t=Math.min(1,state.t+(ts-lastTs)/(+$('speed').value));
+    lastTs=ts; render();
+    if(state.t>=1){ stop(); return; }
+    raf=requestAnimationFrame(tick);
+  }
+  function play(){ if(state.t>=1) state.t=0; state.playing=true; lastTs=null; $('play').textContent='⏸ Pause'; raf=requestAnimationFrame(tick); }
+  function stop(){ state.playing=false; cancelAnimationFrame(raf); $('play').textContent= state.t>=1?'↻ Rejouer':'▶ Lancer'; }
+
+  // ================= textes de la scène =================
+  function ov(x,y,html,cls,cat){
+    const d=document.createElement('div');
+    d.className='ov '+(cls||'')+(cat?' mk':'');
+    if(cat) d.dataset.cat=cat;
+    d.style.left=`calc(var(--u)*${x})`; d.style.top=`calc(var(--u)*${y})`;
+    d.innerHTML=html; overlay.appendChild(d); return d;
+  }
+  const wrap=html=>'<span>'+html+'</span>';
+  function cover(x,y,w,h){
+    const d=document.createElement('div');
+    d.className='model-cover mk'; d.dataset.cat='models';
+    Object.assign(d.style,{left:`calc(var(--u)*${x})`,top:`calc(var(--u)*${y})`,width:`calc(var(--u)*${w})`,height:`calc(var(--u)*${h})`});
+    overlay.appendChild(d);
+  }
+  function caption(g,cls){
+    const box=document.createElement('div'); box.className='fade '+cls; overlay.appendChild(box);
+    const mk=(y,html,c,cat)=>box.appendChild(ov(g.cx,y,wrap(html),c,cat));
+    const S=SPECIES[g.sp];
+    if(L.rows.names!=null) mk(L.rows.names,S.name,'cap-name','names');
+    if(L.rows.formulas!=null) mk(L.rows.formulas,S.form,'cap-form','formulas');
+    if(L.rows.counts!=null) mk(L.rows.counts,`${g.n} ${unitTxt(g.sp,g.n)}`,'cap-count','counts');
+  }
+  function buildOverlay(){
+    relayout(true);
+    overlay.innerHTML='';
+    [L.zR,L.zP,L.zX].forEach(z=>z&&z.gs.forEach(g=>cover(g.x0+6,L.areaTop-2,g.w-12,L.areaH)));
+    ov(L.zR.x+L.zR.w/2,36,wrap('RÉACTIFS'),'zone-title r','roles');
+    ov(L.zP.x+L.zP.w/2,36,wrap('PRODUITS'),'zone-title p','roles');
+    if(L.zX) ov(L.zX.x+L.zX.w/2,36,wrap('RESTE'),'zone-title x','roles');
+    ov(L.arrowC,L.labelY,wrap('sens de la transformation'),'arrow-lab','arrow');
+    { const els=['C','H','O'].filter(e=>[...state.rx.R,...state.rx.P].some(([sp])=>SPECIES[sp].comp[e]));
+      $('legendLine').innerHTML='<span>'+els.map(e=>`<span class="lg"><i style="background:${EL[e][1]};${e==='H'?'border:1px solid #999':''}"></i>${EL[e][0]}</span>`).join('')+'</span>';
+      $('legendLine').style.display=L.models?'':'none'; }
+    L.zR.gs.forEach(g=>caption(g,'cap-r'));
+    L.zP.gs.forEach(g=>caption(g,'cap-p'));
+    if(L.zX) L.zX.gs.forEach(g=>caption(g,'cap-p'));
+    bindMasks(overlay);
+    applyMasks();
+  }
+
+  // ================= équation =================
+  function buildEquation(){
+    const rx=state.rx, nR=rx.R.length, nP=rx.P.length;
+    const eq=$('eq');
+    const cols=[]; rx.R.forEach((_,i)=>{ if(i) cols.push('auto'); cols.push('12rem'); }); cols.push('8.5rem'); rx.P.forEach((_,i)=>{ if(i) cols.push('auto'); cols.push('12rem'); });
+    eq.style.gridTemplateColumns=cols.join(' ');
+    const nCols=cols.length, arrowCol=2*nR;
+    const sp=key=>`<div class="f"><span class="coefbox"><span class="coefarrows"><button class="carr" data-k="${key}" data-d="1" title="Augmenter">▲</button><button class="carr" data-k="${key}" data-d="-1" title="Diminuer">▼</button></span><span class="mk coef" data-cat="coefs"><span id="coef-${key}"></span></span></span>&#8239;<span class="mk" data-cat="formulas"><span>${SPECIES[key].form}</span></span></div>`;
+    const nm=key=>`<div class="n"><span class="mk" data-cat="names"><span>${SPECIES[key].name}</span></span></div>`;
+    const row=(fn,plus,mid)=>rx.R.map(([k],i)=>(i?plus:'')+fn(k)).join('')+mid+rx.P.map(([k],i)=>(i?plus:'')+fn(k)).join('');
+    eq.innerHTML =
+      row(sp,'<div class="op">+</div>','<div class="arrowcell"><span class="arr">⟶</span></div>')+
+      row(nm,'<div class="n">+</div>','<div></div>')+
+      `<div class="role r mk" data-cat="roles" style="grid-column:1 / ${arrowCol}"><span>RÉACTIFS</span></div>`+
+      `<div class="arrlab mk" data-cat="arrow" style="grid-column:${arrowCol}"><span>sens de la<br>transformation</span></div>`+
+      `<div class="role p mk" data-cat="roles" style="grid-column:${arrowCol+1} / ${nCols+1}"><span>PRODUITS</span></div>`+
+      `<div class="atoms r mk" data-cat="conservation" style="grid-column:1 / ${arrowCol}"><table class="cons" id="consI"></table></div>`+
+      `<div class="atoms eqs mk" data-cat="conservation" style="grid-column:${arrowCol}"><table class="eqsign" id="consEq"></table></div>`+
+      `<div class="atoms p mk" data-cat="conservation" style="grid-column:${arrowCol+1} / ${nCols+1}"><table class="cons" id="consF"></table></div>`+
+      `<div class="atoms-note mk" data-cat="conservation" style="grid-column:1 / ${nCols+1}"><span id="verdict"></span></div>`;
+    // phrase de la simulation
+    const m=n=>`<span class="mk" data-cat="counts"><span>${n}</span></span>`;
+    const it=(sp,n)=>`${m(n)} ${unitTxt(sp,n)} ${de(SPECIES[sp].name)}`;
+    let s;
+    if(model.r===0){
+      s=`Avec ces quantités, la réaction ne peut pas se faire une seule fois comme l'indique l'équation : il faut au moins ${joinFr(rx.R.map(([sp,c])=>it(sp,c)))}.`;
+    } else {
+      const r=model.r;
+      s=`Dans cette simulation : ${joinFr(rx.R.map(([sp,c])=>it(sp,r*c)))} réagissent pour former ${joinFr(rx.P.map(([sp,c])=>it(sp,r*c)))}.`;
+      if(model.rest.length){
+        const n=model.rest.reduce((a,g)=>a+g.n,0);
+        s+=` Il reste ${joinFr(model.rest.map(g=>it(g.sp,g.n)))} qui n'${n>1?'ont':'a'} pas réagi (en excès).`;
+      }
+    }
+    $('sentence').innerHTML=s;
+    bindMasks($('eqCard'));
+    applyMasks();
+  }
+
+  function buildConservation(){
+    const rx=state.rx, k=state.coef;
+    const cnt=list=>{const n={C:0,H:0,O:0};list.forEach(([sp])=>Object.entries(SPECIES[sp].comp).forEach(([e,v])=>n[e]+=v*k[sp]));return n;};
+    const ni=cnt(rx.R), nf=cnt(rx.P);
+    const els=['C','H','O'].filter(e=>ni[e]||nf[e]||[...rx.R,...rx.P].some(([sp])=>SPECIES[sp].comp[e]));
+    const tbl=(title,n)=>`<tr><th>Atomes</th><th>${title}</th></tr>`+els.map(e=>`<tr><td style="text-align:left"><span class="dot" style="background:${EL[e][1]};${e==='H'?'border:1px solid #999':''}"></span>${EL[e][0]} (${e})</td><td><b>${n[e]}</b></td></tr>`).join('');
+    $('consI').innerHTML=tbl('État initial',ni);
+    $('consF').innerHTML=tbl('État final',nf);
+    $('consEq').innerHTML='<tr><th></th></tr>'+els.map(e=>ni[e]===nf[e]?'<tr><td class="ok">=</td></tr>':'<tr><td class="ko">≠</td></tr>').join('');
+    const ok=els.every(e=>ni[e]===nf[e]);
+    const all=[...rx.R,...rx.P].map(([sp])=>k[sp]);
+    const g=all.reduce((a,b)=>{while(b){[a,b]=[b,a%b];}return a;});
+    let v;
+    if(ok && g>1) v='<span class="vok">✔ Les atomes sont conservés.</span> On peut simplifier : tous les coefficients sont divisibles par '+g+'.';
+    else if(ok) v='<span class="vok">✔ Les atomes sont conservés : l\'équation est ajustée.</span>';
+    else v='<span class="vko">✘ Les atomes ne sont pas conservés : modifie les coefficients.</span>';
+    $('verdict').innerHTML=v;
+    [...rx.R,...rx.P].forEach(([sp])=>{const e=$('coef-'+sp); e.textContent=k[sp]; e.classList.toggle('one',k[sp]===1);});
+    document.querySelectorAll('.carr').forEach(b=>{const x=k[b.dataset.k]+ +b.dataset.d; b.disabled=x<1||x>COEF_MAX;});
+  }
+
+  function buildMass(){
+    const rx=state.rx, r=model.r;
+    const v=(x,fin)=>fin?`<span class="mk" data-cat="massvals"><span>${x} g</span></span>`:`${x} g`;
+    const rows=[]; let ti=0, tf=0;
+    rx.R.forEach(([sp,c],i)=>{const S=SPECIES[sp], a=model.q[i]*S.M, b=(model.q[i]-r*c)*S.M; ti+=a; tf+=b; rows.push(`<tr><td>${S.name} ${S.form}</td><td>${v(a,false)}</td><td>${v(b,true)}</td></tr>`);});
+    rx.P.forEach(([sp,c])=>{const S=SPECIES[sp], b=r*c*S.M; tf+=b; rows.push(`<tr><td>${S.name} ${S.form}</td><td>${v(0,false)}</td><td>${v(b,true)}</td></tr>`);});
+    $('massTable').innerHTML=`<tr><th>Espèce</th><th>État initial</th><th>État final</th></tr>`+rows.join('')+
+      `<tr class="tot"><td>Masse totale</td><td>${ti} g</td><td>${v(tf,true)}</td></tr>`;
+    $('balL').textContent=ti+' g'; model.tf=tf;
+    const hasAtom=[...rx.R,...rx.P].some(([sp])=>SPECIES[sp].unit==='atome');
+    $('massEx').innerHTML=`Exemple chiffré : chaque ${hasAtom?'molécule (ou atome)':'molécule'} dessiné${hasAtom?'(e)':'e'} représente un très grand nombre d'entités réelles ; on lui associe la masse suivante : `+
+      [...rx.R,...rx.P].map(([sp])=>`${SPECIES[sp].name} ${SPECIES[sp].M} g`).join(' ; ')+'.';
+    bindMasks($('massTable')); applyMasks();
+  }
+
+  function updateNote(){
+    const rx=state.rx; let t='';
+    if(model.r===0) t='Quantités insuffisantes : il faut au moins '+joinFr(rx.R.map(([sp,c])=>`${c} ${SPECIES[sp].plain}`))+' pour que la réaction se fasse une fois.';
+    else if(model.rest.length) t='En excès (une partie ne réagit pas) : '+joinFr(model.rest.map(g=>SPECIES[g.sp].name))+'.';
+    $('note').textContent=t;
+  }
+
+  // ================= masquage =================
+  function bindMasks(root){
+    root.querySelectorAll('.mk').forEach(el=>{
+      if(el._bound) return; el._bound=true;
+      el.addEventListener('click',e=>{
+        if(state.show[el.dataset.cat] || state.modeOf[el.dataset.cat]!=='quiz') return;
+        e.stopPropagation(); el.classList.toggle('revealed'); applyMasks();
+      });
+    });
+  }
+  function applyMasks(){
+    if(model.q && L && relayout()){ buildAtoms(); buildOverlay(); render(); return; }
+    document.querySelectorAll('.mk').forEach(el=>{
+      const cat=el.dataset.cat, off=!state.show[cat], md=state.modeOf[cat];
+      if(!off) el.classList.remove('revealed','forced');
+      const rev=el.classList.contains('revealed'), forced=el.classList.contains('forced');
+      el.classList.toggle('gone', off && md==='erase' && !forced && !el.classList.contains('model-cover'));
+      el.classList.toggle('covered', off && md==='quiz' && !rev);
+    });
+    if(model.tf!==undefined) $('balR').textContent = state.show.massvals ? model.tf+' g' : '? g';
+    stage.classList.toggle('models-gone', !state.show.models && state.modeOf.models==='erase');
+    const anyQuiz = CATS.some(([k])=>!state.show[k] && state.modeOf[k]==='quiz');
+    $('help').textContent = anyQuiz ? 'Cliquer sur un cache « ? » pour révéler ce qu\'il y a dessous.' : '';
+  }
+
+  // ================= réglages =================
+  const tg=$('toggles');
+  CATS.forEach(([k,lab])=>{
+    const r=document.createElement('div'); r.className='trow';
+    r.innerHTML=`<span class="tlab">${lab}</span>
+      <span class="mini" data-k="${k}"><button data-m="show" title="Affiché">👁</button><button data-m="quiz" title="Masqué par un cache « ? » (cliquer dessus pour révéler)">?</button><button data-m="erase" title="Effacé (gagne de la place)">✕</button></span>`;
+    tg.appendChild(r);
+  });
+  const stateOf=k=>state.show[k]?'show':state.modeOf[k];
+  function refreshModeButtons(){
+    tg.querySelectorAll('.mini').forEach(m=>m.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===stateOf(m.dataset.k))));
+  }
+  function setCat(k,m){
+    if(m==='show') state.show[k]=true; else { state.show[k]=false; state.modeOf[k]=m; }
+    document.querySelectorAll(`.mk[data-cat="${k}"]`).forEach(el=>el.classList.remove('revealed','forced'));
+  }
+  tg.addEventListener('click',e=>{
+    const b=e.target.closest('.mini button'); if(!b) return;
+    setCat(b.parentNode.dataset.k,b.dataset.m);
+    refreshModeButtons(); applyMasks();
+  });
+  $('allSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    CATS.forEach(([k])=>setCat(k,b.dataset.m));
+    refreshModeButtons(); applyMasks();
+  });
+  refreshModeButtons();
+
+  // quantités
+  const qmax=i=>{const c=state.rx.R[i][1]; return Math.max(state.rx.kmax*c,4);};
+  function buildQtyPanel(){
+    const rx=state.rx;
+    $('qty').innerHTML=rx.R.map(([sp],i)=>`<div class="row"><span>${cap1(SPECIES[sp].unit)}s ${de(SPECIES[sp].name)}</span>
+      <div class="stepper"><button data-i="${i}" data-d="-1">−</button><output id="qv${i}"></output><button data-i="${i}" data-d="1">+</button></div></div>`).join('');
+    $('lockLab').textContent=`Respecter les proportions de l'équation (${rx.R.map(([sp,c])=>c+' '+SPECIES[sp].name).join(' pour ')})`;
+  }
+  function refreshSteppers(){
+    const rx=state.rx;
+    rx.R.forEach((_,i)=>$('qv'+i).textContent=state.q[i]);
+    $('qty').querySelectorAll('button').forEach(b=>{
+      const i=+b.dataset.i, d=+b.dataset.d;
+      b.disabled = state.lock ? (d<0?state.k<=1:state.k>=rx.kmax) : (d<0?state.q[i]<=1:state.q[i]>=qmax(i));
+    });
+  }
+  function setLockedQty(){ state.q=state.rx.R.map(([sp,c])=>state.k*c); }
+  function resetAnim(){ stop(); state.t=0; $('play').textContent='▶ Lancer'; }
+  $('qty').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const i=+b.dataset.i, d=+b.dataset.d;
+    if(state.lock){ state.k=Math.max(1,Math.min(state.rx.kmax,state.k+d)); setLockedQty(); }
+    else state.q[i]=Math.max(1,Math.min(qmax(i),state.q[i]+d));
+    resetAnim(); refreshSteppers(); build();
+  });
+  $('lock').onchange=e=>{
+    state.lock=e.target.checked;
+    if(state.lock){ setLockedQty(); }
+    resetAnim(); refreshSteppers(); build();
+  };
+
+  // réaction
+  const sel=$('reaction');
+  sel.innerHTML=REACTIONS.map(r=>`<option value="${r.id}">${r.title.replace(/^La /,'')}</option>`).join('');
+  function setReaction(id){
+    state.rx=REACTIONS.find(r=>r.id===id)||REACTIONS[0];
+    state.coef={}; [...state.rx.R,...state.rx.P].forEach(([sp])=>state.coef[sp]=1);
+    state.k=1; state.lock=true; $('lock').checked=true; setLockedQty();
+    $('title').textContent=state.rx.title;
+    buildQtyPanel(); refreshSteppers(); resetAnim(); build();
+  }
+  sel.onchange=()=>setReaction(sel.value);
+
+  // animation
+  $('play').onclick=()=>state.playing?stop():play();
+  $('toStart').onclick=()=>{stop();state.t=0;render();$('play').textContent='▶ Lancer';};
+  $('toEnd').onclick=()=>{stop();state.t=1;render();$('play').textContent='↻ Rejouer';};
+  $('scrub').oninput=e=>{stop();state.t=e.target.value/1000;render();$('play').textContent=state.t>=1?'↻ Rejouer':'▶ Lancer';};
+  $('togglePanel').onclick=()=>document.body.classList.toggle('no-panel');
+  $('fs').onclick=()=>{
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else { const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(()=>{}); }
+    }catch(e){}
+  };
+
+  // coefficients
+  $('eqCard').addEventListener('click',e=>{
+    const b=e.target.closest('.carr'); if(!b) return;
+    e.stopPropagation();
+    const k=b.dataset.k; state.coef[k]=Math.max(1,Math.min(COEF_MAX,state.coef[k]+ +b.dataset.d));
+    // un coefficient que l'on modifie reste toujours visible, même si les coefficients sont masqués
+    const cs=$('coef-'+k); const box=cs&&cs.closest('.mk'); if(box){ box.classList.add('forced'); if(!state.show.coefs) box.classList.add('revealed'); }
+    buildConservation(); applyMasks();
+  });
+  $('coefAll1').onclick=()=>{Object.keys(state.coef).forEach(k=>state.coef[k]=1);buildConservation();};
+  $('coefOk').onclick=()=>{[...state.rx.R,...state.rx.P].forEach(([sp,c])=>state.coef[sp]=c);buildConservation();};
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)){ e.preventDefault(); state.playing?stop():play(); }
+  });
+
+  setReaction('methane');
+  bindMasks(document);
+  applyMasks();
+})();
+</script>
+</body>
+</html>

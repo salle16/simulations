@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dissolution du sel dans l'eau</title>
+<link href="fonts-dissolution-sel.css" rel="stylesheet">
+<style>
+/* Plan : une grande scène (modèle boules-bâtons dans l'eau) en tête, commandes dessous,
+   puis deux colonnes : étapes à gauche, légende à droite. */
+:root {
+  --bg: #f3f6f9;
+  --ink: #17212b;
+  --muted: #586673;
+  --panel: #ffffff;
+  --line: #d5dde5;
+  --accent: #0b6e99;
+  --accent-soft: #e2f1f8;
+  --water-top: #e6f4fb;
+  --water-bottom: #c3e2f2;
+  --stick: #6f7b88;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e151b; --ink: #e6edf3; --muted: #9aa9b6; --panel: #162029; --line: #2a3945;
+    --accent: #5cc1e8; --accent-soft: #173646; --water-top: #143447; --water-bottom: #0b1e2a; --stick: #b3bdc8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e151b; --ink: #e6edf3; --muted: #9aa9b6; --panel: #162029; --line: #2a3945;
+  --accent: #5cc1e8; --accent-soft: #173646; --water-top: #143447; --water-bottom: #0b1e2a; --stick: #b3bdc8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 18px; }
+header h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.1; margin: 0 0 6px; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 65ch; }
+.scene {
+  border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel);
+}
+canvas { display: block; width: 100%; aspect-ratio: 5 / 3; cursor: grab; touch-action: pan-y; }
+canvas.dragging { cursor: grabbing; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  padding: 12px 14px; border-top: 1px solid var(--line);
+}
+button {
+  font: inherit; font-weight: 700; color: var(--ink); background: var(--panel);
+  border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer; min-width: 7.5em;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.speed { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.speed input { accent-color: var(--accent); width: 130px; }
+.speed output { font-variant-numeric: tabular-nums; min-width: 3.2em; color: var(--ink); }
+.count { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+.hint { color: var(--muted); font-size: 0.9rem; flex-basis: 100%; margin: 0; }
+.room {
+  margin: 0; padding: 10px 14px; border-top: 1px solid var(--line);
+  text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem;
+}
+.below { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .below { grid-template-columns: 1fr; } .count { margin-left: 0; } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 10px; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; counter-reset: s; }
+ol.steps li {
+  counter-increment: s; display: grid; grid-template-columns: 2em 1fr; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; border-left: 4px solid transparent; color: var(--muted);
+}
+ol.steps li::before {
+  content: counter(s); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
+  width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--line);
+}
+ol.steps li.active { background: var(--accent-soft); border-left-color: var(--accent); color: var(--ink); }
+ol.steps li.active::before { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.eq { font-weight: 700; white-space: nowrap; }
+ul.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+ul.legend li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; }
+ul.legend svg { width: 76px; height: 52px; display: block; }
+ul.legend small { color: var(--muted); display: block; font-size: 0.88rem; line-height: 1.35; }
+.svg-ink { fill: var(--ink); }
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Dissolution du sel dans l'eau</h1>
+    <p>Un cristal de chlorure de sodium, représenté en modèle boules-bâtons, est plongé dans l'eau. Les molécules d'eau arrachent les ions un à un.</p>
+  </header>
+
+  <div class="scene">
+    <canvas id="scene" aria-label="Animation : un cristal de chlorure de sodium se dissout dans l'eau"></canvas>
+    <div class="controls">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="restart" type="button">Recommencer</button>
+      <label class="speed" for="speed">Vitesse
+        <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1">
+        <output id="speedOut" for="speed">× 1</output>
+      </label>
+      <span class="count" id="count">Ions dissous : 0 / 36</span>
+      <p class="hint">Faites glisser le modèle pour le faire tourner.</p>
+    </div>
+  </div>
+
+  <div class="below">
+    <section>
+      <h2>Ce qui se passe</h2>
+      <ol class="steps" id="steps">
+        <li><span>Dans le cristal, les ions Na⁺ et Cl⁻ sont rangés en alternance. Chaque trait représente une liaison ionique : l'attraction entre un ion positif et un ion négatif voisins.</span></li>
+        <li><span>Les molécules d'eau sont électriquement neutres, mais leurs charges positives sont du côté des atomes d'hydrogène et leurs charges négatives du côté de l'atome d'oxygène. Elles s'approchent des ions de la surface : côté hydrogène (+) vers les ions Cl⁻, côté oxygène (−) vers les ions Na⁺.</span></li>
+        <li><span>Sous l'effet de ces attractions, les liaisons ioniques se rompent (traits rouges). L'ion quitte le cristal, entouré de molécules d'eau : il est hydraté.</span></li>
+        <li><span>Le cristal a disparu, les ions sont dispersés dans l'eau : <span class="eq">NaCl(s) → Na⁺(aq) + Cl⁻(aq)</span></span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Légende</h2>
+      <ul class="legend">
+        <li>
+          <svg viewBox="0 0 76 52" aria-hidden="true"><circle cx="38" cy="26" r="22" fill="#2f9e44"/><text x="38" y="32" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="17" fill="#fff">Cl⁻</text></svg>
+          <div>Ion chlorure Cl⁻<small>chargé négativement</small></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 76 52" aria-hidden="true"><circle cx="38" cy="26" r="16" fill="#a3a9b1"/><text x="38" y="31" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="13" fill="#14181d">Na⁺</text></svg>
+          <div>Ion sodium Na⁺<small>chargé positivement</small></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 76 52" aria-hidden="true"><line x1="6" y1="26" x2="70" y2="26" stroke="var(--stick)" stroke-width="6" stroke-linecap="round"/><circle cx="10" cy="26" r="9" fill="#2f9e44"/><circle cx="66" cy="26" r="7" fill="#a3a9b1"/></svg>
+          <div>Liaison ionique<small>devient rouge quand elle se rompt</small></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 76 52" aria-hidden="true">
+            <circle cx="24" cy="36" r="7" fill="#fff" stroke="#8a94a3"/><circle cx="52" cy="36" r="7" fill="#fff" stroke="#8a94a3"/>
+            <circle cx="38" cy="24" r="12" fill="#d9382b"/>
+            <text class="svg-ink" x="38" y="9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700">−</text>
+            <text class="svg-ink" x="9" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700">+</text>
+            <text class="svg-ink" x="68" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700">+</text>
+          </svg>
+          <div>Molécule d'eau H₂O<small>oxygène en rouge, hydrogènes en blanc</small></div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const W = 1000, H = 600, F = 1100;
+  const BX = 300, BY = 190, BZ = 160;          // demi-dimensions du volume d'eau
+  const NX = 4, NY = 3, NZ = 3, SP = 70;       // réseau cubique 4 x 3 x 3
+  const R_CL = 22, R_NA = 16, R_O = 8, R_H = 4.6, D_OH = 9.5;
+  const N_WATER = 1800, MAX_ATTACKS = 3, N_SHELL = 6;
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+
+  /* ---------- vecteurs ---------- */
+  function add(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+  function sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+  function mul(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+  function dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+  function len(a) { return Math.sqrt(dot(a, a)); }
+  function cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function norm(a) { const l = len(a); return l > 1e-6 ? mul(a, 1/l) : [1, 0, 0]; }
+  function rnd() { return Math.random() * 2 - 1; }
+  function randUnit() { let v; do { v = [rnd(), rnd(), rnd()]; } while (len(v) < 0.2 || len(v) > 1); return norm(v); }
+  function perp(a) { const t = Math.abs(a[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0]; return norm(cross(a, t)); }
+  function towards(cur, target, k) {
+    const v = add(cur, mul(sub(target, cur), k));
+    return len(v) < 1e-3 ? perp(target) : norm(v);
+  }
+
+  /* ---------- sprites des sphères ---------- */
+  function sprite(r, c1, c2, c3, label, sup, textColor, stroke) {
+    const S = 4, pad = 2, half = r + pad;
+    const c = document.createElement('canvas'); c.width = c.height = half * 2 * S;
+    const g = c.getContext('2d'); g.scale(S, S);
+    const grad = g.createRadialGradient(half - r * 0.35, half - r * 0.4, r * 0.08, half, half, r);
+    grad.addColorStop(0, c1); grad.addColorStop(0.55, c2); grad.addColorStop(1, c3);
+    g.fillStyle = grad; g.beginPath(); g.arc(half, half, r, 0, Math.PI * 2); g.fill();
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 0.7; g.stroke(); }
+    if (label) {
+      const fs = r * 0.8, fsSup = fs * 0.85;
+      g.fillStyle = textColor; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif';
+      const w = g.measureText(label).width;
+      g.font = '700 ' + fsSup + 'px Arial, Helvetica, sans-serif';
+      const ws = g.measureText(sup).width;
+      const x0 = half - (w + ws + 0.5) / 2;
+      g.fillText(sup, x0 + w + 0.5, half - fs * 0.36);
+      g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif';
+      g.fillText(label, x0, half + fs * 0.08);
+    }
+    return { c: c, half: half };
+  }
+  const SPR = {
+    Cl: sprite(R_CL, '#8fe39c', '#2f9e44', '#1c6a2c', 'Cl', '−', '#ffffff'),
+    Na: sprite(R_NA, '#eef0f3', '#a3a9b1', '#6b727b', 'Na', '+', '#14181d'),
+    O:  sprite(R_O,  '#ff9a8c', '#d9382b', '#8f1d14'),
+    Hy: sprite(R_H,  '#ffffff', '#f1f3f6', '#c3cad3', null, null, null, '#8a94a3')
+  };
+
+  /* ---------- état ---------- */
+  let ions, waters, bonds, simT, spread, nextAttack, playing, speed = 1, yaw = -0.5, pitch = 0.3;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function reset() {
+    ions = []; waters = []; bonds = []; simT = 0; spread = false; nextAttack = 3;
+    const idx = {};
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) {
+      const isCl = (i + j + k) % 2 === 0;
+      const home = [(i - (NX - 1) / 2) * SP, (j - (NY - 1) / 2) * SP, (k - (NZ - 1) / 2) * SP];
+      idx[i + ',' + j + ',' + k] = ions.length;
+      ions.push({ type: isCl ? 'Cl' : 'Na', r: isCl ? R_CL : R_NA, home: home, p: home.slice(), v: [0, 0, 0],
+                  state: 'crystal', nb: [], waters: [], out: [1, 0, 0], t0: 0, grid: [i, j, k] });
+    }
+    ions.forEach(function (ion, a) {
+      const g = ion.grid;
+      [[1,0,0],[0,1,0],[0,0,1]].forEach(function (d) {
+        const b = idx[(g[0]+d[0]) + ',' + (g[1]+d[1]) + ',' + (g[2]+d[2])];
+        if (b !== undefined) { ion.nb.push(b); ions[b].nb.push(a); bonds.push([a, b]); }
+      });
+    });
+    const hx = (NX - 1) / 2 * SP + 24, hy = (NY - 1) / 2 * SP + 24, hz = (NZ - 1) / 2 * SP + 24;
+    while (waters.length < N_WATER) {
+      const p = [rnd() * BX, rnd() * BY, rnd() * BZ];
+      if (Math.abs(p[0]) < hx && Math.abs(p[1]) < hy && Math.abs(p[2]) < hz) continue;
+      const d = randUnit();
+      waters.push({ p: p, v: [0, 0, 0], d: d, q: perp(d), state: 'free', ion: null, dir: null, tdir: null, arrived: false });
+    }
+  }
+
+  function liveNeighbours(ion) { return ion.nb.filter(function (b) { return ions[b].state !== 'free'; }); }
+  function shellDist(ion) { return ion.type === 'Cl' ? ion.r + 13 : ion.r + 10; }
+
+  function startAttack(ion) {
+    const nbs = liveNeighbours(ion);
+    let out = [0, 0, 0];
+    nbs.forEach(function (b) { out = add(out, sub(ion.home, ions[b].home)); });
+    if (len(out) < 1) {
+      out = randUnit();
+      nbs.forEach(function (b) { const d = norm(sub(ions[b].home, ion.home)); out = sub(out, mul(d, dot(out, d))); });
+      if (len(out) < 0.05) out = randUnit();
+    }
+    out = norm(out);
+    const a = perp(out), b = cross(out, a), alpha = 64 * Math.PI / 180, off = Math.random() * Math.PI;
+    ion.out = out; ion.state = 'attacked'; ion.t0 = simT; ion.waters = [];
+    /* 6 molécules : une dans l'axe de sortie, cinq en couronne autour */
+    for (let k = 0; k < N_SHELL; k++) {
+      const beta = off + k * 2 * Math.PI / (N_SHELL - 1);
+      const dir = k === N_SHELL - 1 ? out :
+        norm(add(mul(out, Math.cos(alpha)), mul(add(mul(a, Math.cos(beta)), mul(b, Math.sin(beta))), Math.sin(alpha))));
+      const slot = add(ion.p, mul(dir, shellDist(ion)));
+      let best = null, bestD = Infinity;
+      for (let i = 0; i < waters.length; i++) {
+        const w = waters[i]; if (w.state !== 'free') continue;
+        const dd = len(sub(w.p, slot)); if (dd < bestD) { bestD = dd; best = w; }
+      }
+      if (!best) break;
+      best.state = 'attack'; best.ion = ion; best.dir = dir; best.tdir = dir; best.arrived = false;
+      ion.waters.push(best);
+    }
+  }
+
+  /* chaque ion libéré reçoit une destination dans le bécher, loin du cristal et des autres ions */
+  function pickTarget(ion) {
+    const taken = ions.filter(function (o) { return o !== ion && o.target; }).map(function (o) { return o.target; });
+    const crystalLeft = ions.some(function (o) { return o.state !== 'free'; });
+    let best = null, bestScore = -Infinity;
+    for (let n = 0; n < 80; n++) {
+      const c = [rnd() * (BX - 60), rnd() * (BY - 60), rnd() * (BZ - 60)];
+      /* tant qu'il reste du cristal, on évite sa zone */
+      if (crystalLeft && (c[0] / 175) * (c[0] / 175) + (c[1] / 125) * (c[1] / 125) + (c[2] / 125) * (c[2] / 125) < 1) continue;
+      let dmin = 400;
+      taken.forEach(function (t) { dmin = Math.min(dmin, len(sub(c, t))); });
+      const score = dmin + (crystalLeft ? 25 * dot(norm(c), ion.out) : 0);
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best || mul(ion.out, 220);
+  }
+
+  function release(ion) {
+    ion.state = 'free'; ion.v = mul(ion.out, 45); ion.target = pickTarget(ion);
+    /* une fois l'ion libéré, ses 6 molécules d'eau se placent aux sommets d'un octaèdre */
+    const a = perp(ion.out), b = cross(ion.out, a);
+    const OCTA = [ion.out, mul(ion.out, -1), a, mul(a, -1), b, mul(b, -1)];
+    const used = OCTA.map(function () { return false; });
+    ion.waters.forEach(function (w) {
+      let bi = 0, bd = -2;
+      for (let i = 0; i < OCTA.length; i++) if (!used[i]) { const d = dot(w.dir, OCTA[i]); if (d > bd) { bd = d; bi = i; } }
+      used[bi] = true; w.tdir = OCTA[bi]; w.state = 'shell';
+    });
+  }
+
+  function update(dt) {
+    simT += dt;
+    /* quand le cristal a disparu, on redistribue les ions dans tout le bécher, centre compris */
+    if (!spread && ions.every(function (o) { return o.state === 'free'; })) {
+      spread = true;
+      ions.forEach(function (o) { o.target = null; });
+      ions.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (o) {
+        o.target = pickTarget(o); o.nextMove = simT + 6 + Math.random() * 10;
+      });
+    }
+    /* ensuite, chaque ion solvaté repart régulièrement vers un autre endroit du bécher */
+    if (spread) ions.forEach(function (o) {
+      if (simT > o.nextMove) { o.target = pickTarget(o); o.nextMove = simT + 8 + Math.random() * 10; }
+    });
+    /* choix du prochain ion attaqué : le moins lié au cristal */
+    const active = ions.filter(function (i) { return i.state === 'attacked' || i.state === 'breaking'; }).length;
+    if (simT >= nextAttack && active < MAX_ATTACKS) {
+      let best = [], bn = 99;
+      ions.forEach(function (ion) {
+        if (ion.state !== 'crystal') return;
+        const n = liveNeighbours(ion).length;
+        if (n < bn) { bn = n; best = [ion]; } else if (n === bn) best.push(ion);
+      });
+      if (best.length) { startAttack(best[Math.floor(Math.random() * best.length)]); nextAttack = simT + 0.8; }
+    }
+
+    /* ions */
+    ions.forEach(function (ion) {
+      if (ion.state === 'attacked') {
+        const ready = ion.waters.every(function (w) { return w.arrived; });
+        if ((ready && simT - ion.t0 > 1.2) || simT - ion.t0 > 5) { ion.state = 'breaking'; ion.t0 = simT; }
+      } else if (ion.state === 'breaking') {
+        const f = Math.min(1, (simT - ion.t0) / 1.1);
+        const j = 2.2 * (1 - f * 0.5);
+        ion.p = add(add(ion.home, mul(ion.out, f * f * 10)),
+                    [Math.sin(simT * 47) * j, Math.sin(simT * 53 + 1) * j, Math.sin(simT * 41 + 2) * j]);
+        if (f >= 1) release(ion);
+      } else if (ion.state === 'free') {
+        ion.v = add(ion.v, mul([rnd(), rnd(), rnd()], 40 * dt));
+        const toT = sub(ion.target, ion.p), lt = len(toT);
+        if (lt > 1) ion.v = add(ion.v, mul(toT, Math.min(lt, 120) / lt * (spread ? 0.7 : 1.6) * dt));
+        /* à l'arrivée, l'ion se promène doucement autour de sa destination */
+        if (lt < 25) ion.target = add(ion.target, mul([rnd(), rnd(), rnd()], 12 * dt));
+        ions.forEach(function (o) {
+          if (o === ion) return;
+          const minD = o.state === 'free' ? ion.r + o.r + 70 : ion.r + o.r + 44;
+          const d = sub(ion.p, o.p), l = len(d);
+          if (l < minD && l > 0.01) ion.v = add(ion.v, mul(d, (minD - l) / l * 25 * dt));
+        });
+        const dc = len(ion.p);   /* le cristal restant repousse les ions libérés */
+        if (dc < 160 && dc > 0.01) ion.v = add(ion.v, mul(ion.p, 40 * dt / dc));
+        const lim = [BX - 50, BY - 50, BZ - 50];
+        for (let a = 0; a < 3; a++) {
+          if (ion.p[a] > lim[a]) ion.v[a] -= (ion.p[a] - lim[a]) * 6 * dt;
+          if (ion.p[a] < -lim[a]) ion.v[a] -= (ion.p[a] + lim[a]) * 6 * dt;
+        }
+        ion.v = mul(ion.v, Math.max(0, 1 - 1.1 * dt));
+        const vmax = spread ? 32 : 70, s = len(ion.v); if (s > vmax) ion.v = mul(ion.v, vmax / s);
+        ion.p = add(ion.p, mul(ion.v, dt));
+      }
+    });
+
+    /* molécules d'eau */
+    waters.forEach(function (w) {
+      if (w.state === 'free') {
+        if (spread) {
+          /* après la dissolution : trajets plus longs et plus lents, dans tout le bécher */
+          w.v = add(w.v, mul([rnd(), rnd(), rnd()], 60 * dt));
+          w.v = mul(w.v, Math.max(0, 1 - 0.15 * dt));
+          const s = len(w.v); if (s < 18) w.v = mul(norm(len(w.v) > 0.1 ? w.v : randUnit()), 18); else if (s > 32) w.v = mul(w.v, 32 / s);
+        } else {
+          w.v = add(w.v, mul([rnd(), rnd(), rnd()], 320 * dt));
+          w.v = mul(w.v, Math.max(0, 1 - 2 * dt));
+          const s = len(w.v); if (s > 55) w.v = mul(w.v, 55 / s);
+        }
+        w.p = add(w.p, mul(w.v, dt));
+        const lim = [BX, BY, BZ];
+        for (let a = 0; a < 3; a++) {
+          if (w.p[a] > lim[a]) { w.p[a] = lim[a]; w.v[a] = -Math.abs(w.v[a]); }
+          if (w.p[a] < -lim[a]) { w.p[a] = -lim[a]; w.v[a] = Math.abs(w.v[a]); }
+        }
+        w.d = norm(add(w.d, mul([rnd(), rnd(), rnd()], 2.5 * dt)));
+      } else {
+        const ion = w.ion;
+        if (w.state === 'shell') w.dir = towards(w.dir, w.tdir, Math.min(1, 2 * dt));
+        const target = add(ion.p, mul(w.dir, shellDist(ion)));
+        const delta = sub(target, w.p), l = len(delta);
+        if (w.state === 'attack' && ion.state === 'attacked' && !w.arrived) {
+          const step = Math.min(l, (60 + l * 1.2) * dt);
+          if (l > 0.01) w.p = add(w.p, mul(delta, step / l));
+          if (l < 2) w.arrived = true;
+        } else {
+          w.p = add(w.p, mul(delta, Math.min(1, 12 * dt)));
+        }
+        const tp = ion.type === 'Cl' ? mul(w.dir, -1) : w.dir;
+        w.d = towards(w.d, tp, Math.min(1, 6 * dt));
+      }
+      /* les molécules ne traversent pas les ions */
+      for (let i = 0; i < ions.length; i++) {
+        const o = ions[i]; if (o === w.ion) continue;
+        const minD = o.r + 12;
+        const d = sub(w.p, o.p), l = len(d);
+        if (l < minD && l > 0.01) w.p = add(w.p, mul(d, (minD - l) / l * (w.state === 'free' ? 1 : 0.5)));
+      }
+      w.q = norm(sub(w.q, mul(w.d, dot(w.q, w.d))));
+    });
+    packWaters();
+  }
+  /* liquide compact : les molécules d'eau libres se touchent sans se chevaucher (grille de voisinage) */
+  function packWaters() {
+    const C = 24, MIN = 23, grid = new Map(), key = function (a, b, c) { return a + ',' + b + ',' + c; };
+    const free = waters.filter(function (w) { return w.state === 'free'; });
+    free.forEach(function (w) { const k = key(Math.floor(w.p[0] / C), Math.floor(w.p[1] / C), Math.floor(w.p[2] / C)); (grid.get(k) || grid.set(k, []).get(k)).push(w); });
+    free.forEach(function (a) {
+      const cx = Math.floor(a.p[0] / C), cy = Math.floor(a.p[1] / C), cz = Math.floor(a.p[2] / C);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+        const cell = grid.get(key(cx + i, cy + j, cz + k)); if (!cell) continue;
+        for (let n = 0; n < cell.length; n++) {
+          const b = cell[n]; if (b === a) continue;
+          const d = sub(b.p, a.p), l = len(d); if (l >= MIN || l < 0.01) continue;
+          const o = mul(d, (MIN - l) / l * 0.25); a.p = sub(a.p, o); b.p = add(b.p, o);
+        }
+      }
+    });
+  }
+
+  /* ---------- rendu ---------- */
+  let cy_, sy_, cp_, sp_;
+  function project(p) {
+    const x1 = p[0] * cy_ + p[2] * sy_, z1 = -p[0] * sy_ + p[2] * cy_;
+    const y2 = p[1] * cp_ - z1 * sp_, z2 = p[1] * sp_ + z1 * cp_;
+    const s = F / (F + z2);
+    return { x: W / 2 + x1 * s, y: H / 2 + y2 * s, z: z2, s: s };
+  }
+  function ball(spr, pr, alpha) {
+    const h = spr.half * pr.s;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(spr.c, pr.x - h, pr.y - h, h * 2, h * 2);
+  }
+  let colors = {}, colorAge = 999;
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    colors = { top: cs.getPropertyValue('--water-top').trim(), bottom: cs.getPropertyValue('--water-bottom').trim(),
+               stick: cs.getPropertyValue('--stick').trim(), ink: cs.getPropertyValue('--ink').trim(),
+               font: cs.getPropertyValue('--font-display').trim() };
+  }
+
+  function render() {
+    if (++colorAge > 40) { readColors(); colorAge = 0; }
+    cy_ = Math.cos(yaw); sy_ = Math.sin(yaw); cp_ = Math.cos(pitch); sp_ = Math.sin(pitch);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1;
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, colors.top); bg.addColorStop(1, colors.bottom);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    const items = [];
+    ions.forEach(function (ion) { const pr = project(ion.p); items.push({ z: pr.z, k: 0, ion: ion, pr: pr }); });
+    bonds.forEach(function (b) {
+      const A = ions[b[0]], B = ions[b[1]];
+      if (A.state === 'free' || B.state === 'free') return;
+      const u = norm(sub(B.p, A.p));
+      const pa = project(add(A.p, mul(u, A.r * 0.85))), pb = project(sub(B.p, mul(u, B.r * 0.85)));
+      let f = 0;
+      if (A.state === 'breaking') f = Math.max(f, (simT - A.t0) / 1.1);
+      if (B.state === 'breaking') f = Math.max(f, (simT - B.t0) / 1.1);
+      items.push({ z: (pa.z + pb.z) / 2, k: 1, pa: pa, pb: pb, f: Math.min(1, f) });
+    });
+    waters.forEach(function (w) { const pr = project(w.p); items.push({ z: pr.z, k: 2, w: w, pr: pr }); });
+    items.sort(function (a, b) { return b.z - a.z; });
+
+    const c52 = Math.cos(52.25 * Math.PI / 180) * D_OH, s52 = Math.sin(52.25 * Math.PI / 180) * D_OH;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (it.k === 0) {
+        ball(SPR[it.ion.type], it.pr, 1);
+      } else if (it.k === 1) {
+        const s = (it.pa.s + it.pb.s) / 2;
+        ctx.globalAlpha = it.f > 0 ? Math.max(0, 1 - it.f * it.f) : 1;
+        ctx.strokeStyle = it.f > 0 ? '#e03131' : colors.stick;
+        ctx.lineWidth = (it.f > 0 ? 6.5 - 3 * it.f : 5.5) * s;
+        ctx.beginPath(); ctx.moveTo(it.pa.x, it.pa.y); ctx.lineTo(it.pb.x, it.pb.y); ctx.stroke();
+      } else {
+        const w = it.w, alpha = w.state === 'free' ? (it.pr.z < -60 ? 0.16 : 0.62) : 1;   // l'eau devant le cristal est rendue transparente pour le laisser voir
+        const h1 = project(add(w.p, add(mul(w.d, c52), mul(w.q, s52))));
+        const h2 = project(add(w.p, sub(mul(w.d, c52), mul(w.q, s52))));
+        if (h1.z > it.pr.z) ball(SPR.Hy, h1, alpha);
+        if (h2.z > it.pr.z) ball(SPR.Hy, h2, alpha);
+        ball(SPR.O, it.pr, alpha);
+        if (h1.z <= it.pr.z) ball(SPR.Hy, h1, alpha);
+        if (h2.z <= it.pr.z) ball(SPR.Hy, h2, alpha);
+      }
+    }
+    ctx.globalAlpha = 1;
+    /* inscription en bas à droite de l'image */
+    ctx.font = '700 26px ' + colors.font;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = colors.ink;
+    ctx.fillText('Salle 16', W - 22, H - 20);
+  }
+
+  /* ---------- interface ---------- */
+  const playBtn = document.getElementById('play'), countEl = document.getElementById('count');
+  const stepEls = document.querySelectorAll('#steps li');
+  let lastStep = -1, lastFreed = -1;
+  function updateUi() {
+    const freed = ions.filter(function (i) { return i.state === 'free'; }).length;
+    const started = ions.some(function (i) { return i.state !== 'crystal'; });
+    const step = freed === ions.length ? 3 : freed > 0 || ions.some(function (i) { return i.state === 'breaking'; }) ? 2 : started ? 1 : 0;
+    if (freed !== lastFreed) { countEl.textContent = 'Ions dissous : ' + freed + ' / ' + ions.length; lastFreed = freed; }
+    if (step !== lastStep) {
+      stepEls.forEach(function (el, i) { el.classList.toggle('active', i === step); });
+      lastStep = step;
+    }
+  }
+  function setPlaying(p) { playing = p; playBtn.textContent = p ? 'Pause' : 'Lecture'; }
+  playBtn.addEventListener('click', function () { setPlaying(!playing); });
+  document.getElementById('restart').addEventListener('click', function () { reset(); setPlaying(true); });
+  const speedIn = document.getElementById('speed'), speedOut = document.getElementById('speedOut');
+  speedIn.addEventListener('input', function () {
+    speed = parseFloat(speedIn.value);
+    speedOut.textContent = '× ' + String(speed).replace('.', ',');
+  });
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY }; canvas.classList.add('dragging');
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    yaw += (e.clientX - drag.x) * 0.008;
+    pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag.y) * 0.008));
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  function endDrag() { drag = null; canvas.classList.remove('dragging'); }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  let last = 0;
+  function frame(t) {
+    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    if (playing) {
+      const total = dt * speed, n = Math.max(1, Math.ceil(total / 0.03));
+      for (let i = 0; i < n; i++) update(total / n);
+    }
+    render(); updateUi();
+    requestAnimationFrame(frame);
+  }
+  reset(); setPlaying(!reduced);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
