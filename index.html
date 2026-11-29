@@ -44,6 +44,12 @@
   .fs{flex:none}
   @media (max-width:700px){.brand small{display:none}}
   @media (max-width:520px){.bar{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}}
+  body.focus .bar{display:none}
+  .back{display:none}
+  body.focus .back{display:block;position:fixed;z-index:50;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);
+    font:inherit;font-weight:800;font-size:.9rem;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);
+    background:var(--bar);color:var(--fg);opacity:.55;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer;touch-action:manipulation}
+  body.focus .back:hover,body.focus .back:focus-visible{opacity:1}
 </style>
 </head>
 <body>
@@ -52,6 +58,7 @@
   <nav class="tabs" role="tablist" aria-label="Choisir la simulation"><button type="button" class="tab" id="tab-ebullition-eau" data-sim="ebullition-eau" role="tab">Ébullition</button><button type="button" class="tab" id="tab-solidification-eau" data-sim="solidification-eau" role="tab">Solidification</button><button type="button" class="tab" id="tab-solidification-eau-salee" data-sim="solidification-eau-salee" role="tab">Eau salée</button><button type="button" class="tab" id="tab-dissolution-sel" data-sim="dissolution-sel" role="tab">Dissolution</button><button type="button" class="tab" id="tab-ph-solution" data-sim="ph-solution" role="tab">pH</button><button type="button" class="tab" id="tab-solutions-ioniques" data-sim="solutions-ioniques" role="tab">Solutions ioniques</button><button type="button" class="tab" id="tab-combustions" data-sim="combustions" role="tab">Combustions</button><button type="button" class="tab" id="tab-atomes-ions-classification" data-sim="atomes-ions-classification" role="tab">Atomes et ions</button><button type="button" class="tab" id="tab-metal-acide" data-sim="metal-acide" role="tab">Métal + acide</button><button type="button" class="tab" id="tab-regle-4c" data-sim="regle-4c" role="tab">Règle des 4C (3e)</button><button type="button" class="tab" id="tab-regle-4c-4e" data-sim="regle-4c-4e" role="tab">Règle des 4C (4e)</button></nav>
   <button type="button" class="fs" id="fs">Plein écran</button>
 </header>
+<button type="button" class="back" id="back" aria-label="Afficher les onglets">☰ Onglets</button>
 <main class="stage" id="stage"><iframe id="sim" title="Simulation" allow="fullscreen"></iframe></main>
 <script>
 (()=>{
@@ -69,12 +76,19 @@
   window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
   let first=location.hash.slice(1); if(!SIMS[first]){try{first=localStorage.getItem('sim-courante')||'';}catch(e){}}
   show(first);
-  const fsBtn=document.getElementById('fs'), el=document.documentElement;
-  if(!(el.requestFullscreen||el.webkitRequestFullscreen) || navigator.standalone || matchMedia('(display-mode: standalone)').matches) fsBtn.hidden=true;
-  fsBtn.addEventListener('click',()=>{
-    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
-    const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el); if(p&&p.catch) p.catch(()=>{fsBtn.hidden=true;});
-  });
+  // Plein écran : masque la barre d'onglets (fonctionne partout, y compris l'app de l'écran d'accueil sur iPad)
+  // et passe aussi en vrai plein écran quand le navigateur le permet. Le bouton « Onglets » fait revenir la barre.
+  const fsBtn=document.getElementById('fs'), back=document.getElementById('back'), el=document.documentElement;
+  const canFs=!!(el.requestFullscreen||el.webkitRequestFullscreen) && !(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+  const inFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  function focusMode(on){
+    document.body.classList.toggle('focus',on);
+    if(on&&canFs&&!inFs()){try{const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+    if(!on&&inFs()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
+  }
+  fsBtn.addEventListener('click',()=>focusMode(true));
+  back.addEventListener('click',()=>focusMode(false));
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!inFs()&&canFs)document.body.classList.remove('focus');}));
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update();});}).catch(()=>{});
     let had=!!navigator.serviceWorker.controller;

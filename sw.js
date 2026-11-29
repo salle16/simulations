@@ -1,7 +1,7 @@
 // Simulations Salle 16 : fonctionne hors ligne.
 // Pages : réseau d'abord (toujours la dernière version quand on est connecté), cache sinon.
 // Polices et icônes : cache d'abord.
-const CACHE='simulations-v7';
+const CACHE='simulations-v8';
 const FILES=[
  "./",
  "AtkinsonHyperlegible-latin-75180.woff2",
