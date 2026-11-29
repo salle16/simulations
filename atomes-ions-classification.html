@@ -103,6 +103,10 @@ option{background:#fff;color:#1d2433}
 .note{font-size:.78rem;color:var(--muted);margin-top:6px}
 
 /* orbitales */
+.further{margin-top:10px;width:100%;padding:9px 12px;border-radius:12px;border:2px dashed #b9a6e8;background:#f6f2ff;color:#4b2f9a;-webkit-text-fill-color:#4b2f9a;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.further:hover{background:#ede5ff}
+.further.on{border-style:solid;background:#4b2f9a;color:#fff;-webkit-text-fill-color:#fff}
+.further small{display:block;font-weight:500;font-size:.78rem;opacity:.85;margin-top:2px}
 .orbbox{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:none}
 .orbbox.show{display:block}
 .cfg{font-size:1.05rem;font-weight:600;margin-bottom:8px}
@@ -164,6 +168,7 @@ option{background:#fff;color:#1d2433}
         <div class="ctl">
           <h3>Visualisation</h3>
           <div class="seg" id="modes"></div>
+          <button class="further" id="further">🔭 Pour aller plus loin : les orbitales<small>Sous-couches, cases quantiques et formes des orbitales</small></button>
         </div>
         <div class="ctl">
           <h3><span class="dot" style="background:#e4473b"></span>Protons (noyau)</h3>
@@ -198,7 +203,7 @@ option{background:#fff;color:#1d2433}
 </main>
 
 <script>
-const WITH_ORBITALS = false;
+let withOrbitals = /orbitale/i.test(location.hash);
 const RAW = `H|Hydrogène|1|+1 -1|Carburant des fusées et des piles à combustible
 He|Hélium|4||Gonflage des ballons, refroidissement des aimants d'IRM
 Li|Lithium|7|+1|Batteries des téléphones et des voitures électriques
@@ -608,9 +613,21 @@ function selectElement(z){
 }
 
 // ---- Modes de visualisation ----
-const MODES=[['shell','Couches'],['cloud','Nuage électronique']];if(WITH_ORBITALS)MODES.push(['orb','Orbitales']);
-MODES.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.m=k;b.onclick=()=>{mode=k;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x.dataset.m===k));renderAtom();};$('modes').appendChild(b);});
+const MODES=[['shell','Couches'],['cloud','Nuage électronique'],['orb','Orbitales']];
+function setMode(k){mode=k;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x.dataset.m===k));renderAtom();}
+MODES.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.m=k;b.onclick=()=>setMode(k);$('modes').appendChild(b);});
 $('modes').firstChild.classList.add('on');
+// « Pour aller plus loin » : dévoile (ou masque) le mode Orbitales
+function applyFurther(){
+  const ob=document.querySelector('#modes button[data-m="orb"]');ob.style.display=withOrbitals?'':'none';
+  const f=$('further');f.classList.toggle('on',withOrbitals);
+  f.innerHTML=withOrbitals?'✕ Revenir au niveau de base<small>Masquer les orbitales</small>':'🔭 Pour aller plus loin : les orbitales<small>Sous-couches, cases quantiques et formes des orbitales</small>';
+  document.title=withOrbitals?'Atomes, ions et orbitales électroniques':'Atomes, ions et classification périodique';
+}
+$('further').onclick=()=>{withOrbitals=!withOrbitals;applyFurther();
+  if(withOrbitals){setMode('orb');history.replaceState(null,'','#orbitales');}
+  else{if(mode==='orb')setMode('shell');history.replaceState(null,'',location.pathname+location.search);}};
+applyFurther();
 
 $('pp').onclick=()=>changeProtons(1);$('pm').onclick=()=>changeProtons(-1);
 $('np').onclick=()=>changeNeutrons(1);$('nm').onclick=()=>changeNeutrons(-1);
@@ -619,6 +636,7 @@ $('reset').onclick=()=>selectElement(Z);
 ['tP','tN','tE','tA','tR','tAnim'].forEach(id=>$(id).onchange=()=>{renderAtom();renderCounts();});
 
 selectElement(17);
+if(withOrbitals)setMode('orb');
 setMsg('Exemple : le <b>chlore 35</b> a 17 protons et 18 neutrons, soit 35 nucléons, et 17 électrons. Essaie d\'<b>ajouter 1 électron</b> pour former l\'ion chlorure Cl<sup>−</sup>, puis d\'en ajouter un deuxième…');
 </script>
 </body>

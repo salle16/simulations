@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La règle des 4C – 4e</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5d6678; --line:#d8dde6; --bg:#f6f7f9; --card:#fff;
+    --accent:#2563eb; --accent-soft:#e7eefc;
+    --q-bg:#fff6d6; --q-line:#e0a800; --q-ink:#9a6b00;
+    --c1:#2563eb; --c1s:#e7eefc; --c1l:#a9c3f5;
+    --c2:#1f7a44; --c2s:#e6f5ec; --c2l:#93d1aa;
+    --c3:#c25e00; --c3s:#fdf0e3; --c3l:#f0bc86;
+    --c4:#7c3aed; --c4s:#f1eafd; --c4l:#c8aef5;
+    --unit:#0e7490;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header h1{font-size:1.15rem;margin:0;font-weight:700}
+  header .sp{flex:1}
+  .room{font-weight:700;font-size:.95rem;color:#245fa8;background:var(--accent-soft);border:1px solid #c7d7f7;border-radius:999px;padding:3px 12px}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;color:var(--ink)}
+  .btn:hover{background:#f0f2f6}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1d4fd0}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;align-items:start}
+  body.no-panel .layout{grid-template-columns:1fr}
+  body.no-panel aside{display:none}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:16px}
+  aside h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+  label.chk{display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer;font-size:.95rem}
+  label.chk input{width:17px;height:17px;accent-color:var(--accent)}
+  .trow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
+  .trow .tlab{flex:1;min-width:0;font-size:.95rem}
+  .mini{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+  .mini button{-webkit-appearance:none;appearance:none;border:0;background:#fff;width:28px;height:24px;font-size:.8rem;font-weight:700;color:#4a5568;padding:0}
+  .mini button+button{border-left:1px solid var(--line)}
+  .mini button.on{background:var(--accent-soft);color:var(--accent)}
+  .small{font-size:.82rem;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;padding:7px 6px;font-size:.85rem;color:var(--ink);-webkit-appearance:none;appearance:none}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  select{font:inherit;padding:4px 6px;border-radius:7px;border:1px solid var(--line);width:100%}
+  main{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h3{margin:0 0 10px;font-size:1rem}
+  .view{display:none;flex-direction:column;gap:14px}
+  .view.on{display:flex}
+  sub{font-size:.68em}
+
+  /* ---------- Partie 1 : découvrir ---------- */
+  .intro{font-size:1.05rem;text-align:center;margin:2px 0 14px;color:var(--ink)}
+  .fourc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+  @media (max-width:1100px){.fourc{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.fourc{grid-template-columns:1fr}}
+  .cc{position:relative;border:2px solid var(--cl);background:var(--cs);border-radius:14px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;transition:opacity .35s, transform .35s}
+  .cc.k1{--c:var(--c1);--cs:var(--c1s);--cl:var(--c1l)}
+  .cc.k2{--c:var(--c2);--cs:var(--c2s);--cl:var(--c2l)}
+  .cc.k3{--c:var(--c3);--cs:var(--c3s);--cl:var(--c3l)}
+  .cc.k4{--c:var(--c4);--cs:var(--c4s);--cl:var(--c4l)}
+  .cc.hidden{opacity:0;transform:translateY(10px);pointer-events:none}
+  .cc .top{display:flex;align-items:center;gap:10px}
+  .bigc{flex:none;width:54px;height:54px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800}
+  .cc .num{font-size:.8rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+  .cc .word{font-size:1.45rem;font-weight:800;color:var(--c);line-height:1.1}
+  .cc .quest{font-weight:700;font-size:1.02rem}
+  .cc ul{margin:0;padding-left:1.1em;font-size:.95rem;line-height:1.45}
+  .cc .ex{margin-top:auto;background:#fff;border:1px dashed var(--cl);border-radius:9px;padding:8px 10px;font-size:.95rem}
+  .cc .ex .lab{display:block;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .cc{cursor:pointer;padding:12px 12px 12px}
+  .cc .quest{font-size:.98rem}
+  .cc.sel{box-shadow:0 0 0 4px var(--cs),0 0 0 6px var(--cl)}
+  .cc:not(:last-child)::after{content:"➜";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:#9aa3b2;font-size:1rem;z-index:1}
+  @media (max-width:1100px){.cc::after{display:none}}
+  .details{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .det{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:center;border:2px solid var(--cl);border-left:10px solid var(--c);background:#fff;border-radius:12px;padding:12px 16px}
+  .det.k1{--c:var(--c1);--cs:var(--c1s);--cl:var(--c1l)}
+  .det.k2{--c:var(--c2);--cs:var(--c2s);--cl:var(--c2l)}
+  .det.k3{--c:var(--c3);--cs:var(--c3s);--cl:var(--c3l)}
+  .det.k4{--c:var(--c4);--cs:var(--c4s);--cl:var(--c4l)}
+  .det .dh{grid-column:1 / -1;font-weight:800;color:var(--c);font-size:1.05rem;margin-bottom:-6px}
+  .det ul{margin:0;padding-left:1.1em;font-size:1.05rem;line-height:1.5}
+  .det .ex{background:var(--cs);border:1px dashed var(--cl);border-radius:9px;padding:10px 12px;font-size:1.1rem;line-height:1.6}
+  .det .ex .lab{display:block;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .det.off{display:none}
+  .det.fresh{animation:pop .45s ease-out}
+  @media (max-width:760px){.det{grid-template-columns:1fr}}
+  .navrow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .tip{background:#fff8e6;border:1px solid #f1d58a;border-radius:10px;padding:10px 14px;font-size:.98rem;color:#5c4500;line-height:1.45}
+  .tip b{color:#3d2e00}
+
+  /* ---------- Partie 2 : exemple guidé ---------- */
+  .ex-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+  @media (max-width:1100px){.ex-grid{grid-template-columns:1fr}}
+  .enonce{font-size:1.15rem;line-height:1.7}
+  .enonce .ttl{font-weight:800;display:block;margin-bottom:4px;font-size:1.05rem}
+  .hl{border-radius:5px;padding:1px 3px;transition:background .35s, box-shadow .35s}
+  .hl.q.on{background:var(--c1s);box-shadow:0 0 0 2px var(--c1l)}
+  .hl.on{background:var(--c2s);box-shadow:0 0 0 2px var(--c2l)}
+  .hl.on1{background:var(--c1s);box-shadow:0 0 0 2px var(--c1l)}
+  .hl.on2{background:var(--c2s);box-shadow:0 0 0 2px var(--c2l)}
+  .hl.now{animation:pulse 1.2s ease-in-out 2}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(37,99,235,.25)}}
+  .bubble{position:relative;border-radius:12px;padding:12px 14px 12px 56px;font-size:1.05rem;line-height:1.45;min-height:64px;border:2px solid var(--cl,#d8dde6);background:var(--cs,#fff)}
+  .bubble .bc{position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--c,#8a94a6);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+  .bubble.k1{--c:var(--c1);--cs:var(--c1s);--cl:var(--c1l)}
+  .bubble.k2{--c:var(--c2);--cs:var(--c2s);--cl:var(--c2l)}
+  .bubble.k3{--c:var(--c3);--cs:var(--c3s);--cl:var(--c3l)}
+  .bubble.k4{--c:var(--c4);--cs:var(--c4s);--cl:var(--c4l)}
+  .bubble .stepname{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c,#5d6678);margin-bottom:2px}
+  .stepbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .stepbar .sp{flex:1}
+  .dots{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);background:#fff;padding:0}
+  .dot.k1{border-color:var(--c1l)}.dot.k2{border-color:var(--c2l)}.dot.k3{border-color:var(--c3l)}.dot.k4{border-color:var(--c4l)}
+  .dot.done.k0{background:#8a94a6;border-color:#8a94a6}
+  .dot.done.k1{background:var(--c1)}.dot.done.k2{background:var(--c2)}.dot.done.k3{background:var(--c3)}.dot.done.k4{background:var(--c4)}
+  .dot.cur{transform:scale(1.35)}
+
+  .copie{display:flex;flex-direction:column;gap:10px}
+  .blk{display:grid;grid-template-columns:118px 1fr;border:2px solid var(--cl);border-radius:12px;overflow:hidden;background:#fff;transition:opacity .3s}
+  .blk.k1{--c:var(--c1);--cs:var(--c1s);--cl:var(--c1l)}
+  .blk.k2{--c:var(--c2);--cs:var(--c2s);--cl:var(--c2l)}
+  .blk.k3{--c:var(--c3);--cs:var(--c3s);--cl:var(--c3l)}
+  .blk.k4{--c:var(--c4);--cs:var(--c4s);--cl:var(--c4l)}
+  .blk.idle{opacity:.45}
+  .blk.active{box-shadow:0 0 0 3px var(--cs)}
+  .blk .tab{background:var(--cs);color:var(--c);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;text-align:center}
+  .blk .tab .l{font-size:1.7rem;line-height:1}
+  .blk .tab .w{font-size:.9rem}
+  .blk .body{padding:10px 14px;font-size:1.15rem;line-height:1.6;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  @media (max-width:560px){.blk{grid-template-columns:70px 1fr}.blk .tab .w{font-size:.72rem}.blk .body{font-size:1rem}}
+  .ln{display:block}
+  .tag{font-weight:700;color:var(--c)}
+  .rv{transition:opacity .35s}
+  .rv.later{display:none}
+  .rv.fresh{animation:pop .55s ease-out}
+  @keyframes pop{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+  span.rv.fresh{display:inline-block}
+  .u{color:var(--unit);font-weight:600}
+  body.no-ucolor .u{color:inherit;font-weight:inherit}
+  .u.flash{background:#d7f3f8;border-radius:4px;box-shadow:0 0 0 2px #7cc8d6}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+  .frac>span{padding:0 .2em}
+  .frac>span:first-child{border-bottom:2px solid currentColor}
+  .ok{color:#1f7a44;font-weight:700}
+  .warn{color:#b42318;font-weight:700}
+  .trap{margin-top:4px;font-size:.95rem;background:#fdecea;border:1px solid #f5b5ae;border-radius:9px;padding:7px 10px;color:#7a1c12}
+  .elbox{display:inline-block;border:2px solid currentColor;border-radius:4px;padding:2px 8px}
+  .resu{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .x{position:relative;display:inline-block}
+  .x::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;border-top:2px solid #d93025;transform:rotate(-30deg)}
+  .modarr{color:var(--muted);margin:0 .5em}
+  .gvu{display:inline-grid;grid-template-columns:auto auto auto auto;column-gap:4px;row-gap:0;align-items:end;font-size:1.25rem;margin-top:4px}
+  .gvu .lb{font-size:1em;font-weight:700;color:var(--muted);text-align:center}
+  .gvu>span{text-align:center}
+  .calc{white-space:nowrap;display:inline-block}
+  .blk .body{overflow-x:auto}
+  .exlines{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .circ{display:block;margin:10px auto 0;max-width:300px;width:100%}
+  .circ text{font-family:inherit}
+  g.hl rect{fill:transparent;stroke:transparent;transition:fill .35s}
+  g.hl.on rect{fill:var(--c2s);stroke:var(--c2l);stroke-width:2}
+  .placeholder{color:#a0a8b8;font-style:italic;font-size:.95rem}
+
+  /* ---------- masquage (identique aux autres animations) ---------- */
+  .mk.gone{display:none!important}
+  .mk.covered{position:relative;color:transparent!important;border-color:transparent!important;cursor:pointer}
+  .mk.covered > *{visibility:hidden}
+  .mk.covered::after{content:"?";position:absolute;inset:-3px -6px;display:flex;align-items:center;justify-content:center;
+    background:var(--q-bg);border:2px dashed var(--q-line);border-radius:8px;color:var(--q-ink);font-weight:800;visibility:visible;font-size:1.1em}
+  span.mk.covered,b.mk.covered{display:inline-block;padding:0 .2em;margin:0 .3em;min-width:2.2em}
+  .mk.covered .mk::after{display:none}
+  .mk.covered:hover::after{background:#ffefb0}
+  .mk.revealed{outline:1.5px dashed #b9a24a;outline-offset:3px;border-radius:4px;cursor:pointer}
+  .help{font-size:.82rem;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">La règle des 4C – 4e</h1>
+  <span class="room">Salle 16</span>
+  <span class="sp"></span>
+  <button class="btn" id="togglePanel" title="Masquer le panneau de réglages (pour projeter)">☰ Réglages</button>
+  <button class="btn" id="fs">⛶ Plein écran</button>
+</header>
+
+<div class="layout">
+<aside id="panel">
+  <section>
+    <h2>Partie</h2>
+    <div class="seg" id="partSeg">
+      <button data-p="discover" class="on">1. Les 4C</button>
+      <button data-p="example">2. Exemple guidé</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Exercice</h2>
+    <select id="exo"></select>
+    <p class="small" style="margin:6px 0 0" id="exoNote"></p>
+  </section>
+
+  <section>
+    <h2>Options</h2>
+    <label class="chk"><input type="checkbox" id="ucolor" checked> Unités en couleur</label>
+  </section>
+
+  <section>
+    <h2>Afficher</h2>
+    <div id="toggles"></div>
+    <div class="small" style="margin:10px 0 4px">Pour toutes les rubriques :</div>
+    <div class="seg" id="allSeg">
+      <button data-m="show">👁 Afficher</button>
+      <button data-m="quiz">? Cacher</button>
+      <button data-m="erase">✕ Effacer</button>
+    </div>
+    <p class="small" style="margin:8px 0 0"><b>👁</b> affichée · <b>?</b> cache « ? » (cliquer dessus pour révéler) · <b>✕</b> effacée (gagne de la place)</p>
+  </section>
+</aside>
+
+<main>
+  <!-- ================= PARTIE 1 ================= -->
+  <section class="view on" id="v-discover">
+    <div class="card">
+      <p class="intro">Pour résoudre un exercice avec une relation entre grandeurs, je suis toujours <b>les 4 mêmes étapes</b>, dans l'ordre.</p>
+      <div class="fourc" id="fourc">
+        <div class="cc k1">
+          <div class="top"><div class="bigc">C</div><div><div class="num">Étape 1</div><div class="word mk" data-cat="cnames"><span>Chercher</span></div></div></div>
+          <div class="quest mk" data-cat="cquest"><span>Qu'est-ce que je cherche&nbsp;?</span></div>
+          <ul class="mk" data-cat="cexpl">
+            <li>Je regarde dans le texte la <b>question</b> qui est posée.</li>
+            <li>Je la reformule en écrivant <b>« Je cherche… »</b>.</li>
+          </ul>
+          <div class="ex mk" data-cat="cex"><span class="lab">Exemple : exercice 1 de la BEx D</span><span>Je cherche la tension aux bornes de la lampe U<sub>L</sub> (en <span class="u">V</span>).</span></div>
+        </div>
+        <div class="cc k2">
+          <div class="top"><div class="bigc">C</div><div><div class="num">Étape 2</div><div class="word mk" data-cat="cnames"><span>Connaître</span></div></div></div>
+          <div class="quest mk" data-cat="cquest"><span>Qu'est-ce que je connais&nbsp;?</span></div>
+          <ul class="mk" data-cat="cexpl">
+            <li>Je repère les grandeurs dans le texte et je les écris <b><span class="calc">G<sub>i</sub> = V U</span></b> (Grandeur = Valeur Unité), avec <b>en indice</b> (i) de quoi on parle.</li>
+            <li>Avec ce que je cherche et ce que je connais, je choisis la <b>relation du cours</b>. Je l'écris <b>avec les unités</b> : celles du système international ou celles de l'exercice, que je garde jusqu'au bout.</li>
+            <li>Si besoin, je fais une <b>conversion</b> (ici ou dans les calculs) ou je <b>modifie la relation</b>. On écrit toujours <b>l'inconnue à gauche</b> et <b>ce qu'on connaît à droite</b> : U<sub>L</sub> = U<sub>G</sub> − U<sub>M</sub>, et pas U<sub>G</sub> − U<sub>M</sub> = U<sub>L</sub>.</li>
+          </ul>
+          <div class="ex mk" data-cat="cex"><span class="lab">Exemple : exercice 1 de la BEx D</span><span class="exlines">
+            <span class="gvu"><span>U<sub>G</sub></span><span>=</span><span>8,8</span><span class="u">V</span>
+            <span class="lb">G<sub>i</sub></span><span class="lb">=</span><span class="lb">V</span><span class="lb">U</span></span>
+            <span>Données : <span class="calc">U<sub>G</sub> = 8,8 <span class="u">V</span></span> (générateur) ; <span class="calc">U<sub>M</sub> = 5,3 <span class="u">V</span></span> (moteur)</span>
+            <span>Loi d'additivité des tensions : <span class="calc">U<sub>G</sub> = U<sub>L</sub> + U<sub>M</sub></span>, toutes les tensions en <span class="u">V</span>.</span>
+            <span>J'isole l'inconnue :</span><span class="calc"><span>U<sub>G</sub> − U<sub>M</sub> = U<sub>L</sub> + <span class="x">U<sub>M</sub></span> − <span class="x">U<sub>M</sub></span></span> <span><span class="modarr">⟶</span>U<sub>L</sub> = U<sub>G</sub> − U<sub>M</sub></span></span></span></div>
+        </div>
+        <div class="cc k3">
+          <div class="top"><div class="bigc">C</div><div><div class="num">Étape 3</div><div class="word mk" data-cat="cnames"><span>Calculs</span></div></div></div>
+          <div class="quest mk" data-cat="cquest"><span>Comment est-ce que je trouve le résultat&nbsp;?</span></div>
+          <ul class="mk" data-cat="cexpl">
+            <li><b>EL</b> (expression littérale) : j'applique la relation à l'exercice, avec les <b>indices</b>.</li>
+            <li><b>AN</b> (application numérique) : je remplace les symboles des grandeurs par leurs <b>valeurs avec l'unité</b>, puis je calcule.</li>
+          </ul>
+          <div class="ex mk" data-cat="cex"><span class="lab">Exemple : exercice 1 de la BEx D</span><span class="exlines"><span>EL : <span class="calc elbox">U<sub>L</sub> = U<sub>G</sub> − U<sub>M</sub></span></span><span>AN : <span class="calc">U<sub>L</sub> = 8,8 <span class="u">V</span> − 5,3 <span class="u">V</span> = <span class="resu">3,5 <span class="u">V</span></span></span></span></span></div>
+        </div>
+        <div class="cc k4">
+          <div class="top"><div class="bigc">C</div><div><div class="num">Étape 4</div><div class="word mk" data-cat="cnames"><span>Conclusion</span></div></div></div>
+          <div class="quest mk" data-cat="cquest"><span>Qu'est-ce que je réponds&nbsp;?</span></div>
+          <ul class="mk" data-cat="cexpl">
+            <li>J'écris une <b>phrase de conclusion</b> qui répond à la question.</li>
+            <li>Elle contient la <b>valeur</b> et l'<b>unité</b>.</li>
+          </ul>
+          <div class="ex mk" data-cat="cex"><span class="lab">Exemple : exercice 1 de la BEx D</span><span>La tension aux bornes de la lampe est <span class="calc">U<sub>L</sub> = 3,5 <span class="u">V</span></span>.</span></div>
+        </div>
+      </div>
+      <div class="details" id="details"></div>
+      <div class="navrow">
+        <button class="btn" id="dReset" title="Tout cacher et recommencer">⏮ Recommencer</button>
+        <button class="btn primary" id="dNext">Afficher l'étape suivante ▶</button>
+        <button class="btn" id="dAll">Tout afficher</button>
+        <button class="btn" id="goEx">Passer à l'exemple guidé ➜</button>
+      </div>
+    </div>
+    <div class="tip mk" data-cat="tipunits"><span>💡 <b>Pourquoi écrire les unités dans l'application numérique&nbsp;?</b> Parce qu'elles servent de détecteur d'erreur. Si mon calcul additionne des A et des mA, je vois tout de suite qu'il faut d'abord convertir pour avoir la même unité.</span></div>
+  </section>
+
+  <!-- ================= PARTIE 2 ================= -->
+  <section class="view" id="v-example">
+    <div class="ex-grid">
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="card">
+          <h3>Énoncé</h3>
+          <div class="enonce" id="enonce"></div>
+        </div>
+        <div class="bubble mk" data-cat="bulle" id="bubble"><span><span class="bc" id="bubC">?</span><span class="stepname" id="bubName"></span><span id="bubText"></span></span></div>
+        <div class="card">
+          <div class="stepbar">
+            <button class="btn" id="sFirst" title="Revenir au début">⏮</button>
+            <button class="btn" id="sPrev">◀ Précédent</button>
+            <button class="btn primary" id="sNext">Suivant ▶</button>
+            <button class="btn" id="sLast" title="Afficher toute la correction">⏭</button>
+            <span class="sp"></span>
+            <div class="dots" id="dots"></div>
+          </div>
+          <div class="help" id="stepInfo"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Ma copie</h3>
+        <div class="copie" id="copie"></div>
+        <div class="help" id="help"></div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const U=t=>`<span class="u">${t}</span>`;
+  const F=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const RHO='ρ<sub>huile</sub>', M='m<sub>huile</sub>', V='V<sub>huile</sub>';
+
+  // ================= exercices =================
+  // Chaque élément de la copie a un id ; chaque étape révèle des ids et surligne des morceaux de l'énoncé.
+  const ENONCE_HUILE = u => `<span class="ttl">Exercice 2 – L'huile d'olive</span>
+    Un industriel mesure la masse d'un échantillon de <span class="hl" id="h-V">12,5 mL</span>
+    d'huile d'olive et obtient <span class="hl" id="h-m">11,4 g</span>.<br>
+    <span class="hl q" id="h-q">Quelle est la masse volumique de cette huile d'olive</span> <span class="hl q" id="h-u">en ${u}</span>&nbsp;?`;
+  const DONNEES_HUILE = `<span class="ln rv" id="r-dl"><span class="tag">Données :</span> <span class="mk rv calc" data-cat="donnees" id="r-dm"><span>${M} = 11,4 ${U('g')}</span></span><span class="rv" id="r-sep"> ; </span><span class="mk rv calc" data-cat="donnees" id="r-dV"><span>${V} = 12,5 ${U('mL')}</span></span></span>`;
+  const STEPS_DEBUT = (u,extra) => [
+    {k:0, name:"Lire l'énoncé", text:"Je lis tout l'énoncé une première fois, sans rien écrire."},
+    {k:1, name:'Chercher', hl:['h-q','h-u'], show:['r-ch'],
+      text:`Je regarde la question posée : on me demande <b>la masse volumique</b> de l'huile, <b>en ${u}</b>. Je la reformule en écrivant « Je cherche… », avec le symbole ρ (« rhô ») et l'indice <i>huile</i>.`},
+    {k:2, name:'Connaître : les données', hl:['h-m'], show:['r-dl','r-dm'],
+      text:`Je repère la masse dans le texte et je l'écris sous la forme <b><span class="calc">G<sub>i</sub> = V U</span></b>, avec en indice de quoi on parle : m<sub>huile</sub> = 11,4 g.`},
+    {k:2, name:'Connaître : les données', hl:['h-V'], show:['r-sep','r-dV'],
+      text:`Je repère aussi le volume, et je l'écris de la même façon${extra||''}.`}
+  ];
+
+  const EXOS = [
+    {
+      id:'tensions', label:"Exercice 1 : additivité des tensions", note:"BEx D 4e – exercice 1. La relation doit être modifiée pour isoler l'inconnue.",
+      enonce:`<span class="ttl">Exercice 1</span>
+        Dans le circuit ci-contre, la tension fournie par le générateur est de <span class="hl" id="h-UG">8,8 V</span>.
+        La tension mesurée aux bornes du moteur est de <span class="hl" id="h-UM">5,3 V</span>.
+        <span class="hl q" id="h-q">Déterminer la tension aux bornes de la lampe</span>.<svg class="circ" viewBox="0 0 280 190" aria-label="Circuit en série : générateur, interrupteur, lampe, moteur">
+  <g fill="none" stroke="#1d2433" stroke-width="2.5"><path d="M40 95 V30 H80"/><path d="M118 30 H155"/><path d="M195 30 H240 V75"/><path d="M240 115 V170 H40 V115"/>
+  <line x1="80" y1="30" x2="116" y2="22"/><circle cx="175" cy="30" r="20" fill="#fff"/><path d="M161 16 L189 44 M189 16 L161 44"/>
+  <circle cx="40" cy="95" r="20" fill="#fff"/><circle cx="240" cy="95" r="20" fill="#fff"/></g>
+  <circle cx="80" cy="30" r="3.5" fill="#1d2433"/><circle cx="118" cy="30" r="3.5" fill="#1d2433"/>
+  <text x="40" y="102" text-anchor="middle" font-size="20" font-weight="700">G</text><text x="240" y="102" text-anchor="middle" font-size="20" font-weight="700">M</text>
+  <text x="14" y="70" font-size="20" font-weight="700">+</text><text x="16" y="132" font-size="22" font-weight="700">−</text>
+</svg>`,
+      copie:{
+        c1:`<span class="ln rv mk" data-cat="cherche" id="r-ch"><span>Je cherche la tension aux bornes de la lampe U<sub>L</sub> (en ${U('V')}).</span></span>`,
+        c2:`<span class="ln rv" id="r-dl"><span class="tag">Données :</span> <span class="mk rv calc" data-cat="donnees" id="r-dU"><span>U<sub>G</sub> = 8,8 ${U('V')}</span></span><span class="rv" id="r-sep"> ; </span><span class="mk rv calc" data-cat="donnees" id="r-dR"><span>U<sub>M</sub> = 5,3 ${U('V')}</span></span></span>
+            <span class="ln rv" id="r-rl"><span class="tag">Relation du cours :</span> <span class="mk" data-cat="runits"><span>d'après la loi d'additivité des tensions, dans une boucle de courant, la tension aux bornes du générateur est égale à la somme des tensions aux bornes des récepteurs :</span></span> <span class="mk calc" data-cat="relation"><span>U<sub>G</sub> = U<sub>L</sub> + U<sub>M</sub></span></span> <span class="mk" data-cat="runits"><span>avec toutes les tensions en ${U('V')}</span></span>.</span>
+            <span class="ln rv mk" data-cat="modif" id="r-md"><span><span class="tag">J'isole l'inconnue :</span><br>
+              <span class="calc">U<sub>G</sub> = U<sub>L</sub> + U<sub>M</sub></span> <span class="rv calc" id="r-md2"><span class="modarr">⟶</span>U<sub>G</sub> − U<sub>M</sub> = U<sub>L</sub> + <span class="rv" id="r-x1"><span class="x">U<sub>M</sub></span> − <span class="x">U<sub>M</sub></span></span><span class="rv" id="r-n1">U<sub>M</sub> − U<sub>M</sub></span></span><span class="rv calc" id="r-md3"><span class="modarr">⟶</span>U<sub>G</sub> − U<sub>M</sub> = U<sub>L</sub></span><span class="rv calc" id="r-md4"><span class="modarr">⟶</span>U<sub>L</sub> = U<sub>G</sub> − U<sub>M</sub></span></span></span>`,
+        c3:`<span class="ln rv" id="r-el"><span class="tag">EL :</span> <span class="mk" data-cat="el"><span class="elbox">U<sub>L</sub> = U<sub>G</sub> − U<sub>M</sub></span></span></span>
+            <span class="ln rv" id="r-an" style="white-space:nowrap"><span class="tag">AN :</span> <span class="mk" data-cat="an"><span>U<sub>L</sub> = 8,8 ${U('V')} − 5,3 ${U('V')}</span></span><span class="rv mk" data-cat="result" id="r-res"><span> = <span class="resu">3,5 ${U('V')}</span></span></span></span>`,
+        c4:`<span class="ln rv mk" data-cat="concl" id="r-co"><span>La tension aux bornes de la lampe est <span class="calc">U<sub>L</sub> = 3,5 ${U('V')}</span>.</span></span>`
+      },
+      steps:[
+        {k:0, name:"Lire l'énoncé", text:"Je lis tout l'énoncé une première fois et je regarde le schéma, sans rien écrire."},
+        {k:1, name:'Chercher', hl:['h-q'], show:['r-ch'],
+          text:`Je regarde la question posée : on me demande <b>la tension aux bornes de la lampe</b>. Je la reformule en écrivant « Je cherche… », avec le symbole U et l'indice <i>L</i> (lampe).`},
+        {k:2, name:'Connaître : les données', hl:['h-UG'], show:['r-dl','r-dU'],
+          text:`Je repère la tension du générateur et je l'écris <b>G<sub>i</sub> = V U</b>, avec l'indice <i>G</i> : U<sub>G</sub> = 8,8 V.`},
+        {k:2, name:'Connaître : les données', hl:['h-UM'], show:['r-sep','r-dR'],
+          text:`Je repère aussi la tension du moteur : U<sub>M</sub> = 5,3 V.`},
+        {k:2, name:'Connaître : la relation du cours', show:['r-rl'],
+          text:`Je cherche U<sub>L</sub> et je connais U<sub>G</sub> et U<sub>M</sub> : j'utilise la <b>loi d'additivité des tensions</b>, avec les unités. Toutes les tensions sont déjà en V.`},
+        {k:2, name:"Connaître : isoler l'inconnue", show:['r-md','r-n1'],
+          text:`La relation donne U<sub>G</sub>, mais je cherche U<sub>L</sub> : <b>je dois isoler l'inconnue</b>.`},
+        {k:2, name:"Connaître : isoler l'inconnue", show:['r-md2'],
+          text:`J'enlève U<sub>M</sub> <b>des deux côtés</b> de l'égalité.`},
+        {k:2, name:"Connaître : isoler l'inconnue", show:['r-x1'], hide:['r-n1'],
+          text:`À droite, + U<sub>M</sub> − U<sub>M</sub> = 0 : <b>les U<sub>M</sub> s'annulent</b>, je les barre.`},
+        {k:2, name:"Connaître : isoler l'inconnue", show:['r-md3'],
+          text:`Il reste U<sub>G</sub> − U<sub>M</sub> = U<sub>L</sub>.`},
+        {k:2, name:"Connaître : isoler l'inconnue", show:['r-md4'],
+          text:`On écrit <b>toujours l'inconnue à gauche</b> et <b>ce qu'on connaît à droite</b>, donc j'écris <b>U<sub>L</sub> = U<sub>G</sub> − U<sub>M</sub></b> (et pas U<sub>G</sub> − U<sub>M</sub> = U<sub>L</sub>).`},
+        {k:3, name:'Calculs : expression littérale', show:['r-el'],
+          text:`<b>EL</b> : j'écris la relation qui donne l'inconnue, avec les <b>indices</b>.`},
+        {k:3, name:'Calculs : application numérique', show:['r-an'],
+          text:`<b>AN</b> : je remplace les symboles des grandeurs par leurs <b>valeurs avec l'unité</b>.`},
+        {k:3, name:'Calculs : le résultat', show:['r-res'], flash:['r-an'],
+          text:`8,8 − 5,3 = 3,5. Des V moins des V donnent des <b>V</b> : c'est bien l'unité d'une tension <span class="ok">✓</span>`},
+        {k:4, name:'Conclusion', show:['r-co'],
+          text:`J'écris la <b>phrase de conclusion</b> qui répond à la question, avec la <b>valeur</b> et l'<b>unité</b>.`}
+      ]
+    },
+    {
+      id:'noeuds', label:"Exercice 3 : loi des nœuds (avec conversion)", note:"BEx D 4e – exercice 3. Les intensités sont en A et en mA : il faut convertir.",
+      enonce:`<span class="ttl">Exercice 3</span>
+        <span class="hl q" id="h-q">Déterminer l'intensité du courant en sortie du générateur</span> dans le circuit ci-contre.<svg class="circ" viewBox="0 0 280 200" aria-label="Circuit en dérivation : moteur, générateur et lampe en parallèle">
+  <g fill="none" stroke="#1d2433" stroke-width="2.5"><path d="M30 15 H250"/><path d="M30 185 H250"/>
+  <path d="M30 15 V80 M30 120 V185"/><path d="M140 15 V80 M140 120 V185"/><path d="M250 15 V80 M250 120 V185"/>
+  <circle cx="30" cy="100" r="20" fill="#fff"/><circle cx="140" cy="100" r="20" fill="#fff"/><circle cx="250" cy="100" r="20" fill="#fff"/>
+  <path d="M236 86 L264 114 M264 86 L236 114"/></g>
+  <circle cx="140" cy="15" r="5" fill="#1d2433"/><circle cx="140" cy="185" r="5" fill="#1d2433"/>
+  <text x="30" y="107" text-anchor="middle" font-size="20" font-weight="700">M</text><text x="140" y="107" text-anchor="middle" font-size="20" font-weight="700">G</text>
+  <text x="112" y="72" font-size="22" font-weight="700">+</text><text x="113" y="140" font-size="24" font-weight="700">−</text>
+  <path d="M24 34 L30 44 L36 34" fill="none" stroke="#d93025" stroke-width="2.5"/><path d="M244 34 L250 44 L256 34" fill="none" stroke="#d93025" stroke-width="2.5"/>
+  <g class="hl" id="h-IM"><rect x="38" y="28" width="62" height="26" rx="5"/><text x="42" y="47" font-size="17" font-weight="700" fill="#d93025">0,32 A</text></g>
+  <g class="hl" id="h-IL"><rect x="166" y="28" width="76" height="26" rx="5"/><text x="170" y="47" font-size="17" font-weight="700" fill="#d93025">110 mA</text></g>
+</svg>`,
+      copie:{
+        c1:`<span class="ln rv mk" data-cat="cherche" id="r-ch"><span>Je cherche l'intensité du courant en sortie du générateur I<sub>G</sub> (en ${U('mA')}).</span></span>`,
+        c2:`<span class="ln rv" id="r-dl"><span class="tag">Données (lues sur le schéma) :</span> <span class="mk rv calc" data-cat="donnees" id="r-dM"><span>I<sub>M</sub> = 0,32 ${U('A')}</span></span><span class="rv" id="r-sep"> ; </span><span class="mk rv calc" data-cat="donnees" id="r-dL"><span>I<sub>L</sub> = 110 ${U('mA')}</span></span></span>
+            <span class="ln rv" id="r-rl"><span class="tag">Relation du cours :</span> <span class="mk" data-cat="runits"><span>d'après la loi des nœuds, la somme des intensités qui arrivent à un nœud est égale à la somme des intensités qui en repartent :</span></span> <span class="mk calc" data-cat="relation"><span>I<sub>G</sub> = I<sub>M</sub> + I<sub>L</sub></span></span> <span class="mk" data-cat="runits"><span>avec toutes les intensités dans la même unité, ici en ${U('mA')}</span></span>.</span>
+            <span class="ln rv mk" data-cat="conv" id="r-cv"><span><span class="warn">⚠</span> I<sub>M</sub> est en ${U('A')}, I<sub>L</sub> en ${U('mA')}. <span class="tag">Conversion :</span> <span class="calc">I<sub>M</sub> = 0,32 ${U('A')} = 320 ${U('mA')}</span></span></span>
+            <span class="ln rv mk" data-cat="modif" id="r-md"><span><span class="ok">✓</span> L'inconnue I<sub>G</sub> est déjà seule à gauche : pas besoin de modifier la relation.</span></span>`,
+        c3:`<span class="ln rv" id="r-el"><span class="tag">EL :</span> <span class="mk" data-cat="el"><span class="elbox">I<sub>G</sub> = I<sub>M</sub> + I<sub>L</sub></span></span></span>
+            <span class="ln rv" id="r-an" style="white-space:nowrap"><span class="tag">AN :</span> <span class="mk" data-cat="an"><span>I<sub>G</sub> = 320 ${U('mA')} + 110 ${U('mA')}</span></span><span class="rv mk" data-cat="result" id="r-res"><span> = <span class="resu">430 ${U('mA')}</span></span></span></span>
+            <span class="ln rv mk trap" data-cat="trap" id="r-trap"><span>Sans conversion, on aurait écrit 0,32 ${U('A')} + 110 ${U('mA')} : on ne peut pas additionner des ${U('A')} et des ${U('mA')}, <b>l'unité révèle l'erreur</b>.</span></span>`,
+        c4:`<span class="ln rv mk" data-cat="concl" id="r-co"><span>L'intensité du courant en sortie du générateur est <span class="calc">I<sub>G</sub> = 430 ${U('mA')}</span>.</span></span>`
+      },
+      steps:[
+        {k:0, name:"Lire l'énoncé", text:"Je lis l'énoncé et je regarde le schéma : les données sont écrites dessus."},
+        {k:1, name:'Chercher', hl:['h-q'], show:['r-ch'],
+          text:`On me demande <b>l'intensité du courant en sortie du générateur</b>. J'écris « Je cherche… » avec le symbole I et l'indice <i>G</i> (générateur).`},
+        {k:2, name:'Connaître : les données', hl:['h-IM'], show:['r-dl','r-dM'],
+          text:`Je lis sur le schéma l'intensité dans la branche du moteur et je l'écris <b>G<sub>i</sub> = V U</b> : I<sub>M</sub> = 0,32 A.`},
+        {k:2, name:'Connaître : les données', hl:['h-IL'], show:['r-sep','r-dL'],
+          text:`Je lis aussi l'intensité dans la branche de la lampe : I<sub>L</sub> = 110 mA.`},
+        {k:2, name:'Connaître : la relation du cours', show:['r-rl'],
+          text:`Le courant du générateur se partage entre deux branches : j'utilise la <b>loi des nœuds</b>. Pour additionner, toutes les intensités doivent être <b>dans la même unité</b>.`},
+        {k:2, name:'Connaître : la conversion', show:['r-cv'], flash:['r-dl','r-rl','r-cv'],
+          text:`I<sub>M</sub> est en A mais I<sub>L</sub> en mA. <b>Je convertis</b> : 1 A = 1&nbsp;000 mA, donc 0,32 A = 320 mA. <i>(La conversion peut aussi se faire plus tard, dans les calculs.)</i>`},
+        {k:2, name:"Connaître : l'inconnue", show:['r-md'],
+          text:`L'inconnue I<sub>G</sub> est déjà <b>seule à gauche</b>, ce qu'on connaît est à droite : je n'ai rien à modifier.`},
+        {k:3, name:'Calculs : expression littérale', show:['r-el'],
+          text:`<b>EL</b> : j'écris la relation avec les <b>indices</b> de l'exercice.`},
+        {k:3, name:'Calculs : application numérique', show:['r-an'],
+          text:`<b>AN</b> : je remplace les symboles par leurs valeurs <b>converties</b>, avec l'unité.`},
+        {k:3, name:'Calculs : le résultat', show:['r-res','r-trap'], flash:['r-an','r-trap'],
+          text:`320 + 110 = 430. Des mA plus des mA donnent des <b>mA</b> <span class="ok">✓</span>`},
+        {k:4, name:'Conclusion', show:['r-co'],
+          text:`J'écris la <b>phrase de conclusion</b> qui répond à la question, avec la <b>valeur</b> et l'<b>unité</b>.`}
+      ]
+    }
+  ];
+
+  const CNAMES=['','Chercher','Connaître','Calculs','Conclusion'];
+  const CATS=[
+    ['cnames','Noms des 4C'],
+    ['cquest','Questions à se poser'],
+    ['cexpl','Explications des 4C'],
+    ['cex','Exemples (partie 1)'],
+    ['tipunits','Pourquoi écrire les unités'],
+    ['bulle','Bulle d\'explication'],
+    ['cherche','Phrase « Je cherche »'],
+    ['donnees','Données'],
+    ['relation','Relation du cours'],
+    ['runits','Unités de la relation'],
+    ['conv','Vérification / conversion'],
+    ['el','Expression littérale (EL)'],
+    ['an','Application numérique (AN)'],
+    ['result','Résultat'],
+    ['trap','Piège sans conversion'],
+    ['modif','Modification de la relation'],
+    ['concl','Conclusion'],
+  ];
+  const state={part:'discover', exo:EXOS[0], step:0, dShown:0, show:{}, modeOf:{}};
+  CATS.forEach(([k])=>{state.show[k]=true; state.modeOf[k]='quiz';});
+
+  // ================= partie 1 =================
+  const cards=[...document.querySelectorAll('#fourc .cc')];
+  // le détail (explications + exemple) de chaque C est déplacé dans un panneau pleine largeur sous le bandeau
+  const dets=cards.map((c,i)=>{
+    const d=document.createElement('div'); d.className='det off k'+(i+1);
+    d.innerHTML=`<div class="dh">Étape ${i+1} · ${c.querySelector('.word').textContent}</div>`;
+    d.appendChild(c.querySelector('ul')); d.appendChild(c.querySelector('.ex'));
+    $('details').appendChild(d); return d;
+  });
+  state.dSel=-1; state.dAllDet=false;
+  function renderDiscover(fresh){
+    cards.forEach((c,i)=>{ c.classList.toggle('hidden', i>=state.dShown); c.classList.toggle('sel', !state.dAllDet && i===state.dSel); });
+    dets.forEach((d,i)=>{
+      const on = state.dAllDet ? i<state.dShown : i===state.dSel;
+      d.classList.toggle('off',!on); d.classList.remove('fresh');
+      if(on && fresh){ void d.offsetWidth; d.classList.add('fresh'); }
+    });
+    $('dNext').disabled = state.dShown>=4 && !state.dAllDet && state.dSel>=3;
+    $('dNext').textContent = state.dShown===0 ? 'Afficher la première étape ▶' : 'Afficher l\'étape suivante ▶';
+    $('dAll').textContent = state.dAllDet ? 'Un seul détail à la fois' : 'Tout afficher';
+  }
+  cards.forEach((c,i)=>c.addEventListener('click',e=>{ if(e.target.closest('.mk.covered,.mk.revealed')) return; state.dAllDet=false; state.dSel=i; renderDiscover(true); }));
+  $('dNext').onclick=()=>{ const i=Math.min(3,(state.dAllDet?state.dShown-1:state.dSel)+1); state.dShown=Math.max(state.dShown,i+1); state.dSel=i; state.dAllDet=false; renderDiscover(true); };
+  $('dAll').onclick=()=>{ if(state.dAllDet){ state.dAllDet=false; state.dSel=Math.max(0,state.dSel); } else { state.dShown=4; state.dAllDet=true; } renderDiscover(true); };
+  $('dReset').onclick=()=>{ state.dShown=0; state.dSel=-1; state.dAllDet=false; renderDiscover(); };
+  $('goEx').onclick=()=>setPart('example');
+
+  // ================= partie 2 =================
+  function buildExo(){
+    const ex=state.exo;
+    $('enonce').innerHTML=ex.enonce;
+    const placeholders={1:'Ce que je cherche…',2:'Données, relation du cours…',3:'EL puis AN…',4:'Ma phrase de réponse…'};
+    $('copie').innerHTML=[1,2,3,4].map(k=>`<div class="blk k${k}" id="blk${k}">
+        <div class="tab"><span class="l">C</span><span class="w mk" data-cat="cnames"><span>${CNAMES[k]}</span></span></div>
+        <div class="body">${ex.copie['c'+k]}<span class="placeholder" id="ph${k}">${placeholders[k]}</span></div></div>`).join('');
+    $('dots').innerHTML=ex.steps.map((s,i)=>`<button class="dot k${s.k}" data-i="${i}" title="${s.name}"></button>`).join('');
+    $('exoNote').textContent=ex.note;
+    bindMasks(document);
+  }
+  function renderStep(prev){
+    const ex=state.exo, n=ex.steps.length, st=ex.steps[state.step];
+    // éléments révélés jusqu'à l'étape courante
+    const shown=new Set(), hlOld=new Set();
+    ex.steps.forEach((s,i)=>{ if(i<=state.step){ (s.show||[]).forEach(id=>shown.add(id)); (s.hide||[]).forEach(id=>shown.delete(id)); if(i<state.step)(s.hl||[]).forEach(h=>hlOld.add(h)); } });
+    document.querySelectorAll('#copie .rv').forEach(el=>{
+      const vis=shown.has(el.id);
+      el.classList.toggle('later',!vis);
+      el.classList.remove('fresh');
+      if(vis && (st.show||[]).includes(el.id) && prev!==undefined && state.step>prev){ void el.offsetWidth; el.classList.add('fresh'); }
+    });
+    // blocs
+    [1,2,3,4].forEach(k=>{
+      const b=$('blk'+k), any=[...b.querySelectorAll('.rv')].some(e=>!e.classList.contains('later'));
+      b.classList.toggle('idle', !any && st.k!==k);
+      b.classList.toggle('active', st.k===k);
+      $('ph'+k).style.display = any ? 'none' : '';
+    });
+    // surlignage de l'énoncé
+    document.querySelectorAll('#enonce .hl').forEach(h=>{
+      h.classList.remove('on','now');
+      const cur=(st.hl||[]).includes(h.id);
+      if(cur||hlOld.has(h.id)) h.classList.add('on');
+      if(cur){ void h.offsetWidth; h.classList.add('now'); }
+    });
+    // unités qui clignotent à l'étape de vérification
+    document.querySelectorAll('#copie .u').forEach(u=>u.classList.remove('flash'));
+    if(st.flash){
+      st.flash.forEach(id=>{ const e=$(id); if(e) e.querySelectorAll('.u').forEach(u=>u.classList.add('flash')); });
+    }
+    // bulle
+    const bub=$('bubble'); bub.className='bubble mk k'+st.k+(bub.classList.contains('covered')?' covered':'')+(bub.classList.contains('revealed')?' revealed':'');
+    $('bubC').textContent = st.k ? 'C' : '👀';
+    $('bubName').textContent = st.k ? `Étape ${st.k} · ${st.name}` : st.name;
+    $('bubText').innerHTML = st.text;
+    // boutons
+    $('sPrev').disabled=$('sFirst').disabled=state.step===0;
+    $('sNext').disabled=$('sLast').disabled=state.step===n-1;
+    $('sNext').textContent = state.step===n-1 ? 'Terminé ✓' : 'Suivant ▶';
+    document.querySelectorAll('#dots .dot').forEach((d,i)=>{ d.classList.toggle('done',i<=state.step); d.classList.toggle('cur',i===state.step); });
+    $('stepInfo').textContent=`${state.step+1} / ${n}`;
+    applyMasks();
+  }
+  function go(i){ const p=state.step; state.step=Math.max(0,Math.min(state.exo.steps.length-1,i)); renderStep(p); }
+  $('sNext').onclick=()=>go(state.step+1);
+  $('sPrev').onclick=()=>go(state.step-1);
+  $('sFirst').onclick=()=>go(0);
+  $('sLast').onclick=()=>go(state.exo.steps.length-1);
+  $('dots').addEventListener('click',e=>{ const d=e.target.closest('.dot'); if(d) go(+d.dataset.i); });
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT') return;
+    if(state.part==='example'){
+      if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); go(state.step+1); }
+      if(e.key==='ArrowLeft'){ e.preventDefault(); go(state.step-1); }
+    } else if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); $('dNext').click(); }
+  });
+
+  const sel=$('exo');
+  sel.innerHTML=EXOS.map(x=>`<option value="${x.id}">${x.label}</option>`).join('');
+  sel.onchange=()=>{ state.exo=EXOS.find(x=>x.id===sel.value); state.step=0; buildExo(); renderStep(); if(state.part!=='example') setPart('example'); };
+
+  function setPart(p){
+    state.part=p;
+    $('v-discover').classList.toggle('on',p==='discover');
+    $('v-example').classList.toggle('on',p==='example');
+    document.querySelectorAll('#partSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+    $('title').textContent = p==='discover' ? 'La règle des 4C – 4e' : 'La règle des 4C – 4e – exemple guidé';
+  }
+  $('partSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setPart(b.dataset.p); });
+
+  // ================= masquage =================
+  function bindMasks(root){
+    root.querySelectorAll('.mk').forEach(el=>{
+      if(el._bound) return; el._bound=true;
+      el.addEventListener('click',e=>{
+        if(state.show[el.dataset.cat] || state.modeOf[el.dataset.cat]!=='quiz') return;
+        e.stopPropagation(); el.classList.toggle('revealed'); applyMasks();
+      });
+    });
+  }
+  function applyMasks(){
+    document.querySelectorAll('.mk').forEach(el=>{
+      const cat=el.dataset.cat, off=!state.show[cat], md=state.modeOf[cat];
+      if(!off) el.classList.remove('revealed');
+      const rev=el.classList.contains('revealed');
+      el.classList.toggle('gone', off && md==='erase');
+      el.classList.toggle('covered', off && md==='quiz' && !rev);
+    });
+    const anyQuiz = CATS.some(([k])=>!state.show[k] && state.modeOf[k]==='quiz');
+    $('help').textContent = anyQuiz ? 'Cliquer sur un cache « ? » pour révéler ce qu\'il y a dessous.' : '';
+  }
+  const tg=$('toggles');
+  CATS.forEach(([k,lab])=>{
+    const r=document.createElement('div'); r.className='trow';
+    r.innerHTML=`<span class="tlab">${lab}</span>
+      <span class="mini" data-k="${k}"><button data-m="show" title="Affiché">👁</button><button data-m="quiz" title="Masqué par un cache « ? » (cliquer dessus pour révéler)">?</button><button data-m="erase" title="Effacé (gagne de la place)">✕</button></span>`;
+    tg.appendChild(r);
+  });
+  const stateOf=k=>state.show[k]?'show':state.modeOf[k];
+  function refreshModeButtons(){
+    tg.querySelectorAll('.mini').forEach(m=>m.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===stateOf(m.dataset.k))));
+  }
+  function setCat(k,m){
+    if(m==='show') state.show[k]=true; else { state.show[k]=false; state.modeOf[k]=m; }
+    document.querySelectorAll(`.mk[data-cat="${k}"]`).forEach(el=>el.classList.remove('revealed'));
+  }
+  tg.addEventListener('click',e=>{
+    const b=e.target.closest('.mini button'); if(!b) return;
+    setCat(b.parentNode.dataset.k,b.dataset.m); refreshModeButtons(); applyMasks();
+  });
+  $('allSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    CATS.forEach(([k])=>setCat(k,b.dataset.m)); refreshModeButtons(); applyMasks();
+  });
+
+  // ================= divers =================
+  $('ucolor').onchange=e=>document.body.classList.toggle('no-ucolor',!e.target.checked);
+  $('togglePanel').onclick=()=>document.body.classList.toggle('no-panel');
+  $('fs').onclick=()=>{
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else { const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(()=>{}); }
+    }catch(e){}
+  };
+
+  refreshModeButtons();
+  bindMasks(document);
+  renderDiscover();
+  buildExo(); renderStep();
+})();
+</script>
+</body>
+</html>

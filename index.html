@@ -34,21 +34,33 @@
   @media (max-width:520px){.brand{width:100%}}
 </style>
 <style>body{margin:0} .bar{padding-top:max(10px,env(safe-area-inset-top,0px))}</style>
+<style>
+  /* barre compacte : une seule ligne, onglets défilants */
+  .bar{flex-wrap:nowrap}
+  .brand{flex:none}
+  .tabs{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;flex:none}
+  .fs{flex:none}
+  @media (max-width:700px){.brand small{display:none}}
+  @media (max-width:520px){.bar{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}}
+</style>
 </head>
 <body>
 <header class="bar">
   <div class="brand">Simulations<small>Salle 16 · physique-chimie</small></div>
-  <nav class="tabs" role="tablist" aria-label="Choisir la simulation"><button type="button" class="tab" id="tab-ebullition-eau" data-sim="ebullition-eau" role="tab">Ébullition</button><button type="button" class="tab" id="tab-solidification-eau" data-sim="solidification-eau" role="tab">Solidification</button><button type="button" class="tab" id="tab-solidification-eau-salee" data-sim="solidification-eau-salee" role="tab">Eau salée</button><button type="button" class="tab" id="tab-dissolution-sel" data-sim="dissolution-sel" role="tab">Dissolution</button><button type="button" class="tab" id="tab-ph-solution" data-sim="ph-solution" role="tab">pH</button><button type="button" class="tab" id="tab-solutions-ioniques" data-sim="solutions-ioniques" role="tab">Solutions ioniques</button><button type="button" class="tab" id="tab-combustions" data-sim="combustions" role="tab">Combustions</button><button type="button" class="tab" id="tab-atomes-ions-classification" data-sim="atomes-ions-classification" role="tab">Atomes et ions</button></nav>
+  <nav class="tabs" role="tablist" aria-label="Choisir la simulation"><button type="button" class="tab" id="tab-ebullition-eau" data-sim="ebullition-eau" role="tab">Ébullition</button><button type="button" class="tab" id="tab-solidification-eau" data-sim="solidification-eau" role="tab">Solidification</button><button type="button" class="tab" id="tab-solidification-eau-salee" data-sim="solidification-eau-salee" role="tab">Eau salée</button><button type="button" class="tab" id="tab-dissolution-sel" data-sim="dissolution-sel" role="tab">Dissolution</button><button type="button" class="tab" id="tab-ph-solution" data-sim="ph-solution" role="tab">pH</button><button type="button" class="tab" id="tab-solutions-ioniques" data-sim="solutions-ioniques" role="tab">Solutions ioniques</button><button type="button" class="tab" id="tab-combustions" data-sim="combustions" role="tab">Combustions</button><button type="button" class="tab" id="tab-atomes-ions-classification" data-sim="atomes-ions-classification" role="tab">Atomes et ions</button><button type="button" class="tab" id="tab-metal-acide" data-sim="metal-acide" role="tab">Métal + acide</button><button type="button" class="tab" id="tab-regle-4c" data-sim="regle-4c" role="tab">Règle des 4C (3e)</button><button type="button" class="tab" id="tab-regle-4c-4e" data-sim="regle-4c-4e" role="tab">Règle des 4C (4e)</button></nav>
   <button type="button" class="fs" id="fs">Plein écran</button>
 </header>
 <main class="stage" id="stage"><iframe id="sim" title="Simulation" allow="fullscreen"></iframe></main>
 <script>
 (()=>{
-  const SIMS={"ebullition-eau": "ebullition-eau.html", "solidification-eau": "solidification-eau.html", "solidification-eau-salee": "solidification-eau-salee.html", "dissolution-sel": "dissolution-sel.html", "ph-solution": "ph-solution.html", "solutions-ioniques": "solutions-ioniques.html", "combustions": "combustions.html", "atomes-ions-classification": "atomes-ions-classification.html"};
+  const SIMS={"ebullition-eau": "ebullition-eau.html", "solidification-eau": "solidification-eau.html", "solidification-eau-salee": "solidification-eau-salee.html", "dissolution-sel": "dissolution-sel.html", "ph-solution": "ph-solution.html", "solutions-ioniques": "solutions-ioniques.html", "combustions": "combustions.html", "atomes-ions-classification": "atomes-ions-classification.html", "metal-acide": "metal-acide.html", "regle-4c": "regle-4c.html", "regle-4c-4e": "regle-4c-4e.html"};
   const frame=document.getElementById('sim'), tabs=[...document.querySelectorAll('.tab')];
   function show(slug){
     if(!SIMS[slug]) slug=Object.keys(SIMS)[0];
     tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.sim===slug));
+    const cur=document.getElementById('tab-'+slug); if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
     frame.src=SIMS[slug];
     try{localStorage.setItem('sim-courante',slug);}catch(e){}
     if(location.hash.slice(1)!==slug) history.replaceState(null,'','#'+slug);
@@ -63,7 +75,11 @@
     if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
     const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el); if(p&&p.catch) p.catch(()=>{fsBtn.hidden=true;});
   });
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update();});}).catch(()=>{});
+    let had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();had=true;});
+  }
 })();
 </script>
 </body>

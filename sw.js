@@ -1,5 +1,7 @@
-// Met toutes les simulations en cache pour un usage hors ligne.
-const CACHE='simulations-v5';
+// Simulations Salle 16 : fonctionne hors ligne.
+// Pages : réseau d'abord (toujours la dernière version quand on est connecté), cache sinon.
+// Polices et icônes : cache d'abord.
+const CACHE='simulations-v7';
 const FILES=[
  "./",
  "AtkinsonHyperlegible-latin-75180.woff2",
@@ -26,16 +28,23 @@ const FILES=[
  "icon-512.png",
  "index.html",
  "manifest.webmanifest",
+ "metal-acide.html",
  "ph-solution.html",
+ "regle-4c-4e.html",
+ "regle-4c.html",
  "solidification-eau-salee.html",
  "solidification-eau.html",
  "solutions-ioniques.html"
 ];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET') return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(resp=>{
-    if(resp.ok&&new URL(e.request.url).origin===location.origin){const cp=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));}
-    return resp;}).catch(()=>caches.match('index.html'))));
+  const req=e.request; if(req.method!=='GET'||new URL(req.url).origin!==location.origin) return;
+  const isPage=req.mode==='navigate'||/\.(html|webmanifest|css)$|\/$/.test(new URL(req.url).pathname);
+  if(isPage){
+    e.respondWith(fetch(req,{cache:'no-cache'}).then(resp=>{if(resp.ok){const cp=resp.clone();caches.open(CACHE).then(c=>c.put(req,cp));}return resp;})
+      .catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));
+  } else {
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(req).then(resp=>{if(resp.ok){const cp=resp.clone();caches.open(CACHE).then(c=>c.put(req,cp));}return resp;})));
+  }
 });

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action d'un acide sur un métal</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5d6678; --line:#d8dde6; --bg:#f6f7f9; --card:#fff;
+    --accent:#2563eb; --accent-soft:#e7eefc;
+    --q-bg:#fff6d6; --q-line:#e0a800; --q-ink:#9a6b00;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+  header h1{font-size:1.15rem;margin:0;font-weight:700}
+  header .sp{flex:1}
+  .room{font-weight:700;font-size:.95rem;color:#245fa8;background:var(--accent-soft);border:1px solid #c7d7f7;border-radius:999px;padding:3px 12px}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;color:var(--ink)}
+  .btn:hover{background:#f0f2f6}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1d4fd0}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.sm{padding:4px 9px;font-size:.82rem}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;align-items:start}
+  body.no-panel .layout{grid-template-columns:1fr}
+  body.no-panel aside{display:none}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:16px}
+  aside h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+  label.chk{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;cursor:pointer;font-size:.92rem}
+  label.chk input{width:17px;height:17px;accent-color:var(--accent);flex:none;margin-top:1px}
+  .trow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
+  .trow .tlab{flex:1;min-width:0;font-size:.95rem}
+  .mini{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+  .mini button{-webkit-appearance:none;appearance:none;border:0;background:#fff;width:28px;height:24px;font-size:.8rem;font-weight:700;color:#4a5568;padding:0}
+  .mini button+button{border-left:1px solid var(--line)}
+  .mini button.on{background:var(--accent-soft);color:var(--accent)}
+  .small{font-size:.82rem;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;padding:7px 6px;font-size:.85rem;color:var(--ink);-webkit-appearance:none;appearance:none;line-height:1.2}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .seg button:disabled{opacity:.4;cursor:default}
+  select{font:inherit;padding:5px 6px;border-radius:7px;border:1px solid var(--line);background:#fff;width:100%}
+  select:disabled{opacity:.5}
+  .note{font-size:.85rem;background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:7px 9px;color:#6b5000;margin-top:10px}
+  .note:empty{display:none}
+
+  main{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .card h3{margin:0 0 8px;font-size:1rem}
+
+  /* ---------- scènes ---------- */
+  .scenes{display:flex;gap:14px;flex-wrap:wrap}
+  .scene{flex:1 1 380px;min-width:0}
+  .scene h4{margin:0 0 4px;font-size:.9rem;color:var(--muted);text-align:center;font-weight:700}
+  .stage{position:relative;width:100%;aspect-ratio:600/420;container-type:inline-size;--u:calc(100cqw/600);border-radius:10px;background:#fbfcfe;border:1px solid #e6eaf0;overflow:hidden}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .ov{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;line-height:1.2;font-size:calc(var(--u)*17)}
+  .ov.r{transform:translate(-100%,-50%);text-align:right}
+  .ov.lab{color:#334155;font-weight:600}
+  .ov.lab small{display:block;font-weight:500;color:var(--muted);font-size:calc(var(--u)*14)}
+  .ov.phv{font-size:calc(var(--u)*30);font-weight:800;color:#0f3d24;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .stage.ph-gone #phG{display:none}
+  #mainStopper{display:none} .stage.ph-gone #mainStopper{display:inline}
+  .zhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .zhead h3{margin:0}
+  .zstage{aspect-ratio:600/340;max-width:760px;margin:0 auto}
+  .zcap{text-align:center;font-size:1.05rem;margin:10px auto 4px;max-width:760px;min-height:2.8em;line-height:1.4}
+  .zeq{text-align:center;font-size:1.05rem;margin:0 auto;line-height:1.7;min-height:1.7em}
+  #zoomCard[hidden]{display:none!important}
+  .phase-line{text-align:center;margin:0 0 8px}
+  #phase{display:inline-block;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:.95rem}
+  .legend-line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:6px 0 0;font-size:.85rem;color:var(--ink)}
+  .legend-line span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+  .legend-line svg{width:22px;height:22px}
+  .micro-note{font-size:.8rem;color:var(--muted);text-align:center;margin-top:3px}
+
+  .playbar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .playbar input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+  .playbar .btn{padding:8px 14px}
+  .playbar select{width:auto}
+  .help{font-size:.82rem;color:var(--muted);text-align:center;margin-top:6px}
+  .help:empty{display:none}
+
+  /* ---------- tests ---------- */
+  .tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .tbox{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:8px;justify-items:center;align-items:start;background:#fcfdff}
+  .tbox .run{align-self:start}
+  .tbox h4{margin:0;font-size:.95rem;text-align:center}
+  .tbox .what{font-size:.82rem;color:var(--muted);text-align:center;margin:-4px 0 0}
+  .tbox svg{width:100%;max-width:230px;height:auto}
+  .tbox .res{font-size:.9rem;line-height:1.4;text-align:center;margin:0;min-height:2.6em}
+  .tbox .res:empty::before{content:"Clique sur le bouton pour faire le test.";color:var(--muted);font-style:italic}
+
+  /* ---------- équation ---------- */
+  .steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+  .steps button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:.88rem;color:var(--ink)}
+  .steps button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .stepbody{min-height:120px}
+  .instr{font-size:.95rem;text-align:center;margin:0 0 12px;color:var(--ink)}
+  .words{font-size:1.2rem;text-align:center;margin:4px 0 14px;font-weight:600}
+  .words .arrw{color:#7a3d00;margin:0 .4em}
+  .eq-wrap{overflow-x:auto;padding:4px 0 2px}
+  .eqline{display:flex;align-items:flex-start;justify-content:center;gap:10px;min-width:max-content;margin:0 auto}
+  .side{display:flex;flex-direction:column;align-items:stretch}
+  .terms{display:flex;align-items:flex-start;gap:8px}
+  .role{text-align:center;border-top:3px solid;padding-top:4px;font-weight:800;letter-spacing:.06em;font-size:.95rem;margin-top:6px}
+  .side.r .role{border-color:#9cc0ef;color:#245fa8}
+  .side.p .role{border-color:#8fd0a6;color:#1f7a44}
+  .term{display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:0 3px}
+  .tf{display:flex;align-items:center;height:52px;position:relative}
+  .tf .f{font-size:1.9rem;font-weight:700;white-space:nowrap}
+  .tf .f sup,.tf .f sub{font-size:.6em}
+  .st{font-size:.55em;font-weight:500;color:var(--muted);margin-left:2px}
+  .tn{font-size:.78rem;color:var(--muted);text-align:center;max-width:8.5rem;line-height:1.15;white-space:normal}
+  .op,.arr,.par{height:52px;display:flex;align-items:center}
+  .op{font-size:1.7rem;color:var(--muted)}
+  .par{font-size:2.3rem;color:#8a94a6;font-weight:300}
+  .arr{font-size:2.4rem;color:#7a3d00;padding:0 4px}
+  .grp{display:flex;flex-direction:column;align-items:center}
+  .grpin{display:flex;align-items:flex-start;gap:6px}
+  .glab{font-size:.78rem;color:#7a5a00;background:#fff8e6;border:1px solid #f1d58a;border-radius:6px;padding:1px 6px;margin-top:4px;white-space:nowrap}
+  .coefbox{display:inline-flex;align-items:center;gap:3px;margin-right:3px}
+  .coefarrows{display:flex;flex-direction:column;gap:2px}
+  .carr{border:1px solid var(--line);background:#fff;border-radius:5px;width:22px;height:19px;font-size:.62rem;line-height:1;padding:0;color:var(--accent)}
+  .carr:hover{background:var(--accent-soft)}
+  .carr:disabled{opacity:.3;cursor:default}
+  .coef{font-size:1.9rem;font-weight:700;color:var(--accent);min-width:.6em;text-align:center}
+  .coef .one{color:#b8c3d9}
+  .coefin{font-size:1.9rem;font-weight:700;margin-right:4px}
+  .fly{position:fixed;z-index:50;font-size:1.9rem;font-weight:800;color:#c2410c;pointer-events:none;white-space:nowrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .coef.pulse{color:#c2410c;animation:pulse 1.2s ease-out}
+  @keyframes pulse{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+  .distl{max-width:720px;margin:12px auto 0;font-size:1.05rem;line-height:1.9}
+  .distl .hlc{color:#c2410c}
+  .strikable{cursor:pointer}
+  .strikable:hover{background:#fff4e5}
+  .term.struck .tf{opacity:.4}
+  .term.struck .tf::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;border-top:4px solid #d93025;transform:rotate(-14deg)}
+  .term.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .fb{text-align:center;font-size:.95rem;margin:12px 0 0;min-height:1.4em}
+  .ok{color:#1f7a44;font-weight:700} .ko{color:#c62828;font-weight:700}
+  .eqbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  table.cons{border-collapse:collapse;margin:14px auto 0;font-size:.95rem}
+  table.cons th,table.cons td{border:1px solid var(--line);padding:5px 14px;text-align:center}
+  table.cons th{background:#f3f5f8;font-weight:600}
+  table.cons td.y{color:#1f9d55;font-weight:800} table.cons td.n{color:#d93025;font-weight:800}
+  .bilan{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.bilan{grid-template-columns:1fr}}
+  .bcol{border-radius:10px;padding:10px;border:1px solid}
+  .bcol.r{background:#eaf2fd;border-color:#9cc0ef}.bcol.p{background:#e9f7ee;border-color:#8fd0a6}
+  .bcol h5{margin:0 0 8px;font-size:.9rem;letter-spacing:.06em}
+  .bcol.x{grid-column:1 / -1;background:#f3f3f1;border-color:#c4c4bd;border-style:dashed}.bcol.x h5{color:#6d6d66}
+  .bcol.r h5{color:#245fa8}.bcol.p h5{color:#1f7a44}
+  .bitem{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:.92rem;line-height:1.35}
+  .chip{flex:none;min-width:3.6em;text-align:center;font-weight:800;font-size:1.05rem;background:#fff;border:1px solid var(--line);border-radius:7px;padding:2px 6px}
+  .bitem .tst{display:block;font-size:.82rem;color:#7a3d00}
+  .halfeq{margin:14px auto 0;max-width:560px;background:#f5f3ff;border:1px solid #d6cdfa;border-radius:10px;padding:8px 12px;font-size:1rem;text-align:center;line-height:1.7}
+  .halfeq b{font-size:1.1rem}
+  .preview{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+
+  .retenir p{margin:0;font-size:.95rem;line-height:1.5}
+
+  /* ---------- masquage ---------- */
+  .mk.gone{display:none!important}
+  .mk.covered{position:relative;color:transparent!important;border-color:transparent!important;cursor:pointer}
+  .mk.covered > *{visibility:hidden}
+  .mk.covered::after{content:"?";position:absolute;inset:-3px -6px;display:flex;align-items:center;justify-content:center;
+    background:var(--q-bg);border:2px dashed var(--q-line);border-radius:8px;color:var(--q-ink);font-weight:800;visibility:visible;font-size:1.1em;z-index:2}
+  .card.mk.covered::after,.scene.mk.covered::after{inset:0;font-size:3rem;border-radius:12px}
+  .ov.mk.covered{position:absolute}
+  .ov.mk.covered::after{font-size:calc(var(--u)*22)}
+  .mk.covered .mk::after{display:none}
+  .mk.covered:hover::after{background:#ffefb0}
+  .mk.revealed{outline:1.5px dashed #b9a24a;outline-offset:3px;border-radius:4px;cursor:pointer}
+</style>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){
+    .topbar button#play,.topbar button#reset{padding:12px 18px;font-size:1.05rem}
+    .speed button{min-width:48px;min-height:44px}
+    .chip{padding:9px 16px;font-size:.95rem}
+    input[type=range]{height:44px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Action d'un acide sur un métal</h1>
+  <span class="room">Salle 16</span>
+  <span class="sp"></span>
+  <button class="btn" id="togglePanel" title="Masquer le panneau de réglages (pour projeter)">☰ Réglages</button>
+  <button class="btn" id="fs">⛶ Plein écran</button>
+</header>
+
+<div class="layout">
+<aside id="panel">
+  <section>
+    <h2>Métal</h2>
+    <div class="seg" id="metalSeg">
+      <button data-v="fe">Fer</button><button data-v="zn">Zinc</button><button data-v="al">Aluminium</button><button data-v="cu">Cuivre</button>
+    </div>
+  </section>
+  <section>
+    <h2>Acide</h2>
+    <select id="acid"><option value="hcl">Acide chlorhydrique</option><option value="h2so4">Acide sulfurique dilué</option></select>
+    <label class="chk"><input type="checkbox" id="hOnly"> <span>Ne pas préciser l'acide : travailler seulement avec les ions H<sup>+</sup></span></label>
+  </section>
+  <section>
+    <h2>Quantités</h2>
+    <div class="seg" id="excessSeg">
+      <button data-v="acid">Acide en excès</button><button data-v="exact">Proportions exactes</button><button data-v="metal">Métal en excès</button>
+    </div>
+    <div class="note" id="note"></div>
+  </section>
+  <section>
+    <h2>Afficher</h2>
+    <div id="toggles"></div>
+    <div class="small" style="margin:10px 0 4px">Pour toutes les rubriques :</div>
+    <div class="seg" id="allSeg">
+      <button data-m="show">👁 Afficher</button>
+      <button data-m="quiz">? Cacher</button>
+      <button data-m="erase">✕ Effacer</button>
+    </div>
+    <p class="small" style="margin:8px 0 0"><b>👁</b> affichée · <b>?</b> cache « ? » (cliquer dessus pour révéler) · <b>✕</b> effacée (gagne de la place)</p>
+  </section>
+</aside>
+
+<main>
+  <div class="card mk" data-cat="experience" id="expCard">
+    <div class="phase-line"><span id="phase">État initial</span></div>
+    <div class="scenes">
+      <div class="scene">
+        <h4>L'expérience</h4>
+        <div class="stage" id="macro">
+          <svg viewBox="0 0 600 420" aria-hidden="true">
+            <defs>
+              <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".15" stop-color="#ffffff" stop-opacity=".2"/><stop offset=".8" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".6"/></linearGradient>
+              <radialGradient id="gZn" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e3e8ef"/><stop offset=".55" stop-color="#98a3b3"/><stop offset="1" stop-color="#5f6a7a"/></radialGradient>
+              <radialGradient id="gFe" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#9aa0a8"/><stop offset=".6" stop-color="#52575e"/><stop offset="1" stop-color="#2d3035"/></radialGradient>
+              <radialGradient id="gCu" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f8c9a0"/><stop offset=".55" stop-color="#c4693a"/><stop offset="1" stop-color="#7a3a17"/></radialGradient>
+              <linearGradient id="gAl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fb"/><stop offset=".45" stop-color="#c9d0d8"/><stop offset=".7" stop-color="#eef1f4"/><stop offset="1" stop-color="#a9b2bd"/></linearGradient>
+              <clipPath id="tubeClip"><path d="M212,30 L212,320 A58,58 0 0 0 328,320 L328,30 Z"/></clipPath>
+            </defs>
+            <rect x="0" y="404" width="600" height="16" fill="#e9e2d6"/>
+            <rect x="160" y="396" width="220" height="10" rx="3" fill="#b9a88f"/>
+            <rect x="185" y="250" width="170" height="16" rx="4" fill="#c9b79a" opacity=".85"/>
+            <rect x="196" y="266" width="10" height="132" fill="#b9a88f"/><rect x="334" y="266" width="10" height="132" fill="#b9a88f"/>
+            <g clip-path="url(#tubeClip)">
+              <rect id="liquid" x="200" y="150" width="140" height="260" fill="#bad4ea"/>
+              <ellipse id="foam" cx="270" cy="151" rx="58" ry="5" fill="#ffffff" opacity="0"/>
+              <g id="pieces"></g>
+              <g id="bubbles"></g>
+            </g>
+            <line x1="212" y1="150" x2="328" y2="150" stroke="#9fc1dc" stroke-width="2"/>
+            <g id="phG">
+              <path d="M470,128 C470,175 420,40 360,40 L316,40" fill="none" stroke="#3b3f46" stroke-width="3"/>
+              <rect x="309" y="36" width="14" height="190" rx="6" fill="#d9dde3" stroke="#7b818a" stroke-width="1.5"/>
+              <ellipse cx="316" cy="232" rx="10" ry="12" fill="#eef6ff" stroke="#7b818a" stroke-width="1.5"/>
+              <rect x="410" y="22" width="170" height="106" rx="12" fill="#2f3640"/>
+              <rect x="422" y="34" width="146" height="58" rx="6" fill="#c9f2d4"/>
+              <text x="495" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#e6e9ee" font-family="system-ui,sans-serif">pH-mètre</text>
+              <g id="phScale"></g>
+              <path id="phMark" d="M0,0 l-7,-11 h14 z" fill="#1d2433"/>
+              <text x="418" y="186" font-size="12" fill="#5d6678" font-family="system-ui,sans-serif">acide</text>
+              <text x="495" y="186" text-anchor="middle" font-size="12" fill="#5d6678" font-family="system-ui,sans-serif">neutre</text>
+              <text x="572" y="186" text-anchor="end" font-size="12" fill="#5d6678" font-family="system-ui,sans-serif">basique</text>
+            </g>
+            <path d="M212,30 L212,320 A58,58 0 0 0 328,320 L328,30" fill="url(#glass)" stroke="#8aa2b8" stroke-width="3"/>
+            <ellipse cx="270" cy="30" rx="62" ry="6" fill="none" stroke="#8aa2b8" stroke-width="3"/>
+            <g id="mainStopper"><path d="M200,6 h140 l-10,42 h-120 z" fill="#9a5b3b" stroke="#5e3420" stroke-width="2"/><path d="M212,16 h116" stroke="#c28466" stroke-width="3"/></g>
+          </svg>
+          <div id="macroOv"></div>
+        </div>
+      </div>
+      <div class="scene mk" data-cat="micro" id="microScene">
+        <h4>Au niveau microscopique <span style="font-weight:500">(zoom sur un grain de métal)</span> <button class="btn sm" id="zoomBtn" style="margin-left:6px">🔍 Zoom sur un atome</button></h4>
+        <div class="stage" id="micro">
+          <svg viewBox="0 0 600 420" aria-hidden="true">
+            <rect x="0" y="0" width="600" height="420" fill="#d3e4f3"/>
+            <rect x="0" y="414" width="600" height="6" fill="#b9c4d0"/>
+            <g id="microG"></g>
+          </svg>
+        </div>
+        <div class="legend-line" id="microLegend"></div>
+        <div class="micro-note" id="microNote"></div>
+      </div>
+    </div>
+    <div class="playbar">
+      <button class="btn primary" id="play">▶ Lancer</button>
+      <button class="btn" id="toStart" title="Revenir à l'état initial">⏮ État initial</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Avancement de la transformation">
+      <button class="btn" id="toEnd" title="Aller à l'état final">État final ⏭</button>
+      <select id="speed" aria-label="Vitesse"><option value="45000">ralenti (45 s)</option><option value="22000">très lente</option><option value="14000">lente</option><option value="9000" selected>normale</option><option value="5000">rapide</option></select>
+    </div>
+    <div class="help" id="help"></div>
+  </div>
+
+  <div class="card mk" data-cat="zoom" id="zoomCard" hidden>
+    <div class="zhead"><h3 id="zoomTitle">Zoom sur un atome</h3><button class="btn sm" id="zClose" title="Fermer le zoom">✕ Fermer</button></div>
+    <div class="stage zstage"><svg viewBox="0 0 600 340" aria-hidden="true"><rect width="600" height="340" fill="#d3e4f3"/><g id="zoomG"></g></svg></div>
+    <p class="zcap" id="zCap"></p>
+    <p class="zeq" id="zEq"></p>
+    <div class="playbar">
+      <button class="btn primary" id="zPlay">▶ Lancer</button>
+      <button class="btn" id="zStart">⏮ Début</button>
+      <input type="range" id="zScrub" min="0" max="1000" value="0" aria-label="Avancement du zoom">
+      <select id="zSpeed" aria-label="Vitesse du zoom"><option value="7000">très lente</option><option value="4500">lente</option><option value="2600" selected>normale</option><option value="1500">rapide</option></select>
+      <label class="chk" style="margin:0"><input type="checkbox" id="zStep" checked> <span>Pas à pas</span></label>
+    </div>
+  </div>
+
+  <div class="card mk" data-cat="tests" id="testsCard">
+    <h3>Tests d'identification</h3>
+    <div class="tests" id="tests"></div>
+  </div>
+
+  <div class="card mk" data-cat="equation" id="eqCard">
+    <h3 style="text-align:center">Équation de la réaction</h3>
+    <div class="steps" id="steps"></div>
+    <div class="stepbody" id="stepBody"></div>
+  </div>
+
+  <div class="card mk retenir" data-cat="retenir">
+    <h3>À retenir</h3>
+    <p id="retenir"></p>
+  </div>
+</main>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const SVGNS='http://www.w3.org/2000/svg';
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  const lerp=(a,b,k)=>a+(b-a)*k;
+  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const mixC=(a,b,k)=>{ const A=hexRgb(a),B=hexRgb(b); return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')})`; };
+  const num=v=>v.toFixed(1).replace('.',',');
+  function rng(seed){ let a=seed>>>0; return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}; }
+  function el(tag,attrs,parent){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+  // ================= données =================
+  const METALS={
+    fe:{id:'fe',name:'fer',sym:'Fe',z:2,ionName:'ion fer (II)',ionsName:'ions fer (II)',saltSuffix:'de fer (II)',
+        atom:'#7b818a',atomStroke:'#454a52',atomTxt:'#fff',ion:'#b6e09b',ionStroke:'#4f8a35',
+        sol:[170,210,140],solA:.9,nb:300,delay:.03,fill:'url(#gFe)',
+        precip:'#5f8f3f',precipName:'vert',
+        note:"Le fer réagit assez lentement. Peu à peu, la solution prend une teinte vert pâle, due aux ions fer (II)."},
+    zn:{id:'zn',name:'zinc',sym:'Zn',z:2,ionName:'ion zinc',ionsName:'ions zinc',saltSuffix:'de zinc',
+        atom:'#98a3b3',atomStroke:'#5f6a7a',atomTxt:'#fff',ion:'#e3e8ef',ionStroke:'#7b8696',
+        sol:null,nb:520,delay:.02,fill:'url(#gZn)',
+        precip:'#f6f7f9',precipName:'blanc',
+        note:"Le zinc réagit vivement : de nombreuses bulles se forment. La solution reste incolore car les ions zinc sont incolores."},
+    al:{id:'al',name:'aluminium',sym:'Al',z:3,ionName:'ion aluminium',ionsName:'ions aluminium',saltSuffix:"d'aluminium",
+        atom:'#c3c9d2',atomStroke:'#7b818a',atomTxt:'#1d2433',ion:'#e9e0fa',ionStroke:'#8b76c0',
+        sol:null,nb:460,delay:.24,fill:'url(#gAl)',
+        precip:'#f6f7f9',precipName:'blanc',
+        note:"Au début, l'aluminium ne réagit presque pas : il est protégé par une fine couche d'oxyde. Ensuite la réaction devient vive. La solution reste incolore."},
+    cu:{id:'cu',name:'cuivre',sym:'Cu',z:2,ionName:'ion cuivre (II)',ionsName:'ions cuivre (II)',saltSuffix:'de cuivre (II)',
+        atom:'#c4693a',atomStroke:'#7a3a17',atomTxt:'#fff',ion:'#93c5fd',ionStroke:'#2563eb',
+        sol:null,nb:0,delay:0,fill:'url(#gCu)',noReact:true,
+        precip:'#3b82c4',precipName:'bleu',
+        note:"Le cuivre ne réagit pas avec l'acide chlorhydrique ni avec l'acide sulfurique dilué : aucune bulle, le métal ne disparaît pas, la solution reste incolore et le pH ne change pas. Les ions H⁺ ne peuvent pas « arracher » d'électrons au cuivre."}
+  };
+  const ACIDS={
+    hcl:{id:'hcl',name:'acide chlorhydrique',de:"d'acide chlorhydrique",salt:'chlorure',
+      an:{f:'Cl<sup>−</sup>',txt:'Cl⁻',name:'ion chlorure',names:'ions chlorure',z:1,atoms:{Cl:1},fill:'#c4ebbd',stroke:'#2f8f3a',r:15},
+      reagent:"nitrate d'argent",reagentF:'Ag<sup>+</sup>'},
+    h2so4:{id:'h2so4',name:'acide sulfurique dilué',de:"d'acide sulfurique",salt:'sulfate',
+      an:{f:'SO<sub>4</sub><sup>2−</sup>',txt:'SO₄²⁻',name:'ion sulfate',names:'ions sulfate',z:2,atoms:{S:1,O:4},fill:'#fde68a',stroke:'#b07d00',r:19},
+      reagent:'chlorure de baryum',reagentF:'Ba<sup>2+</sup>'}
+  };
+  const ionTxt=m=>m.sym+(m.z===2?'²⁺':'³⁺');
+  const ionF=m=>`${m.sym}<sup>${m.z}+</sup>`;
+  const COEF_MAX=12;
+  const CATS=[
+    ['experience','Carte « L\'expérience »'],
+    ['labels','Légendes de l\'expérience'],
+    ['ph','Valeur du pH'],
+    ['micro','Vue microscopique'],
+    ['zoom','Zoom sur un atome'],
+    ['tests','Carte « Tests d\'identification »'],
+    ['testres','Résultats des tests'],
+    ['equation','Carte « Équation de la réaction »'],
+    ['names','Noms sous les formules'],
+    ['states','États (s), (aq), (g)'],
+    ['coefs','Coefficients de l\'équation'],
+    ['roles','« Réactifs » et « Produits »'],
+    ['conservation','Tableau de conservation'],
+    ['halfeq','Demi-équations électroniques (lycée)'],
+    ['retenir','Encadré « À retenir »']
+  ];
+  const state={
+    m:METALS.fe, a:ACIDS.hcl, hOnly:false, excess:'exact',
+    t:0, playing:false, step:'bilan',
+    coef:{M:1,H:1,Mn:1,H2:1}, gcoef:{M:1,A:1,S:1,H2:1}, struck:{},
+    show:Object.fromEntries(CATS.map(c=>[c[0],c[0]!=='halfeq'])),
+    modeOf:Object.fromEntries(CATS.map(c=>[c[0],c[0]==='halfeq'?'erase':'quiz']))
+  };
+
+  // ================= cinétique =================
+  const span=()=>1-state.m.delay-.03;
+  const uOf=t=>state.m.noReact?0:clamp((t-state.m.delay)/span());
+  const xOf=t=>{const u=uOf(t); return 1-(1-u)*(1-u);};           // avancement (0 → 1)
+  const rateOf=t=>{const u=uOf(t); return (u>0&&u<1)?(1-u):0;};    // vitesse relative
+  const tOfX=q=>state.m.delay+(1-Math.sqrt(1-clamp(q)))*span();
+  const metalLeft=x=>state.excess==='metal'?1-.5*x:1-x;
+  const acidLeft=x=>state.excess==='acid'?1-.6*x:1-x;
+  // le pH monte au fur et à mesure que les ions H⁺ sont consommés, donc en même temps que le métal disparaît
+  const phOf=x=>1+(state.excess==='acid'?1.2:5)*x;
+
+  // ================= vue macroscopique =================
+  const PH_COL=['#d7263d','#e8432e','#f26b2a','#f89a2a','#f6c431','#e8de3a','#c3d83b','#7cc242','#3fae49','#2a9d8f','#2f6fb5','#3b4fa8','#4b3c99','#5b2c86','#5a1f6e'];
+  (function(){ const g=$('phScale'); for(let i=0;i<15;i++) el('rect',{x:418+i*(154/15),y:150,width:154/15+.5,height:18,fill:PH_COL[i]},g); el('rect',{x:418,y:150,width:154,height:18,fill:'none',stroke:'#7b818a','stroke-width':1},g); })();
+  const macroOv=$('macroOv');
+  function ov(parent,x,y,html,cls,cat){
+    const d=document.createElement('div'); d.className='ov '+(cls||'')+(cat?' mk':''); if(cat) d.dataset.cat=cat;
+    d.style.left=`calc(var(--u)*${x})`; d.style.top=`calc(var(--u)*${y})`; d.innerHTML=html; parent.appendChild(d); return d;
+  }
+  let pieces=[], bubbles=[], OV={};
+  const SURF=150;
+  function buildMacro(){
+    const m=state.m, R=rng(7+m.id.charCodeAt(0));
+    const pg=$('pieces'); pg.innerHTML='';
+    const base = m.id==='fe' ? [[238,372,13],[256,360,12],[276,366,14],[296,358,12],[312,368,13],[268,350,11],[290,346,11],[248,376,10],[300,376,11]]
+               : m.id==='zn' ? [[246,364,15],[272,370,17],[298,363,16],[260,346,14],[287,344,15]]
+               : m.id==='cu' ? [[244,366,13],[264,372,14],[286,368,14],[306,362,12],[256,350,12],[280,348,13],[298,350,11]]
+               : [[248,362,20],[285,366,22],[270,342,18],[302,345,17]];
+    pieces=base.map(([x,y,s],i)=>{
+      const g=el('g',{},pg); let d='';
+      const nv = m.id==='zn'||m.id==='cu'?11 : m.id==='fe'?7 : 7;
+      for(let k=0;k<nv;k++){ const a=k/nv*2*Math.PI, rr=s*(m.id==='zn'||m.id==='cu'?.85+.2*R():m.id==='fe'?.55+.55*R():.45+.7*R()); d+=(k?'L':'M')+(rr*Math.cos(a)).toFixed(1)+','+(rr*.8*Math.sin(a)).toFixed(1); }
+      el('path',{d:d+'Z',fill:m.fill,stroke:m.id==='al'?'#8c96a3':'#3a3f46','stroke-width':1,'stroke-linejoin':'round'},g);
+      if(m.id==='al') el('path',{d:`M${-s*.5},${-s*.1} L${s*.1},${s*.25} L${s*.45},${-s*.2}`,fill:'none',stroke:'#fff','stroke-width':1.3,opacity:.9},g);
+      return {x,y,s,g};
+    });
+    // bulles (instants de naissance répartis selon l'avancement)
+    const bg=$('bubbles'); bg.innerHTML='';
+    bubbles=[];
+    for(let i=0;i<m.nb;i++){
+      const p=pieces[i%pieces.length];
+      const tb=tOfX((i+R())/m.nb);
+      bubbles.push({tb, x0:p.x+(R()-.5)*p.s, y0:p.y-p.s*.4, r:1.8+R()*2.8, life:.09+R()*.07, ph:R()*6.3, p, c:el('circle',{r:2,fill:'#ffffff',stroke:'#3f6688','stroke-width':1.4,opacity:0},bg)});
+    }
+    macroOv.innerHTML='';
+    OV.sol=ov(macroOv,196,110,'','lab r','labels');
+    OV.gas=ov(macroOv,196,230,'','lab r','labels');
+    OV.met=ov(macroOv,196,362,'','lab r','labels');
+    OV.ph=ov(macroOv,495,64,'','phv','ph');
+  }
+  function solColor(x){
+    const b=[186,212,234], m=state.m; if(!m.sol) return `rgb(${b})`;
+    const k=clamp(x*m.solA); return `rgb(${b.map((v,i)=>Math.round(lerp(v,m.sol[i],k))).join(',')})`;
+  }
+  function renderMacro(){
+    const t=state.t, x=xOf(t), m=state.m;
+    const left=metalLeft(x), sc=Math.pow(Math.max(0,left),.75);
+    pieces.forEach(p=>{ p.g.setAttribute('transform',`translate(${p.x},${p.y+p.s*.5*(1-sc)}) scale(${sc.toFixed(3)})`); p.g.style.display=left<.015?'none':''; });
+    bubbles.forEach(b=>{
+      const a=(t-b.tb)/b.life;
+      if(a<0||a>=1||t<=0||t>=1){ if(b.on){ b.c.setAttribute('opacity',0); b.on=false; } return; }
+      b.on=true;
+      const ps=Math.pow(Math.max(0,metalLeft(xOf(b.tb))),.75);
+      const y0=b.p.y-(b.y0<b.p.y?b.p.s*.4*ps:0);
+      const y=lerp(y0,SURF+3,a), xx=b.p.x+(b.x0-b.p.x)*ps+Math.sin(b.ph+a*9)*(1.5+4*a);
+      b.c.setAttribute('cx',xx.toFixed(1)); b.c.setAttribute('cy',y.toFixed(1)); b.c.setAttribute('r',(b.r*(.75+.5*a)).toFixed(2));
+      b.c.setAttribute('opacity',a>.92?(1-a)*10:.95);
+    });
+    $('liquid').setAttribute('fill',solColor(x));
+    document.querySelectorAll('#tests .liq').forEach(l=>l.setAttribute('fill',testColor(x)));
+    $('foam').setAttribute('opacity',(rateOf(t)*.7).toFixed(2));
+    const ph=phOf(x);
+    OV.ph.textContent='pH = '+num(ph);
+    $('phMark').setAttribute('transform',`translate(${418+ph/14*154},150)`);
+    // légendes
+    const an = state.hOnly ? 'ions H⁺' : '';
+    if(x<.02) OV.sol.innerHTML = state.hOnly ? 'Solution acide<small>(ions hydrogène H⁺)</small>' : 'Solution<small>'+state.a.de+'</small>';
+    else if(acidLeft(x)<.02) OV.sol.innerHTML=`Solution contenant<small>des ${m.ionsName} (plus d'acide)</small>`;
+    else OV.sol.innerHTML=`La solution contient<small>de plus en plus d'${m.ionsName}</small>`;
+    const r=rateOf(t);
+    // phase
+    $('phase').textContent = t<=0 ? 'État initial' : t>=1 ? 'État final' : 'Transformation en cours';
+    $('scrub').value=Math.round(t*1000);
+    if(m.noReact){ OV.gas.innerHTML = t>0 ? 'Aucun<small>dégagement gazeux</small>' : ''; OV.gas.style.visibility=OV.gas.innerHTML?'':'hidden'; OV.met.innerHTML='Cuivre (solide) →'+(t>0?'<small>il ne disparaît pas</small>':''); return; }
+    OV.gas.innerHTML = r>.04 ? 'Dégagement gazeux →' : (m.id==='al'&&t>0&&t<m.delay ? 'Pas encore de bulles…<small>(couche d\'oxyde)</small>' : '');
+    OV.gas.style.visibility = OV.gas.innerHTML?'':'hidden';
+    OV.met.innerHTML = left<.03 ? 'Le métal a<small>entièrement disparu</small>' : `${cap1(m.name)} (solide) →`+(t>=1?'<small>il en reste : plus d\'ions H⁺</small>':x>.05?'<small>il disparaît peu à peu</small>':'');
+  }
+
+  // ================= vue microscopique =================
+  let MI=null;
+  const LY0=352, LY1=394, SY=312;
+  function buildMicro(){
+    const m=state.m, a=state.a.an, R=rng(42+m.id.charCodeAt(1)+state.a.id.length*7+(state.excess.length));
+    const g=$('microG'); g.innerHTML='';
+    const z=m.z, perU = z===3?2:1, U = m.noReact?0:z===3?3:8, b=perU*z, d=b/2;
+    // grain de métal : empilement d'atomes au fond du tube
+    const nReactAtoms=U*perU, nAtoms=m.noReact?8:nReactAtoms+(state.excess==='metal'?(z===3?6:7):0);
+    let n0=1; while(n0*(n0+1)/2<nAtoms) n0++;
+    const lattice=[]; let rest=nAtoms;
+    for(let r=0;rest>0;r++){ const n=Math.min(n0-r,rest); for(let i=0;i<n;i++) lattice.push({x:300+(i-(n-1)/2)*40, y:394-r*35, row:r}); rest-=n; }
+    // on dissout d'abord les atomes du haut
+    const order=lattice.map((p,i)=>i).sort((i,j)=>lattice[j].y-lattice[i].y||Math.abs(lattice[i].x-300)-Math.abs(lattice[j].x-300)).reverse();
+    const unitAtoms=[]; for(let j=0;j<U;j++) unitAtoms.push(order.slice(j*perU,(j+1)*perU));
+    const nReact=U*b, nH=m.noReact?16:nReact+(state.excess==='acid'?6:0);
+    const nAn = state.hOnly?0:Math.ceil(nH/a.z);
+    const nIon=U*perU;
+    // positions de repos dans la solution
+    const homes=[]; let tries=0, minD=44;
+    while(homes.length<nH+nAn+nIon && tries<20000){
+      tries++; if(tries%3000===0) minD-=4;
+      const p={x:28+R()*544,y:36+R()*(z===3?190:200)};
+      if(homes.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>minD)) homes.push(p);
+    }
+    const ionHomes=homes.splice(0,nIon), hHomes=homes.splice(0,nH), anHomes=homes.splice(0,nAn);
+    // les H⁺ qui réagissent : les plus proches des atomes concernés
+    const free=hHomes.map((p,i)=>i), assign=[];
+    unitAtoms.forEach(atoms=>{
+      const cx=atoms.reduce((s,i)=>s+lattice[i].x,0)/atoms.length;
+      for(let k=0;k<b;k++){ free.sort((i,j)=>Math.abs(hHomes[i].x-cx)-Math.abs(hHomes[j].x-cx)+(hHomes[j].y-hHomes[i].y)*.15); assign.push(free.shift()); }
+    });
+    const mk=(cls,r,fill,stroke,txt,txtCol,fs)=>{ const gg=el('g',{},g); el('circle',{r,fill,stroke,'stroke-width':2},gg); const tx=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':fs||13,'font-weight':700,fill:txtCol||'#1d2433','font-family':'system-ui,sans-serif'},gg); tx.textContent=txt; gg._c=gg.firstChild; gg._t=tx; return gg; };
+    const atomEls=lattice.map(p=>{ const e=mk('atom',19,m.atom,m.atomStroke,m.sym,m.atomTxt,14); e.setAttribute('transform',`translate(${p.x},${p.y})`); return e; });
+    const anEls=anHomes.map(()=>mk('an',a.r+3,a.fill,a.stroke,a.txt,'#1d2433',a.z===2?13:15));
+    const hEls=hHomes.map(()=>mk('h',14,'#ffffff','#e3342f','H⁺','#c62828',13));
+    const h2Els=[]; for(let i=0;i<U*d;i++){ const gg=el('g',{},g); el('circle',{cx:-8,r:11,fill:'#ffffff',stroke:'#8a94a6','stroke-width':1.5},gg); el('circle',{cx:8,r:11,fill:'#ffffff',stroke:'#8a94a6','stroke-width':1.5},gg); const tx=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':11,'font-weight':700,fill:'#475569','font-family':'system-ui,sans-serif'},gg); tx.textContent='H₂'; tx.setAttribute('font-size',13); h2Els.push(gg); }
+    const eEls=[]; for(let i=0;i<nReact;i++){ const gg=el('g',{},g); el('circle',{r:7,fill:'#facc15',stroke:'#a16207','stroke-width':1.5},gg); const tx=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':8,'font-weight':800,fill:'#713f12','font-family':'system-ui,sans-serif'},gg); tx.textContent='e⁻'; eEls.push(gg); }
+    // calendrier des unités de réaction
+    const D=.32, RISE=.3;
+    // positions des H⁺ quand ils captent l'électron (cap) puis des atomes H posés sur la surface (ads),
+    // écartées pour que les atomes H ne se touchent pas avant de former H₂
+    const spread=(pts,minD,A0)=>{ for(let it=0;it<60;it++) for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+        const dx=pts[j].x-pts[i].x, dy=pts[j].y-pts[i].y, d=Math.hypot(dx,dy)||.01;
+        if(d<minD){ const f=(minD-d)/2, ux=dx/d, uy=dy/d; pts[i].x-=ux*f; pts[j].x+=ux*f; pts[i].y-=uy*f*.3; pts[j].y+=uy*f*.3; } }
+      return pts; };
+    const units=unitAtoms.map((atoms,j)=>{ const tc=tOfX((j+.5)/U);
+      const cap=[], ads=[];
+      for(let k=0;k<b;k++){ const A=lattice[atoms[Math.floor(k/z)]], ang=(-90+((k%z)-(z-1)/2)*(z===3?55:70))*Math.PI/180;
+        cap.push({x:A.x+Math.cos(ang)*52, y:A.y+Math.sin(ang)*52}); ads.push({x:A.x+Math.cos(ang)*34, y:A.y+Math.sin(ang)*34}); }
+      spread(cap,40); spread(ads,36);
+      return {atoms, cap, ads, ws:clamp(tc-D/2,0,1-.85*D-RISE)}; });
+    MI={ymax:Math.min(...lattice.map(q=>q.y))-40,U,b,d,z,perU,lattice,units,ionHomes,hHomes,anHomes,assign,atomEls,anEls,hEls,h2Els,eEls,D,RISE};
+    // légende
+    const L=(svg,txt)=>`<span><svg viewBox="-12 -12 24 24">${svg}</svg>${txt}</span>`;
+    $('microLegend').innerHTML=[
+      L(`<circle r="10" fill="${m.atom}" stroke="${m.atomStroke}" stroke-width="2"/>`,`atome de ${m.name} ${m.sym}`),
+      L(`<circle r="10" fill="${m.ion}" stroke="${m.ionStroke}" stroke-width="2"/>`,`${m.ionName} ${ionTxt(m)}`),
+      L(`<circle r="9" fill="#fff" stroke="#e3342f" stroke-width="2"/>`,'ion hydrogène H⁺'),
+      state.hOnly?'':L(`<circle r="10" fill="${a.fill}" stroke="${a.stroke}" stroke-width="2"/>`,`${a.name} ${a.txt}`),
+      L(`<circle cx="-4" r="7" fill="#fff" stroke="#8a94a6" stroke-width="1.5"/><circle cx="4" r="7" fill="#fff" stroke="#8a94a6" stroke-width="1.5"/>`,'molécule de dihydrogène H₂'),
+      L(`<circle r="6" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>`,'électron e⁻')
+    ].join('');
+    $('microNote').textContent='Les molécules d\'eau ne sont pas représentées.'+(state.hOnly?' Les ions négatifs de l\'acide non plus.':'');
+  }
+  function renderMicro(T){
+    if(!MI) return;
+    const t=state.t, m=state.m, {b,z,lattice,units,ionHomes,hHomes,anHomes,assign,atomEls,anEls,hEls,h2Els,eEls,D,RISE}=MI;
+    // déplacement des ions dans toute la solution (marche lissée, rebond sur les bords)
+    const fold=(v,lo,hi)=>{ const w=hi-lo; let u=((v-lo)%(2*w)+2*w)%(2*w); return lo+(u>w?2*w-u:u); };
+    const jit=(i,p)=>{ const f1=.23+(i*37%17)/60, f2=.41+(i*53%13)/45, ph=i*2.399;
+      const x=p.x+140*Math.sin(T*f1+ph)+70*Math.sin(T*f2*1.3+ph*1.7)+3*Math.sin(T*6+i);
+      const y=p.y+90*Math.sin(T*f2+ph*.7)+45*Math.cos(T*f1*1.6+ph*2.3)+3*Math.cos(T*5+i);
+      return [fold(x,22,578), fold(y,26,MI.ymax)]; };
+    const tr=(e,x,y)=>e.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    anEls.forEach((e,i)=>{ const [x,y]=jit(i+50,anHomes[i]); tr(e,x,y); });
+    const reacting=new Set(assign);
+    hHomes.forEach((p,i)=>{ if(!reacting.has(i)){ const [x,y]=jit(i,p); tr(hEls[i],x,y); hEls[i].style.display=''; } });
+    let ionK=0;
+    units.forEach((u,j)=>{
+      const lu=clamp((t-u.ws)/D);
+      const atomPos=u.atoms.map(i=>lattice[i]);
+      // H⁺ de cette unité
+      const tgt=[];
+      for(let k=0;k<b;k++){
+        const ai=Math.floor(k/z), A=atomPos[ai];
+        const T2=u.cap[k];
+        tgt.push(T2);
+        const hi=assign[j*b+k], e=hEls[hi], ee=eEls[j*b+k];
+        const ads=u.ads[k];                 // atome H fixé (adsorbé) sur la surface du métal
+        tgt[tgt.length-1]=ads;
+        const qh=ease(clamp((lu-.5)/.12));
+        e._t.textContent=qh>.5?'H':'H⁺'; e._c.setAttribute('stroke',mixC('#e3342f','#64748b',qh)); e._t.setAttribute('fill',mixC('#c62828','#475569',qh));
+        if(lu<.6){
+          const [hx,hy]=jit(hi,hHomes[hi]); const kk=ease(clamp(lu/.35));
+          tr(e,lerp(hx,T2.x,kk),lerp(hy,T2.y,kk)); e.style.display='';
+        } else if(lu<.86){
+          const kk=ease(clamp((lu-.6)/.1)); tr(e,lerp(T2.x,ads.x,kk),lerp(T2.y,ads.y,kk)); e.style.display='';
+        } else e.style.display='none';
+        if(lu>.35&&lu<.62){ const kk=ease(clamp((lu-.35)/.24)); tr(ee,lerp(A.x,T2.x,kk),lerp(A.y,T2.y,kk)); ee.style.display=''; }
+        else ee.style.display='none';
+      }
+      // molécules H₂
+      for(let p=0;p<b/2;p++){
+        const e=h2Els[j*(b/2)+p], c1=tgt[2*p], c2=tgt[2*p+1];
+        const kr=(t-(u.ws+.85*D))/RISE;   // montée lente de H₂, indépendante de la fin de l'unité
+        if(kr>=0&&kr<1){
+          const k=kr, cx=(c1.x+c2.x)/2+Math.sin(k*10+p)*10, cy=lerp((c1.y+c2.y)/2,-40,k);
+          tr(e,cx,cy); e.style.display='';
+        } else e.style.display='none';
+      }
+      // atomes → ions
+      u.atoms.forEach((ai)=>{
+        const e=atomEls[ai], A=lattice[ai], H=ionHomes[ionK], iK=ionK++;
+        // passage progressif atome → ion pendant le départ des électrons
+        const q=ease(clamp((lu-.4)/.25));
+        e._c.setAttribute('fill',mixC(m.atom,m.ion,q)); e._c.setAttribute('stroke',mixC(m.atomStroke,m.ionStroke,q));
+        e._t.textContent=q>.5?ionTxt(m):m.sym; e._t.setAttribute('fill',q>.5?'#1d2433':m.atomTxt);
+        if(lu<.6) tr(e,A.x,A.y);
+        else{
+          const [hx,hy]=jit(iK+30,H), k=ease(clamp((lu-.6)/.4));
+          tr(e,lerp(A.x,hx,k),lerp(A.y,hy,k));
+          if(!e._top){ e.parentNode.appendChild(e); e._top=true; }
+        }
+      });
+    });
+  }
+
+  // ================= animation =================
+  let lastTs=null;
+  function frame(ts){
+    if(state.playing){
+      if(lastTs!=null){ state.t=Math.min(1,state.t+(ts-lastTs)/+$('speed').value); }
+      lastTs=ts;
+      if(state.t>=1){ state.playing=false; $('play').textContent='↻ Rejouer'; }
+    }
+    renderMacro(); renderMicro(ts/1000);
+    requestAnimationFrame(frame);
+  }
+  function play(){ if(state.t>=1) state.t=0; state.playing=true; lastTs=null; $('play').textContent='⏸ Pause'; }
+  function stop(){ state.playing=false; $('play').textContent=state.t>=1?'↻ Rejouer':'▶ Lancer'; }
+  $('play').onclick=()=>state.playing?stop():play();
+  $('toStart').onclick=()=>{state.t=0;stop();};
+  $('toEnd').onclick=()=>{state.t=1;stop();};
+  $('scrub').oninput=e=>{state.t=e.target.value/1000;stop();};
+  document.addEventListener('keydown',e=>{ if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)){ e.preventDefault(); state.playing?stop():play(); } });
+
+  // ================= tests d'identification =================
+  function tubeSVG(id,liq){
+    return `<clipPath id="${id}c"><path d="M62,40 L62,150 A18,18 0 0 0 98,150 L98,40 Z"/></clipPath>
+      <g clip-path="url(#${id}c)"><rect x="55" y="${liq}" width="50" height="150" fill="#bad4ea" class="liq"/><g class="inside"></g></g>
+      <path d="M62,40 L62,150 A18,18 0 0 0 98,150 L98,40" fill="none" stroke="#8aa2b8" stroke-width="2.5"/>
+      <ellipse cx="80" cy="40" rx="19" ry="3" fill="none" stroke="#8aa2b8" stroke-width="2.5"/>`;
+  }
+  // flacon compte-gouttes avec son étiquette, posé à droite du tube
+  // flacon compte-gouttes (origine = pointe du compte-gouttes), étiquette en dessous
+  const DR0=[146,26,0], DR1=[80,30,180];
+  const drT=k=>`translate(${lerp(DR0[0],DR1[0],k)},${lerp(DR0[1],DR1[1],k)}) rotate(${lerp(DR0[2],DR1[2],k)})`;
+  const dropper=lines=>`<g class="dropper" transform="${drT(0)}">
+        <path d="M-2,0 h4 l2,12 h-8 z" fill="#f1f5f9" stroke="#94a3b8"/>
+        <rect x="-7" y="12" width="14" height="10" rx="2" fill="#475569"/>
+        <rect x="-5" y="22" width="10" height="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".8"/>
+        <path d="M-5,27 h10 q11,3 11,13 v28 q0,6 -6,6 h-20 q-6,0 -6,-6 v-28 q0,-10 11,-13 z" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+        <path d="M-15,52 h30 v16 q0,4 -4,4 h-22 q-4,0 -4,-4 z" fill="#dbeafe" opacity=".9"/>
+        <rect x="-13" y="38" width="26" height="12" rx="2" fill="#fff" stroke="#94a3b8" stroke-width=".8"/>
+      </g>
+      <g font-family="system-ui,sans-serif" font-size="11" fill="#334155" text-anchor="middle">${lines.map((l,i)=>`<text x="146" y="${118+i*13}">${l}</text>`).join('')}</g><g class="drops"></g>`;
+  const testColor=x=>{ const b=[236,242,246], m=state.m; if(!m.sol) return `rgb(${b})`; const k=clamp(x*m.solA); return `rgb(${b.map((v,i)=>Math.round(lerp(v,m.sol[i],k))).join(',')})`; };
+  function buildTests(){
+    const m=state.m, a=state.a;
+    const box=(id,title,what,btn,svg)=>`<div class="tbox" id="${id}"><h4>${title}</h4><p class="what">${what}</p>
+      <svg viewBox="0 -50 200 230">${svg}</svg><button class="btn primary sm run">${btn}</button><p class="res mk" data-cat="testres"></p></div>`;
+    let html=box('tH2','Test du gaz formé','On bouche le tube pendant la réaction pour garder le gaz. Puis on retire le bouchon et on approche aussitôt une allumette enflammée.','🔥 Déboucher et approcher l\'allumette',
+      tubeSVG('a',95)+`<g class="stopper"><path d="M62,26 h36 l-4,20 h-28 z" fill="#9a5b3b" stroke="#5e3420" stroke-width="1.5"/><path d="M66,30 h28" stroke="#c28466" stroke-width="2"/></g><g class="match" transform="translate(122,16)"><line x1="0" y1="0" x2="34" y2="-22" stroke="#c89b5e" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="0" r="4" fill="#8b2b1a"/>
+       <path class="flame" d="M0,-16 C6,-8 6,-2 0,2 C-6,-2 -6,-8 0,-16Z" fill="#ffb020" stroke="#ff7a00" stroke-width="1.5"/></g>
+       <circle class="flash" cx="80" cy="34" r="0" fill="#fff3b0" opacity="0"/>
+       <text class="pop" x="80" y="20" text-anchor="middle" font-size="26" font-weight="900" fill="#c2410c" opacity="0" font-family="system-ui,sans-serif">POP !</text>`);
+    html+=box('tIon','Test des ions métalliques','On prélève un peu de la solution du tube et on y ajoute quelques gouttes de solution d\'hydroxyde de sodium (soude).','💧 Ajouter la solution d\'hydroxyde de sodium',
+      tubeSVG('b',100)+dropper(['solution','d\'hydroxyde','de sodium']));
+    if(!state.hOnly) html+=box('tAn',`Test des ${a.an.names}`,`On prélève un peu de la solution du tube et on y ajoute quelques gouttes de solution de ${a.reagent}.`,`💧 Ajouter la solution de ${a.reagent}`,
+      tubeSVG('c',100)+dropper(['solution','de '+a.reagent.split(' ')[0],a.reagent.split(' ').slice(1).join(' ')]));
+    $('tests').innerHTML=html;
+    document.querySelectorAll('#tests .tbox').forEach(bx=>{
+      bx.querySelector('.liq').setAttribute('fill',testColor(xOf(state.t)));
+      bx.querySelector('.run').onclick=()=>runTest(bx);
+    });
+    bindMasks($('tests'));
+  }
+  function animate(dur,fn,done){ const t0=performance.now(); (function st(n){ const p=clamp((n-t0)/dur); fn(p); if(p<1) requestAnimationFrame(st); else if(done) done(); })(t0); }
+  function precip(bx,col,amount){
+    const g=bx.querySelector('.inside'); g.innerHTML=''; const R=rng(5);
+    const n=Math.round(26*amount);
+    for(let i=0;i<n;i++) el('ellipse',{cx:64+R()*32,cy:108+R()*55,rx:2+R()*3,ry:1.5+R()*2.2,fill:col,stroke:'#8a94a6','stroke-width':.4,opacity:0,class:'pp'},g);
+    return [...g.querySelectorAll('.pp')];
+  }
+  function drops(bx,done){
+    const dr=bx.querySelector('.dropper');
+    animate(900,p=>dr.setAttribute('transform',drT(ease(p))),()=>dropsGo(bx,()=>{ done&&done(); setTimeout(()=>animate(800,p=>dr.setAttribute('transform',drT(ease(1-p)))),500); }));
+  }
+  function dropsGo(bx,done){
+    const g=bx.querySelector('.drops'); g.innerHTML='';
+    const ds=[0,1,2].map(()=>el('ellipse',{cx:80,cy:42,rx:2.5,ry:3.5,fill:'#cfe3f5',stroke:'#7aa0c4','stroke-width':.8,opacity:0},g));
+    animate(1300,p=>ds.forEach((d,i)=>{ const q=clamp(p*3-i*.9); d.setAttribute('cy',42+q*58); d.setAttribute('opacity',q>0&&q<1?1:0); }),done);
+  }
+  function runTest(bx){
+    const m=state.m, a=state.a, x=xOf(state.t), res=bx.querySelector('.res'), btn=bx.querySelector('.run');
+    bx.querySelector('.liq').setAttribute('fill',testColor(x));
+    res.innerHTML=''; btn.disabled=true;
+    const fin=html=>{ res.innerHTML=html; btn.disabled=false; applyMasks(); };
+    if(bx.id==='tH2'){
+      const match=bx.querySelector('.match'), flash=bx.querySelector('.flash'), pop=bx.querySelector('.pop'), flame=bx.querySelector('.flame');
+      const gas = state.t>0 && x>.01;
+      const stp=bx.querySelector('.stopper');
+      flame.style.display=''; pop.setAttribute('opacity',0); flash.setAttribute('opacity',0);
+      const back=()=>setTimeout(()=>animate(600,p=>{ const k=ease(1-p); stp.setAttribute('transform',`translate(${-48*k},${-6*k}) rotate(${-25*k} 80 36)`); }),1600);
+      animate(600,p=>{ const k=ease(p); stp.setAttribute('transform',`translate(${-48*k},${-6*k}) rotate(${-25*k} 80 36)`); },()=>
+      animate(700,p=>{ const k=ease(p); match.setAttribute('transform',`translate(${lerp(122,92,k)},${lerp(16,30,k)})`); },()=>{
+        if(!gas){ setTimeout(()=>{ fin(m.noReact?'La flamme ne change pas : aucun gaz ne se forme, le cuivre ne réagit pas avec l\'acide.':'La flamme ne change pas : aucun gaz ne s\'est encore formé. Lance la réaction !'); animate(500,p=>match.setAttribute('transform',`translate(${lerp(92,122,p)},${lerp(30,16,p)})`)); back(); },400); return; }
+        animate(700,p=>{ flash.setAttribute('r',4+p*36); flash.setAttribute('opacity',(1-p)*.9); pop.setAttribute('opacity',p<.8?1:(1-p)*5); pop.setAttribute('font-size',18+p*14); if(p>.1) flame.style.display='none'; },()=>{
+          fin('« Pop ! » : une légère détonation. Le gaz qui se dégage est du <b>dihydrogène H<sub>2</sub></b>.');
+          setTimeout(()=>{ match.setAttribute('transform','translate(122,16)'); flame.style.display=''; },900);
+          back();
+        });
+      }));
+    } else if(bx.id==='tIon'){
+      const pp=precip(bx,m.precip,clamp(x*1.3));
+      drops(bx,()=>{
+        animate(900,p=>pp.forEach(e=>e.setAttribute('opacity',p*.95)),()=>{
+          if(m.noReact){ fin(`Pas de précipité : la solution ne contient pas d'${m.ionsName}. Le cuivre ne s'est pas dissous. (Des ions cuivre (II) donneraient un précipité bleu.)`); return; }
+          if(x<.02||state.t<=0){ fin(`Pas de précipité : il n'y a pas encore d'${m.ionsName} dans la solution.`); return; }
+          let s=`Il se forme un <b>précipité ${m.precipName}</b> : la solution contient des <b>${m.ionsName} ${ionF(m)}</b>.`;
+          if(m.id==='fe') s+=' La couleur vert pâle de la solution le laissait deviner.';
+          else s+=' (Les ions zinc et aluminium donnent tous les deux un précipité blanc.)';
+          fin(s);
+        });
+      });
+    } else {
+      const pp=precip(bx,'#f8f8f6',.9);
+      drops(bx,()=>{
+        animate(900,p=>pp.forEach(e=>e.setAttribute('opacity',p*.95)),()=>{
+          const tail=m.noReact?'':` Le résultat est le même avant et après la réaction : ces ions n'ont pas été transformés, ce sont des <b>ions spectateurs</b>.`;
+          if(a.id==='hcl'){
+            fin(`<b>Précipité blanc</b> (qui noircit lentement à la lumière) : la solution contient des <b>ions chlorure Cl<sup>−</sup></b>.`+tail);
+            // quelques grains légèrement violacés seulement
+            animate(3000,p=>pp.forEach((e,i)=>{ if(i%5===2) e.setAttribute('fill',`rgb(${Math.round(lerp(248,196,p))},${Math.round(lerp(248,182,p))},${Math.round(lerp(246,214,p))})`); }));
+          } else fin(`<b>Précipité blanc</b> : la solution contient des <b>ions sulfate SO<sub>4</sub><sup>2−</sup></b>.`+tail);
+        });
+      });
+    }
+  }
+
+  // ================= équation =================
+  const BAL=()=>{ const z=state.m.z, a=z===3?2:1, b=a*z, c=b/state.a.an.z; return {M:a,H:b,Ar:c,Mn:a,Ap:c,H2:b/2}; };
+  const SP={
+    M:()=>({f:state.m.sym, st:'s', n:state.m.name, atoms:{[state.m.sym]:1}, q:0}),
+    H:()=>({f:'H<sup>+</sup>', st:'aq', n:'ion hydrogène', atoms:{H:1}, q:1}),
+    Ar:()=>({f:state.a.an.f, st:'aq', n:state.a.an.name, atoms:state.a.an.atoms, q:-state.a.an.z}),
+    Mn:()=>({f:ionF(state.m), st:'aq', n:state.m.ionName, atoms:{[state.m.sym]:1}, q:state.m.z}),
+    Ap:()=>({f:state.a.an.f, st:'aq', n:state.a.an.name, atoms:state.a.an.atoms, q:-state.a.an.z}),
+    H2:()=>({f:'H<sub>2</sub>', st:'g', n:'dihydrogène', atoms:{H:2}, q:0})
+  };
+  const SIDES={net:{R:['M','H'],P:['Mn','H2']}};
+  const gcd=(a,b)=>{while(b){[a,b]=[b,a%b];}return a;};
+  // contenu des parenthèses : (hIn H⁺ + anion) et (mIn ion métallique + sIn anions), électriquement neutres
+  const inner=()=>{ const az=state.a.an.z, mz=state.m.z, g=gcd(mz,az); return {hIn:az, mIn:az/g, sIn:mz/g}; };
+  const BALG=()=>{ const b=BAL(), I=inner(); return {M:b.M, A:b.H/I.hIn, S:b.M/I.mIn, H2:b.H2}; };
+  const distCoef=()=>{ const g=state.gcoef, I=inner(); return {M:g.M, H:g.A*I.hIn, Ar:g.A, Mn:g.S*I.mIn, Ap:g.S*I.sIn, H2:g.H2}; };
+  const fromGroups=()=>{ const g=state.gcoef, I=inner(); return {M:g.M, H:g.A*I.hIn, Mn:g.S*I.mIn, H2:g.H2}; };
+  const saltName=()=>state.a.salt+' '+state.m.saltSuffix;
+  function coefBox(set,k,c,edit){
+    return `<span class="coefbox">${edit?`<span class="coefarrows"><button class="carr" data-set="${set}" data-k="${k}" data-d="1" ${c>=COEF_MAX?'disabled':''} aria-label="augmenter">▲</button><button class="carr" data-set="${set}" data-k="${k}" data-d="-1" ${c<=1?'disabled':''} aria-label="diminuer">▼</button></span>`:''}<span class="coef mk" data-cat="coefs">${c===1?(edit?'<span class="one">1</span>':''):c}</span></span>`;
+  }
+  function term(k,o){
+    const s=SP[k]();
+    let cb;
+    if(o.inner!==undefined) cb = o.inner>1?`<span class="coefin">${o.inner}</span>`:'';
+    else if(o.set==='full') cb = coefBox('full',k,state.gcoef[k],o.edit);
+    else cb = coefBox('net',k,o.vals?o.vals[k]:state.coef[k],o.edit);
+    if(o.hl && o.hl.includes(k)) cb=cb.replace('class="coef mk"','class="coef mk pulse"');
+    return `<span class="term${o.strike?' strikable':''}${o.strike&&state.struck[k]?' struck':''}" data-k="${k}"><span class="tf">${cb}<span class="f">${s.f}<span class="st mk" data-cat="states">(${s.st})</span></span></span><span class="tn mk" data-cat="names">${s.n}</span></span>`;
+  }
+  const op=s=>`<span class="op">${s}</span>`;
+  function eqLine(mode,o){
+    const m=state.m, a=state.a;
+    let L,Rr;
+    if(mode==='full'){
+      const I=inner(), f={...o,set:'full'};
+      const grp=(gk,items,lab)=>`<span class="grp" data-g="${gk}"><span class="grpin"><span class="tf">${coefBox('full',gk,state.gcoef[gk],o.edit)}</span><span class="par">(</span>${items}<span class="par">)</span></span><span class="glab">${lab}</span></span>`;
+      L=term('M',f)+op('+')+grp('A',term('H',{...o,inner:I.hIn})+op('+')+term('Ar',{...o,inner:1}),`solution ${a.de}`);
+      Rr=grp('S',term('Mn',{...o,inner:I.mIn})+op('+')+term('Ap',{...o,inner:I.sIn}),`solution de ${saltName()}`)+op('+')+term('H2',f);
+    } else if(mode==='dist'){
+      const v=distCoef(), d={...o,vals:v};
+      L=term('M',d)+op('+')+term('H',d)+op('+')+term('Ar',d);
+      Rr=term('Mn',d)+op('+')+term('Ap',d)+op('+')+term('H2',d);
+    } else {
+      L=term('M',o)+op('+')+term('H',o); Rr=term('Mn',o)+op('+')+term('H2',o);
+    }
+    return `<div class="eq-wrap"><div class="eqline"><div class="side r"><div class="terms">${L}</div><div class="role mk" data-cat="roles">${mode!=='net'?'ÉTAT INITIAL':'RÉACTIFS'}</div></div><span class="arr">→</span><div class="side p"><div class="terms">${Rr}</div><div class="role mk" data-cat="roles">${mode!=='net'?'ÉTAT FINAL':'PRODUITS'}</div></div></div></div>`;
+  }
+  const fmtQ=q=>q>0?'+'+q:q<0?'−'+(-q):'0';
+  function conservation(mode){
+    let rows, ks;
+    if(mode==='full'){
+      const g=state.gcoef, I=inner(), M=state.m.sym, an=state.a.an.atoms;
+      rows=[[`Atomes ${M}`, g.M, g.S*I.mIn], ['Atomes H', g.A*I.hIn, 2*g.H2]];
+      Object.keys(an).forEach(e=>rows.push([`Atomes ${e}`, g.A*an[e], g.S*I.sIn*an[e]]));
+      ks=[g.M,g.A,g.S,g.H2];
+    } else {
+      const sd=SIDES.net, c=state.coef;
+      const cnt=(kk,e)=>kk.reduce((s,k)=>s+c[k]*(SP[k]().atoms[e]||0),0);
+      const chg=kk=>kk.reduce((s,k)=>s+c[k]*SP[k]().q,0);
+      rows=[state.m.sym,'H'].map(e=>[`Atomes ${e}`,cnt(sd.R,e),cnt(sd.P,e)]);
+      rows.push(['Charge électrique',chg(sd.R),chg(sd.P),true]);
+      ks=[...sd.R,...sd.P].map(k=>c[k]);
+    }
+    const bad=rows.filter(r=>r[1]!==r[2]).map(r=>r[3]?'la charge électrique':'les atomes '+r[0].split(' ')[1]);
+    const g=ks.reduce(gcd);
+    let verdict = bad.length ? `<span class="ko">✗ Pas encore ajustée : ${bad.join(', ')} ne se conserve${bad.length>1?'nt':''} pas.</span>`
+      : `<span class="ok">✓ L'équation est ajustée : ${mode==='full'?'les atomes se conservent (chaque parenthèse est électriquement neutre)':'les atomes et la charge électrique se conservent'}.</span>`+(g>1?` <span class="small">(on peut diviser tous les coefficients par ${g})</span>`:'');
+    const table=`<table class="cons mk" data-cat="conservation"><tr><th></th><th style="color:#245fa8">${mode==='full'?'État initial':'Réactifs'}</th><th style="color:#1f7a44">${mode==='full'?'État final':'Produits'}</th><th></th></tr>`+
+      rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[3]?fmtQ(r[1]):r[1]}</td><td>${r[3]?fmtQ(r[2]):r[2]}</td><td class="${r[1]===r[2]?'y':'n'}">${r[1]===r[2]?'✓':'✗'}</td></tr>`).join('')+`</table>`;
+    return {ok:!bad.length, html:table+`<p class="fb mk" data-cat="conservation">${verdict}</p>`};
+  }
+  function halfEq(){
+    const m=state.m, z=m.z;
+    return `<div class="halfeq mk" data-cat="halfeq">Le métal cède des électrons : <b>${m.sym} → ${ionF(m)} + ${z} e<sup>−</sup></b><br>
+      Les ions hydrogène les captent : <b>2 H<sup>+</sup> + 2 e<sup>−</sup> → H<sub>2</sub></b>
+      ${z===3?'<br><span class="small">Pour échanger autant d\'électrons : 2 atomes d\'aluminium (6 e<sup>−</sup>) pour 3 molécules H<sub>2</sub>.</span>':''}</div>`;
+  }
+  const stepsList=()=>state.hOnly
+    ? [['bilan','1. Réactifs et produits'],['net','2. Équation avec les ions H⁺']]
+    : [['bilan','1. Réactifs et produits'],['full','2. Équation complète'],['unpar','3. Enlever les parenthèses'],['spect','4. Ions spectateurs'],['net','5. Équation simplifiée']];
+  let fbMsg='';
+  function renderEq(){
+    if(state.m.noReact){
+      $('steps').innerHTML='';
+      $('stepBody').innerHTML=`<p class="words">cuivre + ions hydrogène<span class="arrw">→</span>aucune réaction</p>
+        <p class="instr">Le cuivre ne disparaît pas, aucun gaz ne se forme, le test à la soude ne montre aucun ion cuivre et le pH reste le même : <b>il n'y a pas de transformation chimique</b>, donc pas d'équation à écrire.</p>
+        <p class="instr small">Compare avec le fer, le zinc ou l'aluminium : tous les métaux ne sont pas attaqués par les acides.</p>`;
+      renderRetenir(); return;
+    }
+    const sl=stepsList(); if(!sl.some(s=>s[0]===state.step)) state.step='bilan';
+    $('steps').innerHTML=sl.map(([k,l])=>`<button data-s="${k}" class="${k===state.step?'on':''}">${l}</button>`).join('');
+    const m=state.m, a=state.a, b=$('stepBody');
+    let h='';
+    if(state.step==='bilan'){
+      h+=`<p class="words">${m.name} + ions hydrogène<span class="arrw">→</span>${m.ionsName} + dihydrogène</p>`;
+      h+=`
+      <div class="bilan"><div class="bcol r"><h5 class="mk" data-cat="roles">RÉACTIFS</h5>
+        <div class="bitem"><span class="chip">${m.sym}</span><span>Le <b>${m.name}</b>, un métal (solide). <span class="tst">Il disparaît peu à peu.</span></span></div>
+        <div class="bitem"><span class="chip">H<sup>+</sup></span><span>Les <b>ions hydrogène</b>, responsables de l'acidité. <span class="tst">Ils sont consommés : le pH augmente.</span></span></div>
+      </div><div class="bcol p"><h5 class="mk" data-cat="roles">PRODUITS</h5>
+        <div class="bitem"><span class="chip">H<sub>2</sub></span><span>Le <b>dihydrogène</b>, un gaz. <span class="tst">Test : détonation (« pop ») avec une flamme.</span></span></div>
+        <div class="bitem"><span class="chip">${ionF(m)}</span><span>Les <b>${m.ionsName}</b>, dans la solution. <span class="tst">Test : précipité ${m.precipName} avec la solution d'hydroxyde de sodium.</span></span></div>
+      </div></div>`+(state.hOnly?'':`<div class="bcol x"><h5>NI RÉACTIFS NI PRODUITS : PRÉSENTS AVANT ET APRÈS</h5>
+        <div class="bitem"><span class="chip">${a.an.f}</span><span>Les <b>${a.an.names}</b> apportés par l'${a.name.replace(' dilué','')} sont présents avec les réactifs au début, et toujours présents avec les produits à la fin : ils ne sont pas transformés. Ce ne sont ni des réactifs ni des produits. <span class="tst">Test au ${a.reagent} : même résultat avant et après la réaction.</span></span></div></div>`);
+    } else if(state.step==='full'){
+      h+=`<p class="instr">Ajuste les coefficients avec ▲ ▼ (devant le métal, devant chaque parenthèse et devant H<sub>2</sub>) : chaque sorte d'atome doit être en même nombre des deux côtés de la flèche.</p>`;
+      h+=eqLine('full',{edit:true});
+      h+=conservation('full').html;
+      h+=`<div class="eqbtns"><button class="btn sm" id="c1">Tous les coefficients à 1</button><button class="btn sm" id="cOk">Équation ajustée</button></div>`;
+    } else if(state.step==='unpar'){
+      const okFull=conservation('full').ok, I=inner(), g=state.gcoef;
+      if(!okFull) h+=`<p class="instr ko" style="font-size:.88rem">L'équation n'est pas encore ajustée (étape 2) : on peut quand même enlever les parenthèses.</p>`;
+      const lines=[];
+      const fm=(c,x)=>(c>1?c+' ':'')+x;
+      const gl=(c,items,lab)=>`<li>${c>1?`<b>${c}</b> `:''}( ${items.map(([n,f])=>fm(n,f)).join(' + ')} ) → ${items.map(([n,f])=>`<b class="${c>1?'hlc':''}">${fm(c*n,f)}</b>`).join(' + ')}`+(c>1?` <span class="small">(le coefficient ${c} multiplie chaque ion${items.some(([n])=>n>1)?' : '+items.filter(([n])=>n>1).map(([n])=>`${c} × ${n} = ${c*n}`).join(', '):''})</span>`:` <span class="small">(coefficient 1 : on enlève simplement les parenthèses)</span>`)+`</li>`;
+      const an=state.a.an.f, M=ionF(state.m);
+      lines.push(gl(g.A,[[I.hIn,'H<sup>+</sup>'],[1,an]]));
+      lines.push(gl(g.S,[[I.mIn,M],[I.sIn,an]]));
+      if(!state.unpar){
+        h+=`<p class="instr">Avant de simplifier, il faut <b>enlever les parenthèses</b> : le coefficient placé devant une parenthèse s'applique à <b>chaque ion</b> qu'elle contient.</p>`;
+        h+=`<div id="unparEq">${eqLine('full',{})}</div>`;
+        h+=`<div class="eqbtns"><button class="btn primary" id="uGo">▶ Enlever les parenthèses</button></div>`;
+      } else {
+        h+=`<p class="instr">Les parenthèses sont enlevées : chaque ion porte maintenant son propre coefficient.</p>`;
+        h+=eqLine('dist',{hl:['H','Ar','Mn','Ap']});
+        h+=`<ul class="distl">${lines.join('')}</ul>`;
+        h+=`<div class="eqbtns"><button class="btn sm" id="uBack">↺ Revoir l'animation</button><button class="btn sm primary" id="goSpect">Étape 4 : ions spectateurs →</button></div>`;
+      }
+    } else if(state.step==='spect' && !state.unpar){
+      h+=`<p class="instr"><b>On ne simplifie pas tant qu'il y a des parenthèses.</b> Il faut d'abord les enlever (étape 3).</p>`;
+      h+=eqLine('full',{});
+      h+=`<div class="eqbtns"><button class="btn sm primary" id="goUnpar">Étape 3 : enlever les parenthèses →</button></div>`;
+    } else if(state.step==='spect'){
+      const okFull=conservation('full').ok;
+      h+=`<p class="instr">Certains ions sont écrits des deux côtés de la flèche, à l'identique : ils sont présents <b>avec les réactifs</b> au début et <b>avec les produits</b> à la fin, sans être transformés. Ce ne sont <b>ni des réactifs ni des produits</b> : ce sont les <b>ions spectateurs</b>. Clique dessus pour les barrer.</p>`;
+      if(!okFull) h+=`<p class="instr ko" style="font-size:.88rem">L'équation n'est pas encore ajustée (étape 2) : tu peux quand même chercher les ions spectateurs.</p>`;
+      h+=eqLine('dist',{strike:true});
+      const dv=distCoef();
+      if(dv.Ar!==dv.Ap) h+=`<p class="instr ko" style="font-size:.88rem">Attention : il n'y a pas le même nombre de ${state.a.an.names} des deux côtés. Ajuste d'abord l'équation (étape 2).</p>`;
+      const done=state.struck.Ar&&state.struck.Ap;
+      h+=`<p class="fb">${done?`<span class="ok">✓ Bravo ! Les ${a.an.names} ${a.an.f} sont des ions spectateurs : ils ne participent pas à la réaction, ce ne sont ni des réactifs ni des produits.</span>`:fbMsg}</p>`;
+      h+=`<div class="eqbtns"><button class="btn sm" id="sAll">Barrer les ions spectateurs</button><button class="btn sm" id="sNone">Tout effacer</button></div>`;
+      if(done) h+=`<div class="preview"><p class="instr">On les supprime. Il reste l'équation qui montre ce qui se passe vraiment :</p>${eqLine('net',{vals:fromGroups()})}<div class="eqbtns"><button class="btn sm primary" id="goNet">Étape 5 : équation simplifiée →</button></div></div>`;
+    } else if(state.step==='net'){
+      h+= state.hOnly
+        ? `<p class="instr">On ne précise pas l'acide : on écrit seulement les <b>ions hydrogène H<sup>+</sup></b>, responsables de l'acidité. Ajuste les coefficients avec ▲ ▼.</p>`
+        : `<p class="instr">Sans les ions spectateurs (${a.an.names}), il reste les espèces qui réagissent vraiment. Vérifie qu'elle est ajustée.</p>`;
+      h+=eqLine('net',{edit:true});
+      h+=conservation('net').html;
+      h+=`<div class="eqbtns"><button class="btn sm" id="c1">Tous les coefficients à 1</button><button class="btn sm" id="cOk">Équation ajustée</button></div>`;
+      h+=halfEq();
+    }
+    b.innerHTML=h;
+    const on=(id,f)=>{const e=$(id); if(e) e.onclick=f;};
+    const bal=BAL();
+    const tgt=state.step==='full'?state.gcoef:state.coef;
+    const resetU=()=>{ if(state.step==='full'){ state.unpar=false; state.struck={}; } };
+    on('c1',()=>{ Object.keys(tgt).forEach(k=>tgt[k]=1); resetU(); renderEq(); });
+    on('cOk',()=>{ Object.assign(tgt,state.step==='full'?BALG():bal); resetU(); renderEq(); });
+    on('sAll',()=>{ state.struck={Ar:true,Ap:true}; fbMsg=''; renderEq(); });
+    on('sNone',()=>{ state.struck={}; fbMsg=''; renderEq(); });
+    on('goSpect',()=>{ state.step='spect'; renderEq(); });
+    on('goUnpar',()=>{ state.step='unpar'; renderEq(); });
+    on('uBack',()=>{ state.unpar=false; renderEq(); });
+    on('uGo',()=>unparAnim());
+    on('goNet',()=>{ Object.assign(state.coef,fromGroups()); state.step='net'; renderEq(); });
+    bindMasks(b); applyMasks();
+    renderRetenir();
+  }
+  $('steps').onclick=e=>{ const bt=e.target.closest('button'); if(!bt) return; state.step=bt.dataset.s; fbMsg=''; renderEq(); };
+  $('stepBody').addEventListener('click',e=>{
+    const c=e.target.closest('.carr');
+    if(c){ e.stopPropagation(); const k=c.dataset.k, set=c.dataset.set==='full'?state.gcoef:state.coef; set[k]=clamp(set[k]+ +c.dataset.d,1,COEF_MAX); if(c.dataset.set==='full'){ state.unpar=false; state.struck={}; } renderEq(); return; }
+    const t=e.target.closest('.strikable');
+    if(t && !e.target.closest('.mk.covered')){
+      const k=t.dataset.k, s=SP[k]();
+      if(k==='Ar'||k==='Ap'){ state.struck[k]=!state.struck[k]; fbMsg = state.struck.Ar!==state.struck.Ap ? `<span class="small">Cet ion est spectateur. Il est aussi écrit de l'autre côté de la flèche !</span>`:''; renderEq(); }
+      else{
+        const why={M:`${s.f} n'est pas un ion spectateur : c'est le métal, il est consommé.`,H:`H<sup>+</sup> n'est pas spectateur : les ions hydrogène sont consommés (ils forment H<sub>2</sub>).`,Mn:`${s.f} n'est pas spectateur : ces ions sont formés par la réaction.`,H2:`H<sub>2</sub> n'est pas un ion : c'est le gaz formé par la réaction.`}[k];
+        fbMsg=`<span class="ko">✗ ${why}</span>`; renderEq();
+        const nt=$('stepBody').querySelector(`.term[data-k="${k}"]`); if(nt){ nt.classList.add('shake'); }
+      }
+    }
+  });
+  function unparAnim(){
+    const box=$('unparEq'); if(!box) return;
+    const btn=$('uGo'); if(btn) btn.disabled=true;
+    const g=state.gcoef, I=inner(), flights=[];
+    box.querySelectorAll('.grp').forEach(grpEl=>{
+      const gk=grpEl.dataset.g, c=g[gk], src=grpEl.querySelector('.coefbox .coef');
+      grpEl.querySelectorAll('.par').forEach(pp=>pp.animate([{opacity:1},{opacity:0}],{duration:700,delay:900,fill:'forwards'}));
+      if(c<=1||!src) return;
+      const sr=src.getBoundingClientRect();
+      grpEl.querySelectorAll('.term').forEach(t=>{
+        const f=t.querySelector('.f'), tr=f.getBoundingClientRect(), ci=t.querySelector('.coefin');
+        const fl=document.createElement('span'); fl.className='fly'; fl.textContent=c+(ci?' ×':'');
+        fl.style.left=sr.left+'px'; fl.style.top=sr.top+'px'; document.body.appendChild(fl);
+        const tx=(ci?ci.getBoundingClientRect().left:tr.left)-fl.offsetWidth-4-sr.left, ty=tr.top+tr.height/2-sr.top-fl.offsetHeight/2;
+        flights.push(fl.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${tx}px,${ty}px)`,opacity:1}],{duration:1100,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'}));
+        fl._done=()=>fl.remove();
+      });
+      src.animate([{opacity:1},{opacity:0}],{duration:500,delay:300,fill:'forwards'});
+    });
+    setTimeout(()=>{ document.querySelectorAll('.fly').forEach(f=>f.remove()); state.unpar=true; renderEq(); },2000);
+  }
+  function renderRetenir(){
+    const m=state.m, a=state.a, bal=BAL();
+    if(m.noReact){ $('retenir').innerHTML=`Tous les métaux ne réagissent pas avec les acides. Le fer, le zinc et l'aluminium sont attaqués par les ions hydrogène H<sup>+</sup> (il se forme du dihydrogène et des ions métalliques). <b>Le cuivre, lui, n'est pas attaqué par l'acide chlorhydrique ni par l'acide sulfurique dilué</b> : pas de gaz, pas d'ions cuivre (II), le pH ne change pas.`; return; }
+    const co=k=>bal[k]>1?bal[k]+' ':'';
+    $('retenir').innerHTML=`Une solution acide contient des <b>ions hydrogène H<sup>+</sup></b>. Ils réagissent avec certains métaux comme le fer, le zinc ou l'aluminium : le métal disparaît, il se forme du <b>dihydrogène H<sub>2</sub></b> (gaz qui produit une détonation au contact d'une flamme) et des <b>ions métalliques</b> (ici ${m.ionsName} ${ionF(m)}, identifiés avec la solution d'hydroxyde de sodium). Les ions H<sup>+</sup> sont consommés : <b>le pH augmente</b>.`+
+      (state.hOnly?'':` Les ${a.an.names} ${a.an.f} sont présents avec les réactifs puis avec les produits, sans être transformés : ce ne sont ni des réactifs ni des produits, ce sont des <b>ions spectateurs</b>. On ne les écrit pas dans l'équation.`)+
+      `<br>Équation : <b style="white-space:nowrap">${co('M')}${m.sym} + ${co('H')}H<sup>+</sup> → ${co('Mn')}${ionF(m)} + ${co('H2')}H<sub>2</sub></b>`;
+  }
+
+  // ================= masquage =================
+  function bindMasks(root){
+    root.querySelectorAll('.mk').forEach(el=>{
+      if(el._bound) return; el._bound=true;
+      el.addEventListener('click',e=>{
+        if(state.show[el.dataset.cat] || state.modeOf[el.dataset.cat]!=='quiz') return;
+        if(!el.classList.contains('covered') && !el.classList.contains('revealed')) return;
+        if(el.classList.contains('covered')){ e.stopPropagation(); e.preventDefault(); }
+        else if(!el.classList.contains('revealed')) return;
+        el.classList.toggle('revealed'); applyMasks();
+      },true);
+    });
+  }
+  function applyMasks(){
+    document.querySelectorAll('.mk').forEach(el=>{
+      const cat=el.dataset.cat, off=!state.show[cat], md=state.modeOf[cat];
+      if(!off) el.classList.remove('revealed');
+      const rev=el.classList.contains('revealed');
+      el.classList.toggle('gone', off && md==='erase');
+      el.classList.toggle('covered', off && md==='quiz' && !rev);
+    });
+    $('macro').classList.toggle('ph-gone', !state.show.ph && state.modeOf.ph==='erase');
+    const anyQuiz=CATS.some(([k])=>!state.show[k]&&state.modeOf[k]==='quiz');
+    $('help').textContent=anyQuiz?'Cliquer sur un cache « ? » pour révéler ce qu\'il y a dessous.':'';
+  }
+  const tg=$('toggles');
+  CATS.forEach(([k,lab])=>{
+    const r=document.createElement('div'); r.className='trow';
+    r.innerHTML=`<span class="tlab">${lab}</span><span class="mini" data-k="${k}"><button data-m="show" title="Affiché">👁</button><button data-m="quiz" title="Masqué par un cache « ? » (cliquer dessus pour révéler)">?</button><button data-m="erase" title="Effacé (gagne de la place)">✕</button></span>`;
+    tg.appendChild(r);
+  });
+  const stateOf=k=>state.show[k]?'show':state.modeOf[k];
+  function refreshModeButtons(){ tg.querySelectorAll('.mini').forEach(m=>m.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===stateOf(m.dataset.k)))); }
+  function setCat(k,m){ if(m==='show') state.show[k]=true; else { state.show[k]=false; state.modeOf[k]=m; } document.querySelectorAll(`.mk[data-cat="${k}"]`).forEach(el=>el.classList.remove('revealed')); }
+  tg.addEventListener('click',e=>{ const b=e.target.closest('.mini button'); if(!b) return; setCat(b.parentNode.dataset.k,b.dataset.m); refreshModeButtons(); applyMasks(); });
+  const CARDS=['experience','tests','equation','retenir'];
+  $('allSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; CATS.forEach(([k])=>{ if(b.dataset.m==='quiz'&&CARDS.includes(k)) setCat(k,'show'); else setCat(k,b.dataset.m); }); refreshModeButtons(); applyMasks(); });
+
+  // ================= réglages =================
+  function segSet(id,v){ $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
+  function setup(){
+    const m=state.m, a=state.a;
+    $('title').textContent = state.hOnly ? `Action d'un acide sur ${m.id==='al'?"l'aluminium":'le '+m.name}` : `Action de l'${a.name.replace(' dilué','')} sur ${m.id==='al'?"l'aluminium":'le '+m.name}`;
+    $('acid').disabled=state.hOnly;
+    segSet('metalSeg',m.id); segSet('excessSeg',state.excess);
+    $('excessSeg').querySelectorAll('button').forEach(b=>b.disabled=!!m.noReact);
+    const ex={acid:'Tout le métal disparaît ; il reste de l\'acide, le pH augmente un peu.',exact:'Le métal et les ions H⁺ sont entièrement consommés : le métal disparaît et le pH augmente nettement.',metal:'Tous les ions H⁺ sont consommés : il reste du métal, la réaction s\'arrête et le pH augmente nettement.'}[state.excess];
+    $('note').innerHTML=m.noReact?m.note:m.note+'<br><br>'+ex;
+    state.coef={M:1,H:1,Mn:1,H2:1}; state.gcoef={M:1,A:1,S:1,H2:1}; state.struck={}; state.unpar=false; fbMsg='';
+    state.t=0; stop();
+    buildMacro(); buildMicro(); buildTests(); renderEq(); if(Z.open) buildZoom();
+    bindMasks(document); applyMasks();
+  }
+  $('metalSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; state.m=METALS[b.dataset.v]; setup(); };
+  $('excessSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; state.excess=b.dataset.v; setup(); };
+  $('acid').onchange=e=>{ state.a=ACIDS[e.target.value]; setup(); };
+  $('hOnly').onchange=e=>{ state.hOnly=e.target.checked; setup(); };
+  $('togglePanel').onclick=()=>document.body.classList.toggle('no-panel');
+  $('fs').onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else { const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); if(p&&p.catch)p.catch(()=>{}); } }catch(e){} };
+
+  // ================= zoom sur un atome : transfert d'électrons =================
+  let ZP=2600;                         // durée d'une étape (ms), réglable
+  let Z={T:0,playing:false,stepMode:true,els:null,open:false};
+  function zoomGeom(){
+    const m=state.m, z=m.z, n=z===3?2:1, R=n===2?48:58;
+    const atoms=n===2?[{x:180,y:262},{x:420,y:262}]:[{x:300,y:262}];
+    const angs = z===3?[[-160,-100,-40],[-140,-80,-20]]:[[-130,-50]];
+    const H=[];
+    atoms.forEach((A,i)=>angs[i].forEach((a,k)=>{
+      const r=a*Math.PI/180, d=R+48;
+      const side = (A.x+Math.cos(r)*d)<300?-1:1;
+      H.push({A:i, tx:A.x+Math.cos(r)*d, ty:A.y+Math.sin(r)*d, ax:A.x+Math.cos(r)*(R+19), ay:A.y+Math.sin(r)*(R+19), ex:A.x+Math.cos(r)*(R-14), ey:A.y+Math.sin(r)*(R-14),
+              sx:300+side*(170+60*((H.length*37)%3)/2), sy:30+((H.length*53)%4)*22});
+    }));
+    return {m,z,n,R,atoms,H};
+  }
+  function buildZoom(){
+    const G=zoomGeom(), {m,R,atoms,H}=G, g=$('zoomG'); g.innerHTML='';
+    // atomes voisins de la surface (estompés)
+    const nb = G.n===2 ? [60,540] : [80,520,190,410].slice(0,2).concat([]);
+    const xs = G.n===2 ? [84,516] : [180-58*2+18,420+58*2-18];
+    xs.forEach(x=>{ const c=el('g',{opacity:.45},g); el('circle',{cx:x,cy:262,r:R,fill:m.atom,stroke:m.atomStroke,'stroke-width':2},c); });
+    for(let x=60;x<600;x+=2*R){ const c=el('g',{opacity:.3},g); el('circle',{cx:x+R*.0,cy:262+R*1.7,r:R,fill:m.atom,stroke:m.atomStroke,'stroke-width':2},c); }
+    const mkc=(r,fill,stroke,txt,fs,col)=>{ const e=el('g',{},g); el('circle',{r,fill,stroke,'stroke-width':2.5},e); const t=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':fs,'font-weight':800,fill:col,'font-family':'system-ui,sans-serif'},e); t.textContent=txt; e._c=e.firstChild; e._t=t; return e; };
+    const at=atoms.map(A=>{ const e=mkc(R,m.atom,m.atomStroke,m.sym,R*.55,m.atomTxt); e.setAttribute('transform',`translate(${A.x},${A.y})`); return e; });
+    const arrows=H.map(h=>el('path',{d:`M${h.ex},${h.ey} L${h.tx},${h.ty}`,stroke:'#ca8a04','stroke-width':2.5,'stroke-dasharray':'6 5',fill:'none',opacity:0},g));
+    const hp=H.map(()=>mkc(20,'#fff','#e3342f','H⁺',17,'#c62828'));
+    const h2=[]; for(let i=0;i<H.length/2;i++){ const e=el('g',{},g); el('circle',{cx:-15,r:20,fill:'#fff',stroke:'#64748b','stroke-width':2},e); el('circle',{cx:15,r:20,fill:'#fff',stroke:'#64748b','stroke-width':2},e); const t=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':800,fill:'#475569','font-family':'system-ui,sans-serif'},e); t.textContent='H₂'; h2.push(e); }
+    const ee=H.map(()=>mkc(11,'#facc15','#a16207','e⁻',11,'#713f12'));
+    Z.els={G,at,arrows,hp,h2,ee};
+    Z.T=0; Z.playing=false; $('zPlay').textContent='▶ Lancer';
+    $('zoomTitle').textContent = G.n===2 ? 'Zoom : deux atomes d\'aluminium à la surface du métal' : `Zoom sur un atome de ${m.name} à la surface du métal`;
+    renderZoom();
+  }
+  function zoomCaption(p){
+    const m=state.m, z=m.z, n=z===3?2:1, ion=ionTxt(m), nH=n*z;
+    if(m.noReact) return [
+      `Un atome de cuivre Cu à la surface du métal.`,
+      `Des ions hydrogène H⁺ de la solution s'approchent de l'atome de cuivre.`,
+      `<b>Rien ne se passe</b> : l'atome de cuivre ne cède pas d'électrons aux ions H⁺.`,
+      `Les ions H⁺ repartent dans la solution, sans avoir été transformés.`,
+      `Le cuivre n'est pas attaqué : pas de dihydrogène, pas d'ions cuivre (II).`][p];
+    const un = n===2?'Chaque atome d\'aluminium Al':`L'atome de ${m.name} ${m.sym}`;
+    return [
+      `${n===2?'Deux atomes d\'aluminium Al':`Un atome de ${m.name} ${m.sym}`} à la surface du métal. ${n===2?'Chacun':'Il'} peut céder <b>${z} électrons</b> (en jaune).`,
+      `${nH} ions hydrogène H⁺ de la solution s'approchent ${n===2?'des atomes':'de l\'atome'}.`,
+      `${un} <b>cède ${z} électrons</b> : chaque électron est capté par un ion H⁺.`,
+      `Chaque ion H⁺ qui a gagné un électron devient un <b>atome d'hydrogène H</b>, qui reste un court instant accroché à la surface du métal. ${un} qui a perdu ${z} électrons devient un <b>ion ${ion}</b>.`,
+      `Deux atomes H voisins sur la surface s'associent : ${n===2?'3 molécules':'une molécule'} de <b>dihydrogène H₂</b> qui s'échappe${n===2?'nt':''}. ${n===2?'Les ions':'L\'ion'} ${ion} ${n===2?'passent':'passe'} dans la solution.`][p];
+  }
+  function renderZoom(){
+    if(!Z.els) return;
+    const {G,at,arrows,hp,h2,ee}=Z.els, {m,R,atoms,H}=G, T=Z.T, nr=!!m.noReact;
+    const ph=k=>clamp(T-k);                 // avancement dans l'étape k
+    const tr=(e,x,y)=>e.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    const p1=ease(ph(1)), p2=ease(ph(2)), p3=ease(ph(3)), p4=ease(ph(4));
+    const now=performance.now()/1000;
+    H.forEach((h,k)=>{
+      // ions H⁺ / atomes H
+      let x=lerp(h.sx,h.tx,p1), y=lerp(h.sy,h.ty,p1);
+      if(nr){ const back=ease(clamp((T-3)/1)); x=lerp(x,h.sx,back); y=lerp(y,h.sy,back); x+=Math.sin(now*3+k)*(T>2&&T<3?3:0); }
+      const pair=Math.floor(k/2), mate=H[k^1];
+      // l'atome H formé reste un instant fixé (adsorbé) à la surface du métal…
+      if(!nr && T>3){ const kk=ease(clamp((T-3)/.6)); x=lerp(h.tx,h.ax,kk); y=lerp(h.ty,h.ay,kk); }
+      // …puis deux atomes H voisins se rejoignent et forment H₂
+      if(!nr && T>4){ const cx=(h.ax+mate.ax)/2, cy=(h.ay+mate.ay)/2-6; const kk=ease(clamp((T-4.1)/.4)); x=lerp(h.ax,cx+(k%2?15:-15),kk); y=lerp(h.ay,cy,kk); }
+      const qh = nr?0:ease(clamp((T-2.85)/.6));
+      hp[k]._t.textContent = qh>.5?'H':'H⁺'; hp[k]._c.setAttribute('stroke',mixC('#e3342f','#64748b',qh)); hp[k]._t.setAttribute('fill',mixC('#c62828','#475569',qh));
+      hp[k].style.display = (!nr && T>4.5)?'none':''; tr(hp[k],x,y);
+      // électrons
+      let ex=h.ex, ey=h.ey, eo=1;
+      if(!nr){ const k2=p2; ex=lerp(h.ex,h.tx+10,k2); ey=lerp(h.ey,h.ty-12,k2); if(T>=3) eo=1-clamp((T-3)/.5); if(T>=3) { ex=x+10; ey=y-12; } }
+      else { ex+=Math.sin(now*4+k)*1.5; }
+      ee[k].style.display=eo<=0.01?'none':''; ee[k].setAttribute('opacity',eo); tr(ee[k],ex,ey);
+      arrows[k].setAttribute('opacity', !nr&&T>=1.6&&T<3.2 ? .9 : 0);
+    });
+    h2.forEach((e,i)=>{
+      const a=H[2*i], b=H[2*i+1], cx=(a.ax+b.ax)/2, cy=(a.ay+b.ay)/2-6;
+      if(nr||T<4.5){ e.style.display='none'; return; }
+      const k=clamp((T-4.5)/.5); tr(e,cx+Math.sin(k*6)*6,lerp(cy,-40,k)); e.style.display='';
+    });
+    at.forEach((e,i)=>{
+      const A=atoms[i]; const q=nr?0:ease(clamp((T-2.6)/.9));
+      e._c.setAttribute('fill',mixC(m.atom,m.ion,q)); e._c.setAttribute('stroke',mixC(m.atomStroke,m.ionStroke,q));
+      e._t.textContent=q>.5?ionTxt(m):m.sym; e._t.setAttribute('fill',q>.5?'#1d2433':m.atomTxt);
+      e._c.setAttribute('r',lerp(R,R*.85,q));
+      const k=!nr?ease(clamp((T-4.45)/.55)):0;
+      tr(e,A.x+(G.n===1?-190:(A.x<300?-110:110))*k,lerp(A.y,150,k));
+    });
+    const step=Math.min(4,Math.floor(T+1e-6)-(T>=5?1:0)+(T<1?0:0));
+    const p=T>=5?4:Math.max(0,Math.min(4,Math.floor(T)));
+    $('zCap').innerHTML=`<b>Étape ${p+1}/5.</b> `+zoomCaption(p);
+    $('zEq').innerHTML = nr ? '' : (T>=2.5 ? `${m.z===3?'<b>2 Al → 2 Al<sup>3+</sup> + 6 e<sup>−</sup></b>':`<b>${m.sym} → ${ionF(m)} + 2 e<sup>−</sup></b>`} <span class="small">(le métal perd des électrons)</span><br>`:'')
+      + (T>=3.5 ? `<b>${m.z===3?'6 H<sup>+</sup> + 6 e<sup>−</sup> → 3 H<sub>2</sub>':'2 H<sup>+</sup> + 2 e<sup>−</sup> → H<sub>2</sub>'}</b> <span class="small">(les ions H⁺ gagnent des électrons)</span>`:'');
+    $('zScrub').value=Math.round(T/5*1000);
+  }
+  let zLast=null;
+  function zoomFrame(ts){
+    if(Z.open){
+      if(Z.playing){
+        if(zLast!=null){
+          const before=Z.T; Z.T=Math.min(5,Z.T+(ts-zLast)/ZP);
+          if(Z.stepMode && Math.floor(before)<Math.floor(Z.T) && Z.T<5){ Z.T=Math.floor(Z.T); zStop(); }
+          if(Z.T>=5){ zStop(); }
+        }
+        zLast=ts;
+      }
+      renderZoom();
+    }
+    requestAnimationFrame(zoomFrame);
+  }
+  function zStop(){ Z.playing=false; zLast=null; $('zPlay').textContent = Z.T>=5?'↻ Rejouer':'▶ Étape suivante'; if(Z.T<=0) $('zPlay').textContent='▶ Lancer'; if(!Z.stepMode&&Z.T<5&&Z.T>0) $('zPlay').textContent='▶ Reprendre'; }
+  function zPlay(){ if(Z.T>=5) Z.T=0; Z.playing=true; zLast=null; $('zPlay').textContent='⏸ Pause'; }
+  $('zPlay').onclick=()=>Z.playing?zStop():zPlay();
+  $('zStart').onclick=()=>{ Z.T=0; zStop(); };
+  $('zScrub').oninput=e=>{ Z.T=e.target.value/1000*5; zStop(); };
+  $('zSpeed').onchange=e=>{ ZP=+e.target.value; };
+  $('zStep').onchange=e=>{ Z.stepMode=e.target.checked; };
+  $('zoomBtn').onclick=()=>{ Z.open=true; $('zoomCard').hidden=false; buildZoom(); $('zoomCard').scrollIntoView({behavior:'smooth',block:'nearest'}); };
+  $('zClose').onclick=()=>{ Z.open=false; Z.playing=false; $('zoomCard').hidden=true; };
+  requestAnimationFrame(zoomFrame);
+
+  refreshModeButtons();
+  setup();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
