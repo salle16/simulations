@@ -1117,8 +1117,10 @@ function afficherRuban() {
       if (vacDe(l)) return '<span class="hachures rounded-sm" title="' + esc(vacDe(l).nom) + '"></span>';
       const abs = absencesDe(c, etat.absences).some(a => a.debut <= plusJours(l, 4) && a.fin >= l);
       const ss = (parSemaine[l] || []).sort((a, b) => a.date < b.date ? -1 : 1);
-      const jetons = ss.map(s => '<span class="block rounded-sm text-[13px] leading-[17px] font-bold ' + (perdues.has(s.id) ? 't-perdue' : couleur(s.type)) + '">' + jeton(s) + '</span>').join('') +
-        (calendrier.creneaux[c].some(x => x.pause && lundiDe(x.date) === l) && !ss.length ? '<span class="block rounded-sm text-[13px] leading-[17px] font-bold t-tampon" title="Pause : rattrapage ou réactivation par des jeux">P</span>' : '') +
+      const libres = calendrier.creneaux[c].filter(x => x.pause && lundiDe(x.date) === l && !ss.some(s => s.date === x.date && s.debut === x.debut));
+      const jetons = ss.map(s => [s, '<span class="block rounded-sm text-[13px] leading-[17px] font-bold ' + (perdues.has(s.id) ? 't-perdue' : couleur(s.type)) + '">' + jeton(s) + '</span>'])
+        .concat(libres.map(x => [x, '<span class="block rounded-sm text-[13px] leading-[17px] font-bold t-tampon" title="Pause : rattrapage ou réactivation par des jeux">P</span>']))
+        .sort(([a], [b]) => a.date + a.debut < b.date + b.debut ? -1 : 1).map(x => x[1]).join('') +
         calendrier.perdus[c].filter(x => lundiDe(x.date) === l && !ss.some(s => s.date === x.date && s.debut === x.debut)).map(x => '<span class="block rounded-sm text-[13px] leading-[17px] font-bold t-perdue" title="' + esc(court(x.date) + ' : ' + x.motif) + '">×</span>').join('');
       return '<button tabindex="-1" data-classe="' + c + '" data-lundi="' + l + '" aria-label="' + c + ', semaine ' + semaineIso(l) + '" title="' + esc(ss.map(s => court(s.date) + ' : ' + s.type + ', ' + s.chapitre + (perdues.has(s.id) ? " (n'a pas lieu)" : '')).join('\n')) +
         '" class="cursor-pointer rounded-sm p-px space-y-px text-center min-h-9 align-top ' + (abs ? 'ring-2 ring-prat ' : '') + 'bg-white/12 hover:bg-white/35 flex flex-col justify-start">' + jetons + '</button>';
