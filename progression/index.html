@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progression pédagogique</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Outil de pilotage d'une progression annuelle pour enseignant : ruban de l'année par classe avec semaines A et B, liste des séances, déclaration d'une absence, simulation du décalage et modale d'arbitrage à trois choix. Bandeau bleu, données de test. Aussi appelé planificateur de séances ou cahier de progression.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13/dist/index.global.js"></script>
+<style>
+:root{color-scheme:light dark;
+  --fond:light-dark(#ffffff,#0f1a22);--carte:light-dark(#eef4f8,#182833);--encre:light-dark(#132430,#e8f0f5);
+  --doux:light-dark(#4b606e,#a5b8c4);--trait:light-dark(#c9d7e0,#2f4452);--bande:light-dark(#0a659f,#0b4168);
+  --bleu:light-dark(#0a659f,#6cbcec);--sur-bleu:light-dark(#ffffff,#0f1a22);
+  --cours:light-dark(#132430,#e8f0f5);--sur-cours:light-dark(#ffffff,#132430);
+  --reac:light-dark(#a3246d,#f08cc4);--sur-reac:light-dark(#ffffff,#2b0a1d);
+  --prat:light-dark(#f59a23,#f7ac48);--sur-prat:#2a1700;
+  --ib:light-dark(#17705a,#6fd0b2);--sur-ib:light-dark(#ffffff,#04241b);
+  --perdue:#d3261a;--perdue-fond:light-dark(#fddcd8,#5a1a14);
+  --alerte:light-dark(#a3246d,#f59fce);--alerte-fond:light-dark(#fbe9f3,#3a1a2c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--fond);color:var(--encre);overflow-x:clip}
+dialog{color:var(--encre);background:var(--fond)}
+dialog::backdrop{background:rgb(8 20 30 / .6)}
+.hachures{background:repeating-linear-gradient(135deg,rgb(255 255 255 / .28) 0 3px,transparent 3px 8px)}
+:focus-visible{outline:3px solid var(--prat);outline-offset:2px}
+/* Emploi du temps de la semaine */
+.edt{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));border-top:1px solid var(--quad);border-left:1px solid var(--quad);--quad:light-dark(#8b99a3,#4a606f);--vide:light-dark(#e3e7ea,#22323d)}
+.edt>*{border-right:1px solid var(--quad);border-bottom:1px solid var(--quad);min-width:0}
+.edt .tete{padding:6px 4px;text-align:center;font-weight:700;background:var(--fond)}
+.edt .heure{padding:4px 5px;font-size:14px;font-weight:600;text-align:right;background:var(--fond)}
+.edt .heure small{display:block;font-weight:400;font-size:13px;color:var(--doux)}
+.place{background:var(--vide);min-height:88px;display:flex;flex-direction:column;position:relative;font:inherit;color:inherit;padding:0;text-align:center}
+.midi{min-height:22px}
+.mercredi{background:repeating-linear-gradient(135deg,var(--quad) 0 1px,var(--vide) 1px 8px)}
+.case{--c:var(--doux);flex:1;width:100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;border:0;border-left:7px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--fond));color:var(--encre);font:inherit;padding:4px 6px;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+button.case{cursor:grab}
+.case b{font-size:15px;font-weight:600}.case strong{font-size:19px;font-weight:700}.case small{font-size:13px}
+.case.c-cours{--c:var(--bleu)}.case.c-bex{--c:var(--reac)}.case.c-ib{--c:var(--ib)}.case.c-prat{--c:var(--prat)}
+.case.c-texte strong{font-size:15px}.feuille .case.c-texte strong{font-size:11.5pt!important}
+.case.c-libre,.case.c-pause,.case.c-texte,.case.c-autre{background:var(--fond)}
+.case.c-autre{color:var(--doux);cursor:default}
+.case.c-perdue{--c:var(--perdue);background:var(--perdue-fond)}
+.case.c-perdue strong{font-size:16px;text-decoration:line-through}
+.case.change{box-shadow:inset 0 0 0 2px var(--bleu)}
+.case[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--encre)}
+.vise{outline:4px solid var(--bleu);outline-offset:-4px}
+.en-deplacement .place:not(.midi){cursor:pointer}
+#impression{display:none}
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  :root:root:root{color-scheme:light}
+  body{background:#fff}
+  body>*:not(#impression){display:none!important}
+  #impression{display:block}
+  .feuille{height:190mm;display:flex;flex-direction:column;break-after:page;break-inside:avoid}
+  .feuille:last-child{break-after:auto}
+  .feuille h2{font-size:17pt;font-weight:700;margin:0 0 3mm}
+  .feuille .edt{flex:1;grid-template-columns:16mm repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(4,1fr) 5mm repeat(3,1fr);--vide:#eceff1}
+  .feuille .edt,.feuille .edt>*{border-width:.35mm;border-color:#5f6f7a}
+  .feuille .place{min-height:0}
+  .feuille .case{padding:1mm}
+  .feuille .case b{font-size:12pt}.feuille .case strong{font-size:15pt}.feuille .case small{font-size:9.5pt}
+  .feuille .case.c-perdue strong{font-size:12pt}
+  .feuille *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<style type="text/tailwindcss">
+@theme inline{
+  --font-sans:"Schibsted Grotesk",system-ui,sans-serif;
+  --color-fond:var(--fond);--color-carte:var(--carte);--color-encre:var(--encre);--color-doux:var(--doux);
+  --color-trait:var(--trait);--color-bande:var(--bande);--color-bleu:var(--bleu);--color-surbleu:var(--sur-bleu);
+  --color-prat:var(--prat);--color-surprat:var(--sur-prat);--color-alerte:var(--alerte);--color-alertefond:var(--alerte-fond);
+}
+@layer components{
+  .champ{@apply w-full min-h-11 rounded-md border border-trait bg-fond text-encre px-3 text-base;}
+  .btn{@apply min-h-11 rounded-md px-4 text-base font-semibold cursor-pointer border border-trait bg-fond text-encre hover:border-bleu disabled:opacity-45 disabled:cursor-not-allowed;}
+  .btn-plein{@apply min-h-11 rounded-md px-5 text-base font-semibold cursor-pointer bg-bleu text-surbleu hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed;}
+  .vue{@apply min-h-11 rounded-t-md px-4 font-semibold cursor-pointer text-white hover:bg-white/15;}
+  .vue[aria-current=page]{background:var(--fond);color:var(--encre)}
+  .t-cours{background:var(--cours);color:var(--sur-cours)}
+  .t-reac{background:var(--reac);color:var(--sur-reac)}
+  .t-ib{background:var(--ib);color:var(--sur-ib)}
+  .t-prat{background:var(--prat);color:var(--sur-prat)}
+  .t-perdue{background:var(--perdue);color:#fff}
+  .l-perdue{background:var(--perdue-fond);box-shadow:-10px 0 0 var(--perdue-fond),10px 0 0 var(--perdue-fond)}
+  .t-tampon{background:var(--fond);color:var(--encre);box-shadow:inset 0 0 0 2px var(--doux)}
+}
+</style>
+</head>
+<body class="font-sans text-base leading-normal">
+
+<p id="chargement" role="status" class="px-6 py-10 text-lg font-semibold empty:hidden"></p>
+<div id="page" hidden>
+<header class="bg-bande text-white">
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 pt-5">
+    <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+      <h1 class="text-2xl sm:text-3xl font-bold leading-tight">Ma progression <span data-annee>2026-2027</span></h1>
+      <p id="semaineJour"></p>
+    </div>
+    <nav id="vues" aria-label="Vues" class="mt-4 flex flex-wrap gap-1">
+      <button data-vue="semaine" class="vue">Ma semaine</button>
+      <button data-vue="classe" class="vue">Par classe</button>
+      <button data-vue="absences" class="vue">Absences et reports</button>
+      <button data-vue="reviser" class="vue">À réviser</button>
+      <button data-vue="reglages" class="vue">Réglages</button>
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1280px] px-4 sm:px-6 py-6">
+  <div id="avertissements" class="mb-4 text-alerte font-semibold empty:hidden"></div>
+
+  <section id="v-semaine">
+    <div id="preparer"></div>
+    <div id="bandeau"></div>
+    <div id="sansClasse">
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="semAvant" class="btn" aria-label="Semaine précédente">◀</button>
+      <select id="choixSemaine" aria-label="Semaine affichée" class="champ !w-auto font-semibold"></select>
+      <button id="semApres" class="btn" aria-label="Semaine suivante">▶</button>
+      <button id="semCourante" class="btn">Semaine en cours</button>
+      <span class="grow"></span>
+      <button id="imprimer" class="btn-plein">Imprimer cette semaine</button>
+      <button id="ouvrirPlusieurs" class="btn" aria-expanded="false" aria-controls="plusieurs">Plusieurs semaines</button>
+    </div>
+    <div id="plusieurs" hidden class="mt-3 rounded-lg bg-carte p-4"><div class="flex flex-wrap items-end gap-3">
+      <label class="text-sm">De <select id="impDe" class="champ mt-1 !w-auto block"></select></label>
+      <label class="text-sm">à <select id="impA" class="champ mt-1 !w-auto block"></select></label>
+      <button id="imprimerPlusieurs" class="btn-plein">Imprimer</button></div>
+      <p class="mt-2 text-sm text-doux">Une page A4 en paysage par semaine, sans les vacances.</p></div>
+    <p id="aide" class="mt-3 text-doux"></p>
+    <div class="mt-3 overflow-x-auto"><div id="grille" style="min-width:720px"></div></div>
+    <div id="aReplacer"></div>
+    <div id="barre" class="sticky bottom-3 z-10 mt-4 empty:hidden"></div>
+    </div>
+  </section>
+
+  <section id="v-classe" hidden>
+    <div class="rounded-lg bg-bande text-white p-4">
+    <div id="defileRuban" class="mt-6 overflow-x-auto pb-1"><div id="ruban"></div></div>
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      <span><b class="t-cours inline-block w-5 rounded-sm text-center">C</b> Cours</span>
+      <span><b class="t-reac inline-block w-5 rounded-sm text-center">B</b> BEx</span>
+      <span><b class="t-ib inline-block w-5 rounded-sm text-center">I</b> IB et autonomie</span>
+      <span><b class="t-prat inline-block w-5 rounded-sm text-center">M</b> Mission/TP</span>
+      <span><b class="t-prat inline-block w-5 rounded-sm text-center">T</b> TC</span><span><b class="t-prat inline-block px-1 rounded-sm text-center">DS</b> Devoir surveillé</span>
+      <span><b class="t-tampon inline-block w-5 rounded-sm text-center">R</b> Révisions (tampon)</span>
+      <span><b class="t-tampon inline-block w-5 rounded-sm text-center">P</b> Pause avant les vacances</span>
+      <span><b class="t-perdue inline-block w-5 rounded-sm text-center">×</b> N'a pas lieu</span>
+      <span class="opacity-90" id="origine"></span>
+    </div>
+    </div>
+    <div class="mt-6 max-w-[900px]">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="onglets" role="group" aria-label="Classe" class="flex flex-wrap gap-2"></div>
+      <select id="filtre" aria-label="Séances affichées" class="champ !w-auto">
+        <option value="avenir">À venir</option><option value="toutes">Toute l'année</option><option value="perdues">N'ont pas lieu</option><option value="alertes">À vérifier</option></select>
+    </div>
+    <p id="creneaux" class="mt-4 text-doux"></p>
+    <button id="calculer" class="btn mt-3">Calculer les dates de cette classe</button>
+    <div id="perdues"></div>
+    <div id="liste" class="mt-4"></div>
+    </div>
+  </section>
+
+  <section id="v-absences" hidden class="grid gap-8 lg:grid-cols-2 items-start">
+    <div class="space-y-7 min-w-0">
+    <form id="formAbsence" class="rounded-lg bg-carte p-5">
+      <h2 class="text-xl font-bold">Déclarer une indisponibilité</h2>
+      <label class="block mt-4 text-sm">Motif
+        <select id="motif" class="champ mt-1"><option>Absence prof</option><option>Absence administrative</option><option>Absence personnelle</option><option>Sortie scolaire</option><option>Stage élèves</option><option>Voyage</option></select></label>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <label class="text-sm min-w-0">Du <input id="debut" type="date" required class="champ mt-1"></label>
+        <label class="text-sm min-w-0">Au <input id="fin" type="date" required class="champ mt-1"></label>
+      </div>
+      <fieldset class="mt-3"><legend class="text-sm">Classes concernées</legend>
+        <div id="choixClasses" class="mt-1 flex flex-wrap gap-2"></div></fieldset>
+      <p id="erreur" role="alert" class="mt-3 text-alerte font-semibold empty:hidden"></p>
+      <button class="btn-plein w-full mt-4">Simuler le décalage</button>
+    </form>
+
+    <div><h2 class="text-xl font-bold">Séances qui n'ont pas lieu</h2><div id="perduesClasses" class="mt-2 grid gap-1"></div>
+      <button id="revoirPronote" hidden class="btn w-full mt-3">Revoir les derniers changements pour PRONOTE</button></div>
+
+    </div>
+    <div class="space-y-7 min-w-0">
+    <div><h2 class="text-xl font-bold">Indisponibilités enregistrées</h2><div id="absences" class="mt-2"></div></div>
+    <div><h2 class="text-xl font-bold">Vacances détectées</h2><div id="vacances" class="mt-2"></div></div>
+    <div data-test>
+      <div data-demo><h2 class="text-xl font-bold">Scénarios de test</h2>
+      <p class="text-sm text-doux mt-1">Chaque bouton remplit le formulaire et lance la simulation. Rien n'est enregistré avant votre validation.</p>
+      <div id="scenarios" class="mt-3 grid gap-2"></div></div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button id="annuler" class="btn">Annuler la dernière validation</button>
+        <button id="reinit" data-demo class="btn">Réinitialiser les données</button>
+      </div>
+    </div>
+
+    </div>
+  </section>
+
+  <section id="v-reglages" hidden class="max-w-[900px]">
+    <div id="reglagesEnLigne" hidden class="grid gap-6">
+      <form id="formLien" class="rounded-lg bg-carte p-5"><h2 class="text-xl font-bold">Votre fichier de progression</h2>
+        <p class="mt-1 text-doux">Collez son lien une fois. Il reste dans ce navigateur. La page relit ensuite le fichier à chaque ouverture et vous propose les séances que vous y avez changées. Le fichier doit être partagé avec « Tous les utilisateurs disposant du lien ».</p>
+        <label class="mt-3 block text-sm">Lien du fichier Google Sheets <input id="lienLocal" class="champ mt-1" autocomplete="off"></label>
+        <p id="etatLien" role="status" class="mt-2 font-semibold empty:hidden"></p>
+        <button class="btn-plein mt-3">Enregistrer et relire</button></form>
+      <div class="rounded-lg bg-carte p-5"><h2 class="text-xl font-bold">Copie de sauvegarde</h2>
+        <p class="mt-1 text-doux">Vos déplacements sont gardés dans ce navigateur seulement. Une copie permet de les retrouver sur un autre ordinateur.</p>
+        <div class="mt-3 flex flex-wrap gap-2"><button id="copieSortir" class="btn">Télécharger une copie</button><label class="btn inline-flex items-center">Reprendre une copie<input id="copieEntrer" type="file" accept=".json,application/json" class="sr-only"></label></div>
+        <p id="etatCopie" role="status" class="mt-2 font-semibold empty:hidden"></p></div>
+    </div>
+    <div id="reglagesGoogle">
+    <h2 class="text-xl font-bold">Réglages de l'année</h2>
+    <p class="mt-1 text-doux">À revoir une fois par an, à la rentrée, quand votre emploi du temps est dans PRONOTE.</p>
+    <form id="formReglages" class="mt-4 rounded-lg bg-carte p-5 grid grid-cols-[minmax(0,1fr)] gap-5">
+      <label class="text-sm">Remplir les dates d'une année connue (zone B)
+        <select id="regAnnee" class="champ mt-1"></select></label>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="text-sm">Premier jour suivi <input id="regDebut" type="date" required class="champ mt-1"></label>
+        <label class="text-sm">Dernier jour de cours <input id="regFin" type="date" required class="champ mt-1"></label></div>
+      <div><h3 class="font-bold">Vacances</h3><p class="text-sm text-doux">Nom, premier et dernier jour sans cours.</p><div id="regVacances"></div><button type="button" id="regVacPlus" class="btn mt-2">Ajouter une ligne</button></div>
+      <div><h3 class="font-bold">Semaines A et B</h3><p class="text-sm text-doux">Elles alternent ensuite toutes seules, vacances comprises.</p><div id="regLettres" class="mt-2 grid sm:grid-cols-2 gap-3"></div></div>
+      <label class="text-sm">Lien de votre fichier de progression <input id="regProgression" required class="champ mt-1"></label>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="text-sm">Agenda PRONOTE de l'année <select id="regAgenda" class="champ mt-1"></select></label>
+        <label class="text-sm">Matière, comme dans PRONOTE <input id="regMatiere" required class="champ mt-1"></label></div>
+      <p id="erreurReg" role="alert" class="text-alerte font-semibold empty:hidden"></p>
+      <div class="flex flex-wrap gap-2"><button id="envoiReglages" class="btn-plein">Enregistrer les réglages</button><button type="button" id="relire" class="btn">Relire PRONOTE et ma progression</button></div>
+    </form>
+    </div>
+    <label data-test data-demo class="mt-6 block text-sm">Date du jour (modifiable pour tester)
+      <input id="aujourdhui" type="date" class="champ mt-1 !w-auto block"></label>
+  </section>
+
+  <section id="v-reviser" hidden class="max-w-[900px]">
+    <div><h2 class="text-xl font-bold">À réviser, à copier dans PRONOTE</h2><div id="aReviser" class="mt-2"></div></div>
+  </section>
+</main>
+</div>
+
+<dialog id="arbitrage" aria-labelledby="arbTitre" class="m-auto w-[min(780px,calc(100vw-24px))] max-h-[92vh] overflow-y-auto rounded-xl p-0"><div id="arbCorps" class="p-5 sm:p-7"></div></dialog>
+<dialog id="bilan" aria-labelledby="bilTitre" class="m-auto w-[min(780px,calc(100vw-24px))] max-h-[92vh] overflow-y-auto rounded-xl p-0"><div id="bilCorps" class="p-5 sm:p-7"></div></dialog>
+<dialog id="deplacement" aria-labelledby="depTitre" class="m-auto w-[min(780px,calc(100vw-24px))] max-h-[92vh] overflow-y-auto rounded-xl p-0"><div id="depCorps" class="p-5 sm:p-7"></div></dialog>
+<dialog id="confirmerAnnee" aria-labelledby="confTitre" class="m-auto w-[min(560px,calc(100vw-24px))] rounded-xl p-0"><div class="p-5 sm:p-7"><h2 id="confTitre" class="text-2xl font-bold leading-tight">Passer à une nouvelle année ?</h2><p id="confTexte" class="mt-3"></p><div class="mt-5 flex flex-wrap gap-3 justify-end"><button id="confNon" class="btn">Annuler</button><button id="confOui" class="btn-plein">Changer d'année</button></div></div></dialog>
+<dialog id="pronote" aria-labelledby="proTitre" class="m-auto w-[min(780px,calc(100vw-24px))] max-h-[92vh] overflow-y-auto rounded-xl p-0"><div id="proCorps" class="p-5 sm:p-7"></div></dialog>
+<div id="impression" aria-hidden="true"></div>
+<div id="info" role="status" class="fixed top-4 left-1/2 -translate-x-1/2 max-w-[calc(100vw-32px)] rounded-md bg-encre text-fond px-5 py-3 font-semibold z-20 shadow-lg empty:hidden"></div>
+
+<!-- ======================= MOTEUR (fonctions pures, réutilisables dans Code.gs) ======================= -->
+<script id="moteur">
+const PRATIQUES = ['Mission/TP', 'TC'];
+const EN_PRATIQUE = [...PRATIQUES, 'DS'];   // séances du créneau de la semaine A ; un DS n'a pas de limite d'écart
+const REACTIVATIONS = ['BEx', 'IB'];
+const ECART_MAX = 21;          // 3 semaines, en jours, entre un Cours et sa séance pratique
+const QUINZAINE = 14;          // au plus un entraînement par classe et par quinzaine
+const CHAPITRES_MAX = 3;       // une séance porte sur 3 chapitres au plus
+const VEILLE_VACANCES = 14;    // « juste avant les vacances » : dans les 14 jours qui les précèdent
+
+/* ---------- Dates, toujours sous la forme AAAA-MM-JJ ---------- */
+const versMs = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const versDate = ms => new Date(ms).toISOString().slice(0, 10);
+const plusJours = (d, n) => versDate(versMs(d) + n * 864e5);
+const ecartJours = (a, b) => Math.round((versMs(b) - versMs(a)) / 864e5);
+const jourSemaine = d => new Date(versMs(d)).getUTCDay() || 7;   // 1 = lundi … 7 = dimanche
+const lundiDe = d => plusJours(d, 1 - jourSemaine(d));
+
+/* Numéro de semaine ISO : c'est le jeudi de la semaine qui fixe l'année. */
+function semaineIso(d) {
+  const jeudi = plusJours(d, 4 - jourSemaine(d));
+  return 1 + Math.floor(ecartJours(jeudi.slice(0, 4) + '-01-01', jeudi) / 7);
+}
+/* Les semaines A et B alternent à partir d'un repère : SEMAINES_A = [{ des: lundi où le repère commence, a: lundi d'une semaine A }]. */
+function parite(d) {
+  const l = lundiDe(d), r = SEMAINES_A.filter(x => x.des <= l).pop() || SEMAINES_A[0];
+  return ecartJours(r.a, l) / 7 % 2 === 0 ? 'A' : 'B';
+}
+
+function nomsFeries(anneeDebut) {
+  const noms = {};
+  for (const an of [anneeDebut, anneeDebut + 1]) {
+    const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = Math.floor(b / 4), e = b % 4;
+    const g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 19 * l) / 433);
+    const mois = Math.floor((h + l - 7 * m + 90) / 25), jour = (h + l - 7 * m + 33 * mois + 19) % 32;
+    const paques = versDate(Date.UTC(an, mois - 1, jour));
+    Object.assign(noms, { [plusJours(paques, 1)]: 'Lundi de Pâques', [plusJours(paques, 39)]: 'Ascension', [plusJours(paques, 40)]: "Pont de l'Ascension", [plusJours(paques, 50)]: 'Lundi de Pentecôte' });
+    for (const [f, nom] of [['01-01', 'Jour de l\'An'], ['05-01', '1er mai'], ['05-08', '8 mai'], ['07-14', '14 juillet'], ['08-15', '15 août'], ['11-01', 'Toussaint'], ['11-11', '11 novembre'], ['12-25', 'Noël']]) noms[an + '-' + f] = nom;
+  }
+  return noms;
+}
+const joursFeries = anneeDebut => Object.keys(nomsFeries(anneeDebut));
+
+/* ---------- Lecture de l'agenda ---------- */
+/* Repère le nom de la classe dans le titre : « 4e2 » est reconnu, mais pas dans « 4e21 ». */
+function classeDuTitre(titre, classes) {
+  return classes.find(c => new RegExp('(^|[^0-9A-Za-zÀ-ÿ])' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^0-9A-Za-zÀ-ÿ])', 'i').test(titre)) || null;
+}
+
+const dansPeriode = (d, p) => d >= p.debut && d <= p.fin;
+
+/* Semaines sans aucun cours dans l'agenda, complétées par le calendrier officiel. */
+function detecterVacances(evenements, annee, officielles) {
+  const avecCours = new Set(evenements.map(e => lundiDe(e.date)));
+  const vides = [];
+  for (let l = lundiDe(annee.debut); l <= annee.fin; l = plusJours(l, 7)) {
+    if (avecCours.has(l)) continue;
+    const der = vides[vides.length - 1];
+    if (der && plusJours(der.fin, 1) === l) der.fin = plusJours(l, 6); else vides.push({ debut: l, fin: plusJours(l, 6) });
+  }
+  const touche = (a, b) => a.debut <= b.fin && b.debut <= a.fin;
+  const res = officielles.map(o => ({ ...o, source: vides.some(v => touche(v, o)) ? 'agenda et calendrier' : 'calendrier' }));
+  vides.filter(v => !officielles.some(o => touche(v, o))).forEach(v => res.push({ ...v, nom: 'Semaine sans cours', source: 'agenda' }));
+  return res.sort((a, b) => a.debut < b.debut ? -1 : 1);
+}
+
+/* Événements d'agenda qui ne sont pas de vrais cours : classe absente, cours annulé, sortie, conseil de classe… */
+const SANS_COURS = /^\s*(classe absente|cours annul|abs\b|absence|absent|prof\w*\.? absent|sortie|stage|voyage|conseil)/i;
+
+/* Créneaux de cours : freq = H (toutes les semaines), A, B, ou P (ponctuel, non utilisé).
+   role = pratique (Mission, TP, TC, en semaine A), cours (Cours et BEx, en semaine B) ou ib (IB et autonomie).
+   La liste renvoyée porte aussi « perdus » : les cours annulés ou fériés, hors vacances, avec leur motif.
+   creneauxIB : jour de l'IB en semaine A quand ce n'est pas le dernier créneau de la semaine, par exemple { '5GS4': 3 },
+   ou pour une seule semaine, repérée par son lundi : { '5GS4': { '2027-01-04': 3 } }. */
+function extraireCreneaux(evenements, classes, vacances, feries, creneauxIB) {
+  const groupes = {}, annules = [];
+  for (const e of evenements) {
+    const classe = classeDuTitre(e.titre, classes);
+    if (!classe || vacances.some(v => dansPeriode(e.date, v))) continue;
+    if (SANS_COURS.test(e.titre) || feries.includes(e.date)) {
+      annules.push({ classe, date: e.date, debut: e.debut, fin: e.fin, cle: e.date + 'T' + e.debut, motif: nomsFeries(+e.date.slice(0, 4))[e.date] || (e.titre.includes(' : ') ? e.titre.split(' : ')[0].trim() : 'Cours annulé') });
+      continue;
+    }
+    const cle = classe + '|' + jourSemaine(e.date) + '|' + e.debut;
+    (groupes[cle] = groupes[cle] || []).push({ id: e.id, classe, date: e.date, debut: e.debut, fin: e.fin, cle: e.date + 'T' + e.debut });
+  }
+  const types = Object.values(groupes).map(g => {
+    const a = g.filter(c => parite(c.date) === 'A').length, b = g.length - a;
+    return { classe: g[0].classe, jour: jourSemaine(g[0].date), debut: g[0].debut, liste: g, freq: g.length < 3 ? 'P' : b <= a * .2 ? 'A' : a <= b * .2 ? 'B' : 'H' };
+  }).sort((x, y) => x.jour - y.jour || (x.debut < y.debut ? -1 : 1));
+
+  const roles = {};
+  for (const classe of classes) {
+    const de = p => types.filter(t => t.classe === classe && (t.freq === 'H' || t.freq === p)), a = de('A'), b = de('B');
+    const jourIB = (creneauxIB || {})[classe];
+    const ibA = a.length > 1 ? a.find(t => t.jour === jourIB) || a[a.length - 1] : null, ibB = !ibA && b.length > 1 ? b[b.length - 1] : null;
+    const pratique = a.find(t => t !== ibA);
+    a.forEach(t => roles[classe + 'A' + t.jour + t.debut] = t === ibA ? 'ib' : t === pratique ? 'pratique' : 'cours');
+    b.forEach(t => roles[classe + 'B' + t.jour + t.debut] = t === ibB ? 'ib' : 'cours');
+  }
+  const creneaux = [];
+  for (const t of types) for (const c of t.liste) {
+    const p = parite(c.date);
+    if (t.freq === 'H' || t.freq === p) creneaux.push({ ...c, freq: t.freq, role: roles[t.classe + p + t.jour + t.debut] });
+  }
+  /* Exceptions d'une seule semaine : l'IB et la séance du jour indiqué échangent leur place. */
+  for (const [classe, semaines] of Object.entries(creneauxIB || {})) if (typeof semaines === 'object') for (const [lundi, jour] of Object.entries(semaines)) {
+    const s = creneaux.filter(c => c.classe === classe && lundiDe(c.date) === lundi), ib = s.find(c => c.role === 'ib'), autre = s.find(c => jourSemaine(c.date) === jour && c.role !== 'ib');
+    if (ib && autre) [ib.role, autre.role] = [autre.role, ib.role];
+  }
+  /* Cours isolés de l'agenda : montrés dans la grille, sans séance prévue. */
+  creneaux.ponctuels = types.filter(x => x.freq === 'P').flatMap(x => x.liste);
+  const occupes = new Set(creneaux.map(c => c.classe + c.cle));
+  creneaux.sort((x, y) => x.cle < y.cle ? -1 : 1);
+  creneaux.perdus = annules.filter(c => !occupes.has(c.classe + c.cle)).map(c => ({ ...c, role: roles[c.classe + parite(c.date) + jourSemaine(c.date) + c.debut] || 'cours' })).sort((x, y) => x.cle < y.cle ? -1 : 1);
+  return creneaux;
+}
+
+/* Semaines de pause écrites dans la progression. « semaines » : leurs numéros. */
+const marquerPausesDe = (creneaux, semaines) => { const l = new Set(semaines.map(lundiDeSemaine)); return creneaux.map(c => l.has(lundiDe(c.date)) ? { ...c, pause: true } : c); };
+
+/* Sans progression lue, semaine de pause : la dernière semaine de cours de la classe avant chaque période de vacances et avant l'été.
+   Si la classe est déjà absente toute la dernière semaine (stage de 3e), cette absence en tient lieu : pas de pause en plus.
+   Rien n'est prévu pendant une pause : elle sert à rattraper une séance qui a sauté ou à réactiver par des jeux. */
+function marquerPauses(creneaux, vacances, finAnnee, perdus = []) {
+  const lundis = new Set();
+  for (const limite of [...vacances.map(v => v.debut), plusJours(finAnnee, 1)]) {
+    const avant = creneaux.filter(c => c.date < limite).pop();
+    if (avant && !perdus.some(c => c.date < limite && lundiDe(c.date) > lundiDe(avant.date))) lundis.add(lundiDe(avant.date));
+  }
+  return creneaux.map(c => lundis.has(lundiDe(c.date)) ? { ...c, pause: true } : c);
+}
+
+/* Cours déplacés à la main dans l'emploi du temps : [{ classe, date, debut, versDate, versDebut, versFin, role }].
+   Le créneau d'origine disparaît, le nouveau garde la même sorte. Sans date d'origine, c'est une heure ajoutée.
+   Rien n'est cherché dans l'agenda : si le cours est ensuite déplacé dans PRONOTE, le résultat reste le même. */
+function appliquerDeplacements(creneaux, perdus, deplacements) {
+  const partis = new Set(deplacements.filter(d => d.date).map(d => d.date + 'T' + d.debut)), arrives = new Set(deplacements.map(d => d.versDate + 'T' + d.versDebut));
+  const semainesPause = new Set(creneaux.filter(c => c.pause).map(c => lundiDe(c.date)));
+  const garder = c => !partis.has(c.cle) && !arrives.has(c.cle), ordre = (x, y) => x.cle < y.cle ? -1 : 1;
+  const nouveaux = deplacements.map(d => ({ id: d.classe + '|' + d.versDate + '|' + d.versDebut, classe: d.classe, date: d.versDate, debut: d.versDebut, fin: d.versFin, cle: d.versDate + 'T' + d.versDebut, freq: 'P', role: d.role, deplace: true, ...(semainesPause.has(lundiDe(d.versDate)) ? { pause: true } : {}) }));
+  return { creneaux: creneaux.filter(garder).concat(nouveaux).sort(ordre), perdus: perdus.filter(garder) };
+}
+
+/* ---------- Planification ----------
+   Missions, TP et TC vont sur le créneau pratique de la semaine A, les IB sur le créneau « IB et autonomie », Cours et BEx sur
+   les créneaux de cours de la semaine B. Si une classe n'a pas ce type de créneau, la séance rejoint les Cours. */
+function voieDe(seance, creneaux) {
+  const voulue = EN_PRATIQUE.includes(seance.type) ? 'pratique' : seance.type === 'IB' ? 'ib' : 'cours';
+  return [voulue, 'cours', 'pratique', 'ib'].find(v => creneaux.some(c => c.role === v)) || 'cours';
+}
+const estFigee = (s, pivot, jour) => s.statut === 'Supprimée' || s.statut === 'À replacer' || s.statut === 'Faite' || (!!s.date && (s.date < jour || s.date < pivot));
+
+/* Replace dans l'ordre toutes les séances à partir de « pivot », chacune sur sa sorte de créneau. Renvoie une nouvelle liste.
+   « prevue » est la date de la progression : une séance n'est jamais avancée avant cette date, et les semaines laissées libres absorbent les retards.
+   Une séance en retard peut être rattrapée pendant une semaine de pause, sur n'importe quel créneau ; une séance sans date prévue, non.
+   Une séance posée à la main sur une autre sorte de créneau y reste tant que ce créneau est disponible. « fixes » : séances à ne pas toucher. */
+function planifier(seances, creneaux, absences, pivot, jour, fixes = []) {
+  const figee = s => fixes.includes(s.id) || estFigee(s, pivot, jour);
+  const libres = creneaux.filter(c => c.date >= pivot && c.date >= jour && !absences.some(a => dansPeriode(c.date, a)));
+  const pris = new Set(), derniere = {}, cles = {};
+  const noter = (s, cle, voie) => { pris.add(cle); cles[s.id] = cle; if (!derniere[voie] || cle > derniere[voie]) derniere[voie] = cle; };
+  const aLaMain = {}, reserves = new Set();
+  for (const s of seances) {
+    if (!s.date || s.statut === 'À replacer') continue;
+    if (figee(s)) { noter(s, s.date + 'T' + s.debut, voieDe(s, creneaux)); continue; }
+    const c = libres.find(x => x.date === s.date && x.debut === s.debut);
+    if (c && s.type === 'IB') reserves.add(c.cle);
+    if (c && c.role !== voieDe(s, creneaux)) aLaMain[c.cle] = s.id;
+  }
+  return seances.map(s => {
+    if (figee(s)) return { ...s };
+    const voie = voieDe(s, creneaux);
+    const convient = (x, apres) => !aLaMain[x.cle] && x.cle > apres && !pris.has(x.cle) && x.date >= (s.prevue || '') && !(s.type === 'IB' && reserves.has(x.cle)) && (x.pause ? !!s.prevue : x.role === voie);
+    const trouver = apres => libres.find(x => aLaMain[x.cle] === s.id && x.cle > apres && !pris.has(x.cle)) || libres.find(x => convient(x, apres));
+    /* Une IB qui a encore son créneau le garde : celle qui saute ne pousse pas les suivantes, elle attend une semaine de pause. */
+    const sien = s.type === 'IB' && s.date ? libres.find(x => x.date === s.date && x.debut === s.debut && !pris.has(x.cle)) : null;
+    if (s.type === 'IB' && s.parents.length > 1) {
+      /* Une IB garde sa date si un de ses chapitres a été vu : ceux dont le Cours est repoussé après elle en sont retirés. */
+      const q = sien || trouver(s.prevue ? '' : derniere[voie] || ''), vus = q ? s.parents.filter(p => cles[p] && cles[p] < q.cle) : [];
+      if (vus.length) {
+        noter(s, q.cle, voie);
+        const titres = vus.map(p => seances.find(x => x.id === p).chapitre);
+        return { ...s, date: q.date, debut: q.debut, fin: q.fin, evenement: q.id, rattrapage: !!q.pause, ...(vus.length < s.parents.length ? { parents: vus, chapitre: titres.join(' + ') } : {}) };
+      }
+    }
+    const parent = s.parents.map(p => cles[p] || '').sort().pop() || '';
+    const c = sien && sien.cle > parent ? sien : trouver(s.type === 'IB' && s.prevue ? parent : [derniere[voie] || '', parent].sort().pop());
+    if (!c) { cles[s.id] = '9999'; if (s.type !== 'IB') derniere[voie] = '9999'; return { ...s, date: null, debut: null, fin: null, evenement: null }; }
+    noter(s, c.cle, voie);
+    return { ...s, date: c.date, debut: c.debut, fin: c.fin, evenement: c.id, rattrapage: !!c.pause };
+  });
+}
+
+/* Écart accepté entre un Cours et sa séance pratique : 3 semaines, ou une quinzaine de plus que prévu si la progression dépassait déjà 3 semaines. */
+const limiteDe = (s, parent) => { const e = s.prevue && parent.prevue ? ecartJours(parent.prevue, s.prevue) : 0; return e > ECART_MAX ? e + QUINZAINE : ECART_MAX; };
+
+/* Séances pratiques trop éloignées de leur Cours parent, dans l'ordre des dates. Un rattrapage en semaine de pause est toujours accepté. */
+function conflits(seances, pivot, jour) {
+  return seances.filter(s => PRATIQUES.includes(s.type) && s.date && !s.rattrapage && s.statut !== 'Écart accepté' && !estFigee(s, pivot, jour))
+    .map(s => ({ seance: s, parent: seances.find(p => p.id === s.parents[0]) }))
+    .filter(c => c.parent && c.parent.date)
+    .map(c => ({ ...c, ecart: ecartJours(c.parent.date, c.seance.date), limite: limiteDe(c.seance, c.parent) }))
+    .filter(c => c.ecart > c.limite)
+    .sort((a, b) => a.seance.date < b.seance.date ? -1 : 1);
+}
+const trouverConflit = (seances, pivot, jour) => conflits(seances, pivot, jour)[0] || null;
+
+/* ---------- Séances qui n'ont pas lieu, déplacements et échanges ----------
+   Une séance n'a pas lieu si elle a été mise de côté (« À replacer ») ou si, à sa date, le cours n'existe pas dans l'agenda ou tombe pendant une absence. */
+const clesDe = creneaux => new Set(creneaux.map(c => c.cle));
+const estPerdue = (s, cles, absences) => s.statut === 'À replacer' ||
+  (!!s.date && s.date >= ANNEE.debut && s.statut !== 'Supprimée' && s.statut !== 'Faite' && (!cles.has(s.date + 'T' + s.debut) || absences.some(a => dansPeriode(s.date, a))));
+
+function trierParDate(seances) {
+  let cle = '';
+  return seances.map((s, i) => ({ s, i, c: cle = s.date ? s.date + (s.debut || '') : cle })).sort((a, b) => a.c < b.c ? -1 : a.c > b.c ? 1 : a.i - b.i).map(x => x.s);
+}
+
+/* Remet les séances « ids » sur les prochains créneaux de leur sorte et pousse la suite si besoin. Leur ancien créneau n'est pas réutilisé. */
+function replacer(seances, ids, ctx) {
+  const vises = seances.filter(s => ids.includes(s.id)), pivot = vises.map(s => s.date || ctx.jour).sort()[0];
+  const perdus = new Set(vises.map(s => s.date + 'T' + s.debut));
+  const liste = seances.map(s => ids.includes(s.id) ? { ...s, statut: 'Décalée', date: null, debut: null, fin: null, evenement: null } : s);
+  return { seances: trierParDate(planifier(liste, ctx.creneaux.filter(c => !perdus.has(c.cle)), ctx.absences, pivot, ctx.jour)), pivot };
+}
+
+/* Pose une séance sur le créneau « c ». Si une autre séance l'occupe, elles échangent leur place ;
+   si la séance déplacée n'avait plus de créneau valable, celle qui occupait la place glisse au créneau suivant de sa sorte. */
+function deplacer(seances, id, c, ctx) {
+  const cles = clesDe(ctx.creneaux), s = seances.find(x => x.id === id);
+  const poser = (x, q) => ({ ...x, statut: 'Décalée', date: q.date, debut: q.debut, fin: q.fin, evenement: q.id || q.evenement, prevue: q.date, rattrapage: !!q.pause });
+  const occupant = seances.find(x => x.id !== id && x.date === c.date && x.debut === c.debut && x.statut !== 'Supprimée' && !estPerdue(x, cles, ctx.absences));
+  if (!occupant) return { seances: trierParDate(seances.map(x => x.id === id ? poser(x, c) : x)), pivot: c.date, occupant };
+  if (!estPerdue(s, cles, ctx.absences) && s.date >= ctx.jour)
+    return { seances: trierParDate(seances.map(x => x.id === id ? poser(x, c) : x.id === occupant.id ? poser(x, { ...s, id: s.evenement }) : x)), pivot: [c.date, s.date].sort()[0], occupant };
+  const liste = [];
+  for (const x of seances) {
+    if (x.id === id) continue;
+    if (x.id === occupant.id) liste.push(poser(s, c), { ...x, statut: 'Décalée', date: null, debut: null, fin: null, evenement: null }); else liste.push(x);
+  }
+  return { seances: trierParDate(planifier(liste, ctx.creneaux, ctx.absences, c.date, ctx.jour, [id])), pivot: c.date, occupant };
+}
+
+/* Ce qui mérite attention après un déplacement : ordre avec le Cours, écart de plus de 3 semaines. */
+function remarques(avant, apres, ids) {
+  const cle = s => s.date + (s.debut || ''), notes = [];
+  for (const id of ids) {
+    const s = apres.find(x => x.id === id), a = avant.find(x => x.id === id);
+    if (!s || !s.date) continue;
+    const parents = apres.filter(p => s.parents.includes(p.id) && p.date), avantCours = parents.filter(p => cle(p) > cle(s));
+    if (avantCours.length) notes.push(s.type + ' placée avant le Cours « ' + avantCours[0].chapitre + ' »');
+    if (s.type === 'Cours') { const f = apres.find(x => x.parents.includes(id) && x.date && x.statut !== 'Supprimée' && cle(x) < cle(s)); if (f) notes.push('Cours placé après sa séance ' + f.type); }
+    const p = parents.find(x => x.id === s.parents[0]), ancien = avant.find(x => x.id === s.parents[0]);
+    if (p && PRATIQUES.includes(s.type) && ecartJours(p.date, s.date) > (e => e > ECART_MAX ? e + QUINZAINE : ECART_MAX)(a && a.date && ancien && ancien.date ? ecartJours(ancien.date, a.date) : 0)) notes.push(s.type + ' à ' + ecartJours(p.date, s.date) + ' jours de son Cours');
+  }
+  return [...new Set(notes)];
+}
+
+/* Vacances qui commencent dans les 14 jours après la date prévue au départ. */
+const vacancesProches = (date, vacances) => vacances.find(v => v.debut > date && ecartJours(date, v.debut) <= VEILLE_VACANCES) || null;
+
+/* Les trois arbitrages. Chacun renvoie { seances, pivot } déjà replanifié, ou { impossible }. */
+function arbitrer(choix, etat, conflit, avant, ctx, typeReac) {
+  const { creneaux, absences, jour } = ctx, id = conflit.seance.id;
+  const plan = (liste, pivot) => planifier(liste, creneaux, absences, pivot, jour);
+
+  if (choix === 1) {
+    const liste = etat.seances.map(s => s.id === id ? { ...s, statut: 'Supprimée', date: null, debut: null, fin: null, evenement: null } : s);
+    return { seances: plan(liste, etat.pivot), pivot: etat.pivot, tampons: 0 };
+  }
+
+  if (choix === 2) {
+    /* Au moins une quinzaine plus loin, en évitant de créer d'autres blocages, de pousser des séances hors de l'année ou d'attendre trop longtemps. */
+    let meilleur = null, moins = Infinity;
+    const reste = etat.seances.filter(s => s.id !== id);
+    const detachee = { ...conflit.seance, type: typeReac || 'BEx', parents: [conflit.parent.id], contenu: 'Réactivation : ' + conflit.seance.contenu, statut: 'Décalée', date: null, debut: null, prevue: null };
+    for (let i = reste.findIndex(s => s.id === conflit.parent.id) + 1; i <= reste.length; i++) {
+      if (i < reste.length && estFigee(reste[i], etat.pivot, jour)) continue;
+      const essai = plan([...reste.slice(0, i), detachee, ...reste.slice(i)], etat.pivot);
+      const d = essai.find(s => s.id === id).date;
+      if (!d) break;
+      if (ecartJours(conflit.seance.date, d) < QUINZAINE) continue;
+      const cout = essai.filter(s => !s.date && s.statut !== 'Supprimée').length + conflits(essai, etat.pivot, jour).length + ecartJours(conflit.seance.date, d) / 28;
+      if (cout < moins) { moins = cout; meilleur = essai; }
+    }
+    return meilleur ? { seances: meilleur, pivot: etat.pivot, tampons: 0 } : { impossible: "Il ne reste pas de créneau plus loin avant la fin de l'année." };
+  }
+
+  const tampon = i => ({ id: 'tampon-' + id + '-' + i + '-' + etat.seances.length, chapitre: conflit.parent.chapitre, type: 'Tampon', parents: [],
+    contenu: 'Activité libre / Révisions', statut: 'Planifiée', date: null, debut: null });
+
+  if (conflit.parent.date >= jour) {
+    /* Le Cours n'est pas encore fait : le bloc entier glisse d'au moins 2 semaines,
+       et davantage si les vacances laissent encore plus de 3 semaines entre le Cours et la pratique. */
+    const pivot = [etat.pivot, conflit.parent.date].sort()[0];
+    const pos = etat.seances.findIndex(s => s.id === conflit.parent.id);
+    for (let k = 1; k <= 10; k++) {
+      const ajout = Array.from({ length: k }, (_, i) => tampon(i));
+      const essai = plan([...etat.seances.slice(0, pos), ...ajout, ...etat.seances.slice(pos)], pivot);
+      const p = essai.find(s => s.id === conflit.parent.id), s = essai.find(x => x.id === id);
+      if (!p.date || !s.date) break;
+      if (ecartJours(conflit.parent.date, p.date) >= 14 && ecartJours(p.date, s.date) <= conflit.limite) return { seances: essai, pivot, tampons: k, glissement: ecartJours(conflit.parent.date, p.date) };
+    }
+    return { impossible: "Aucun créneau ne permet de regrouper le Cours et la séance pratique avant la fin de l'année." };
+  }
+
+  /* Le Cours est déjà fait : il ne peut plus bouger. Le tampon sert de rappel juste avant la séance pratique. */
+  const liste = etat.seances.map(s => s.id === id ? { ...s, statut: 'Écart accepté' } : s);
+  let pos = -1;
+  liste.forEach((s, i) => { if (voieDe(s, creneaux) === voieDe({ type: 'Cours' }, creneaux) && s.date && s.date < conflit.seance.date && !estFigee(s, etat.pivot, jour)) pos = i; });
+  if (pos < 0) pos = liste.findIndex(s => s.id === id);
+  return { seances: plan([...liste.slice(0, pos), tampon(0), ...liste.slice(pos)], etat.pivot), pivot: etat.pivot, tampons: 1, coursFait: true };
+}
+
+/* ---------- Chapitres à revoir ----------
+   Règle des cases violettes du fichier de progression : au chapitre n, on revoit les chapitres n, n - 2 et n - 4.
+   Le chapitre en cours est celui du dernier Cours. Quand sa BEx est passée et qu'aucun nouveau chapitre ne commence,
+   chaque semaine B suivante change de série pour faire revenir les autres : n - 1, n - 3, n - 5, puis n, n - 3, n - 6.
+   Les IB n'entrent pas dans ce calcul : elles dépendent des BEx réussies par chaque élève.
+   Renvoie une fonction qui donne les Cours à revoir la semaine qui commence le lundi indiqué. */
+function chapitresARevoir(seances, creneaux, absences) {
+  const cles = clesDe(creneaux), tenues = seances.filter(s => s.date && s.statut !== 'Supprimée' && !estPerdue(s, cles, absences)).sort((a, b) => a.date + a.debut < b.date + b.debut ? -1 : 1);
+  const lundisB = [...new Set(creneaux.filter(c => c.role === 'cours' && !c.pause && !absences.some(a => dansPeriode(c.date, a))).map(c => lundiDe(c.date)))];
+  return l => {
+    const vus = tenues.filter(s => s.type === 'Cours' && lundiDe(s.date) <= l), n = vus.length;
+    if (!n) return [];
+    const bex = tenues.find(s => s.type === 'BEx' && s.parents.includes(vus[n - 1].id) && lundiDe(s.date) <= l);
+    const tour = bex ? lundisB.filter(x => x > lundiDe(bex.date) && x <= l).length : 0;
+    const serie = d => d.map(k => vus[n - 1 - k]).filter(Boolean).slice(0, CHAPITRES_MAX), autre = !tour ? [] : serie(tour % 2 ? [1, 3, 5] : [0, 3, 6]);
+    return autre.length ? autre : serie([0, 2, 4]);
+  };
+}
+
+/* L'entraînement n'occupe pas de créneau : il a lieu pendant un Cours ou une BEx, une fois par quinzaine au plus.
+   Renvoie { parSeance: { idSéance: [{ cours }] }, parCours: { idCours: [dates] }, alertes: { idSéance: message } }. */
+function suiviEntrainements(seances, creneaux) {
+  const parSeance = {}, parCours = {}, alertes = {}, vus = new Set(), premier = creneaux.length ? creneaux[0].date : '', aRevoir = chapitresARevoir(seances, creneaux, []);
+  let dernier = '';
+  const cles = clesDe(creneaux), liste = seances.filter(s => s.date && s.statut !== 'Supprimée' && !estPerdue(s, cles, [])).sort((a, b) => a.date + a.debut < b.date + b.debut ? -1 : 1);
+  for (const s of liste) {
+    if (REACTIVATIONS.includes(s.type)) {
+      if (s.parents.length > CHAPITRES_MAX) alertes[s.id] = s.parents.length + ' chapitres dans cette séance, ' + CHAPITRES_MAX + ' au maximum.';
+      if (s.parents.some(p => !vus.has(p))) alertes[s.id] = 'Placée avant le Cours auquel elle est liée.';
+    }
+    if (EN_PRATIQUE.includes(s.type) && s.parents.length && !vus.has(s.parents[0])) alertes[s.id] = 'Placée avant le Cours auquel elle est liée.';
+    if (s.type === 'Cours') vus.add(s.id);
+    const semaine = lundiDe(s.date);
+    if ((s.type === 'Cours' || s.type === 'BEx') && s.date >= premier && (!dernier || ecartJours(dernier, semaine) >= QUINZAINE)) {
+      const dus = aRevoir(semaine);
+      if (dus.length) {
+        dernier = semaine;
+        parSeance[s.id] = dus.map(cours => ({ cours }));
+        for (const c of dus) if (c.id !== s.id) (parCours[c.id] = parCours[c.id] || []).push(s.date);
+      }
+    }
+  }
+  return { parSeance, parCours, alertes };
+}
+
+/* ---------- Lecture du fichier de progression ----------
+   Chaque onglet « Progression chronologique » est une grille : une colonne par semaine (S36, S37…), un chapitre toutes les deux lignes.
+   « valeurs » est le texte des cases. Rien n'est deviné : une case qui n'est ni un Cours, ni une BEx, ni une Mission, ni un DS
+   reste une séance « Autre », avec son texte. Les semaines « PAUSE » et « STAGE » ne contiennent pas de séance. */
+const cleTitre = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^\s*chap\w*\s*\d+\s*[-:.]*/, '').replace(/[^a-z0-9]/g, '');
+function lireGrille(valeurs) {
+  const lire = (l, c) => String((valeurs[l] || [])[c] ?? '').trim(), estSemaine = t => /^S\s*\d+$/i.test(t);
+  const tete = valeurs.findIndex(l => l.filter(x => estSemaine(String(x).trim())).length > 4), res = { chapitres: [], pauses: [], evenements: [], seances: [] };
+  if (tete < 0) return res;
+  const colonnes = valeurs[tete].map((x, c) => ({ c, t: String(x).trim() })).filter(x => estSemaine(x.t)).map(x => ({ c: x.c, semaine: +x.t.replace(/\D/g, '') }));
+  const vues = {}, bruts = [];
+  const ajouter = (n, semaine, texte) => {
+    const s = lireCase(texte, bruts[n - 1] || ''), k = n + '|' + s.nom;
+    vues[k] = (vues[k] || 0) + 1;
+    res.seances.push({ cle: k + (vues[k] > 1 ? '#' + vues[k] : ''), chapitre: n, semaine, type: s.type, contenu: s.contenu });
+  };
+  let vide = 0;
+  for (let l = tete + 1; l < valeurs.length; l++) {
+    const titre = lire(l, 0);
+    if (titre) {
+      const m = titre.replace(/^\s*chap\w*\s*\d+\s*[-:.]\s*/i, '').match(/^(.*?)\s*(?:\(([^()]*)\))?\s*$/);
+      bruts.push(titre); res.chapitres.push({ titre: m[1] || titre, detail: m[2] || '' }); vide = 0;
+    } else if (!bruts.length) continue; else if (++vide > 1) break;
+    for (const { c, semaine } of colonnes) {
+      const t = lire(l, c);
+      if (!t) continue;
+      if (/^pause/i.test(t)) {
+        res.pauses.push(semaine);
+        t.split('\n').forEach(x => { const m = /^Rattrapage(?: \(chap\. (\d+)\))? : (.+)$/.exec(x.trim()); if (m) ajouter(+m[1] || bruts.length, semaine, m[2]); });
+      } else if (/^(stage|absence|voyage|sortie|erasmus)/i.test(t)) res.evenements.push({ semaine, texte: t });
+      else ajouter(bruts.length, semaine, t);
+    }
+  }
+  return res;
+}
+/* Type et contenu d'une case. « nom » sert à la reconnaître quand elle change de semaine. */
+function lireCase(texte, titre) {
+  const t = texte.replace(/\s+/g, ' ').trim(), k = cleTitre(t);
+  let m;
+  if (k && (k === cleTitre(titre) || k === cleTitre(titre.replace(/\([^()]*\)\s*$/, '')))) return { type: 'Cours', nom: 'Cours', contenu: (/\(([^()]*)\)\s*$/.exec(titre) || [])[1] || 'Leçon et mémorisation' };
+  if (m = /^BEx\s*([A-Z])\b\s*[-:.]*\s*(.*)$/i.exec(t)) return { type: 'BEx', nom: 'BEx ' + m[1].toUpperCase(), contenu: 'BEx ' + m[1].toUpperCase() + (m[2] ? ' : ' + m[2] : '') };
+  if (/^BEx\b/i.test(t)) return { type: 'BEx', nom: 'BEx', contenu: t };
+  if (m = /^DS\s*(\d*)/i.exec(t)) return { type: 'DS', nom: 'DS ' + m[1], contenu: t };
+  if (/^bilan/i.test(t)) return { type: 'Mission/TP', nom: 'Bilan', contenu: t };
+  if (m = /^(?:modelage\s+)?(?:mission|M)\s*(\d+)\s*[-:.]*\s*(.*)$/i.exec(t)) return { type: 'Mission/TP', nom: 'Mission ' + m[1], contenu: 'Mission ' + m[1] + (m[2] ? ' : ' + m[2] : '') };
+  if (/^(TC\b|tâche complexe)/i.test(t)) return { type: 'TC', nom: 'TC ' + k.slice(0, 30), contenu: t };
+  return { type: 'Autre', nom: 'Autre ' + k.slice(0, 40), contenu: t };
+}
+
+/* Lundi d'une semaine numérotée, dans l'année scolaire en cours : les semaines 30 à 53 sont avant janvier. */
+const anneeRentree = () => +ANNEE.debut.slice(0, 4) - (+ANNEE.debut.slice(5, 7) < 8 ? 1 : 0);
+const lundiDeSemaine = n => plusJours(lundiDe(anneeRentree() + (n >= 30 ? 0 : 1) + '-01-04'), 7 * (n - 1));
+
+/* Séances d'une classe, d'après la grille de son niveau, posées sur ses créneaux de la semaine prévue, et une IB par créneau « IB et autonomie ».
+   Si le cours n'a pas lieu (jour férié, sortie…), la séance garde cette date et la page la signale.
+   Avant le début de l'année suivie, seuls les Cours sont gardés, comme déjà faits : ils comptent pour les révisions. */
+function seancesDeGrille(classe, grille, creneaux, perdus = []) {
+  const idCours = n => classe + '-cours-' + n, premier = creneaux.find(c => c.role === 'cours') || creneaux[0], pris = new Set(), debut = lundiDe(ANNEE.debut);
+  const avecCours = new Set(grille.seances.filter(s => s.type === 'Cours').map(s => s.chapitre));
+  const res = [];
+  grille.seances.slice().sort((a, b) => lundiDeSemaine(a.semaine) < lundiDeSemaine(b.semaine) ? -1 : 1).forEach((g, i) => {
+    const lundi = lundiDeSemaine(g.semaine), ch = grille.chapitres[g.chapitre - 1];
+    const s = { id: g.type === 'Cours' ? idCours(g.chapitre) : classe + '-' + i, type: g.type, chapitre: ch.titre, parents: g.type !== 'Cours' && avecCours.has(g.chapitre) ? [idCours(g.chapitre)] : [], statut: 'Planifiée', contenu: g.contenu };
+    if (lundi < debut) { if (g.type === 'Cours') res.push({ ...s, statut: 'Faite', date: plusJours(lundi, jourSemaine(premier.date) - 1), debut: premier.debut, fin: premier.fin }); return; }
+    const c = choisirCreneau(s, lundi, creneaux, perdus, pris) || { date: lundi, debut: '', fin: '' };
+    pris.add(c.cle);
+    res.push({ ...s, date: c.date, debut: c.debut, fin: c.fin, evenement: c.id });
+  });
+  creneaux.filter(c => c.role === 'ib' && !c.pause).forEach((c, i) => res.push(seanceIB(classe + '-ib-' + i, c)));
+  return res.map(s => ({ ...s, prevue: s.date })).sort((a, b) => a.date + a.debut < b.date + b.debut ? -1 : 1);
+}
+/* Une IB n'est liée à aucun chapitre : son contenu dépend des BEx réussies par chaque élève. */
+const seanceIB = (id, c) => ({ id, type: 'IB', chapitre: 'IB et autonomie', parents: [], statut: 'Planifiée', date: c.date, debut: c.debut, fin: c.fin, evenement: c.id, contenu: 'Selon les BEx réussies par chaque élève' });
+/* Créneau d'une séance dans la semaine : celui de sa sorte, même annulé, sinon une autre heure libre qui n'est pas celle de l'IB. */
+function choisirCreneau(s, lundi, creneaux, perdus, pris) {
+  const voie = voieDe(s, creneaux), ici = l => l.filter(c => lundiDe(c.date) === lundi && !pris.has(c.cle)), a = ici(creneaux), p = ici(perdus);
+  return a.find(c => c.role === voie) || p.find(c => c.role === voie) || a.find(c => c.role !== 'ib') || p.find(c => c.role !== 'ib') || null;
+}
+
+/* Lettre des semaines proposée d'après la progression : les semaines de Cours et de BEx sont des semaines B. */
+function devinerSemainesA(grilles, reperes) {
+  return reperes.map((des, i) => {
+    let votes = 0;
+    for (const g of Object.values(grilles)) for (const s of g.seances) {
+      const l = lundiDeSemaine(s.semaine);
+      if (l < des || (reperes[i + 1] && l >= reperes[i + 1]) || g.pauses.includes(s.semaine)) continue;
+      const b = s.type === 'Cours' || s.type === 'BEx', p = EN_PRATIQUE.includes(s.type);
+      if (b || p) votes += (ecartJours(des, l) / 7 % 2 === 0) === p ? 1 : -1;
+    }
+    return votes >= 0 ? 'A' : 'B';
+  });
+}
+/* Semaines où changent les repères A/B : la première de l'année, puis la première après Noël. */
+function reperesSemaines(annee, vacances) {
+  const an = +annee.debut.slice(0, 4), noel = vacances.find(v => v.debut <= an + '-12-31' && v.fin >= an + '-12-31');
+  return noel && annee.debut < noel.debut ? [lundiDe(annee.debut), lundiDe(plusJours(noel.fin, 1))] : [lundiDe(annee.debut)];
+}
+
+/* ---------- Comparer deux lectures de la progression ---------- */
+function comparerGrilles(avant, apres) {
+  const res = [], A = new Map(avant.seances.map(s => [s.cle, s])), B = new Map(apres.seances.map(s => [s.cle, s]));
+  apres.chapitres.forEach((c, i) => { const a = avant.chapitres[i]; if (a && a.titre !== c.titre) res.push({ genre: 'titre', chapitre: i + 1, avant: a.titre, apres: c.titre }); });
+  for (const [k, b] of B) { const a = A.get(k); if (a && (a.semaine !== b.semaine || a.contenu !== b.contenu)) res.push({ genre: a.semaine === b.semaine ? 'texte' : 'semaine', avant: a, apres: b }); }
+  const partis = [...A.values()].filter(a => !B.has(a.cle)), venus = [...B.values()].filter(b => !A.has(b.cle));
+  for (const a of partis) {
+    /* Même chapitre, même semaine : la case a seulement été réécrite. */
+    const i = venus.findIndex(b => b.chapitre === a.chapitre && b.semaine === a.semaine);
+    if (i >= 0) res.push({ genre: 'texte', avant: a, apres: venus.splice(i, 1)[0] }); else res.push({ genre: 'retiree', avant: a });
+  }
+  venus.forEach(b => res.push({ genre: 'ajoutee', apres: b }));
+  apres.pauses.filter(n => !avant.pauses.includes(n)).forEach(n => res.push({ genre: 'pause', semaine: n, ajout: true }));
+  avant.pauses.filter(n => !apres.pauses.includes(n)).forEach(n => res.push({ genre: 'pause', semaine: n, ajout: false }));
+  return res;
+}
+const numeroTitre = (grille, titre) => grille ? 1 + grille.chapitres.findIndex(x => cleTitre(x.titre) === cleTitre(titre)) : 0;
+
+/* Reporte ces changements dans les séances d'une classe. Une séance que la classe a déjà changée de semaine garde sa date. Renvoie { seances, notes }. */
+function reporterGrille(classe, seances, ecarts, avant, ctx, perdus) {
+  const notes = [], vues = {}, parCle = {}, bouge = new Map();
+  let liste = seances.map(s => ({ ...s }));
+  liste.filter(s => s.type !== 'IB' && s.type !== 'Tampon' && s.statut !== 'Supprimée').forEach(s => {
+    const n = numeroTitre(avant, s.chapitre), k = n + '|' + lireCase(s.type === 'Cours' ? s.chapitre : s.contenu, s.type === 'Cours' ? s.chapitre : '').nom;
+    vues[k] = (vues[k] || 0) + 1; parCle[k + (vues[k] > 1 ? '#' + vues[k] : '')] = s;
+  });
+  const nom = g => g.type === 'Cours' ? 'Cours ' + g.chapitre : g.contenu, passee = s => s.statut === 'Faite' || (s.date && s.date < ctx.jour);
+  for (const e of ecarts) {
+    if (e.genre === 'titre' || e.genre === 'pause' || e.genre === 'ajoutee') continue;
+    const s = parCle[e.avant.cle];
+    if (!s) { if (lundiDeSemaine(e.avant.semaine) >= lundiDe(ctx.jour)) notes.push(classe + ' : « ' + nom(e.avant) + ' » introuvable, rien n\'est changé.'); continue; }
+    if (passee(s)) { if (e.genre !== 'texte') notes.push(classe + ' : « ' + nom(e.avant) + ' » est déjà passée, elle garde sa date.'); continue; }
+    if (e.genre === 'retiree') { Object.assign(s, { statut: 'Supprimée', date: null, debut: null, fin: null, evenement: null }); continue; }
+    Object.assign(s, { type: e.apres.type, contenu: e.apres.contenu });
+    if (e.genre !== 'semaine') continue;
+    if (!s.date || lundiDe(s.date) !== lundiDeSemaine(e.avant.semaine)) { notes.push(classe + ' : « ' + nom(e.avant) + ' » a déjà sa propre date' + (s.date ? '' : ' à choisir') + ', elle n\'est pas changée.'); continue; }
+    bouge.set(s, e.apres.semaine);
+  }
+  for (const e of ecarts) if (e.genre === 'ajoutee') {
+    const g = e.apres, cours = liste.find(s => s.type === 'Cours' && numeroTitre(avant, s.chapitre) === g.chapitre);
+    if (lundiDeSemaine(g.semaine) < lundiDe(ctx.jour)) continue;
+    const s = { id: 'grille-' + classe + '-' + g.cle + '-' + g.semaine, type: g.type, chapitre: ctx.titres[g.chapitre - 1], parents: g.type !== 'Cours' && cours ? [cours.id] : [], statut: 'Planifiée', contenu: g.contenu, date: null, debut: null, fin: null };
+    liste.push(s); bouge.set(s, g.semaine);
+  }
+  const pris = new Set(liste.filter(s => s.date && !bouge.has(s) && s.statut !== 'Supprimée' && s.statut !== 'À replacer').map(s => s.date + 'T' + s.debut));
+  for (const [s, semaine] of [...bouge].sort((a, b) => lundiDeSemaine(a[1]) < lundiDeSemaine(b[1]) ? -1 : 1)) {
+    const c = choisirCreneau(s, lundiDeSemaine(semaine), ctx.creneaux.filter(x => x.date >= ctx.jour), perdus.filter(x => x.date >= ctx.jour), pris);
+    if (!c) { s.statut = s.date ? 'À replacer' : s.statut; if (!s.date) Object.assign(s, { date: lundiDeSemaine(semaine), debut: '', fin: '' }); notes.push(classe + ' : pas d\'heure libre en semaine ' + semaine + ' pour « ' + s.contenu + ' ». Elle est dans les séances à replacer.'); continue; }
+    pris.add(c.cle);
+    Object.assign(s, { statut: s.date ? 'Décalée' : 'Planifiée', date: c.date, debut: c.debut, fin: c.fin, evenement: c.id, prevue: c.date, rattrapage: !!c.pause });
+  }
+  for (const e of ecarts) if (e.genre === 'pause') {
+    const l = lundiDeSemaine(e.semaine);
+    if (e.ajout) liste.filter(s => s.type === 'IB' && s.date && s.date >= ctx.jour && lundiDe(s.date) === l).forEach(s => Object.assign(s, { statut: 'Supprimée', date: null, debut: null, fin: null, evenement: null }));
+    else ctx.creneaux.filter(c => c.role === 'ib' && c.date >= ctx.jour && lundiDe(c.date) === l && !pris.has(c.cle)).forEach(c => { if (!liste.some(s => s.date === c.date && s.debut === c.debut)) liste.push(seanceIB('grille-' + classe + '-ib-' + c.cle, c)); });
+  }
+  for (const e of ecarts) if (e.genre === 'titre') liste.forEach(s => { if (cleTitre(s.chapitre) === cleTitre(e.avant)) s.chapitre = e.apres; });
+  return { seances: trierParDate(liste), notes };
+}
+
+/* Chapitres que les élèves révisent chaque semaine de cours, 3 au plus. Renvoie { lundi: { lundi, cours: [] } }. */
+function revisionsParSemaine(seances, creneaux, absences) {
+  const aRevoir = chapitresARevoir(seances, creneaux, absences), res = {};
+  for (const c of creneaux) {
+    const l = lundiDe(c.date);
+    if (res[l] || absences.some(a => dansPeriode(c.date, a))) continue;
+    const cours = aRevoir(l);
+    if (cours.length) res[l] = { lundi: l, cours };
+  }
+  return res;
+}
+</script>
+
+<!-- ======================= DONNÉES DE TEST ======================= -->
+<script id="donnees">
+let ANNEE = { debut: '2027-01-04', fin: '2027-07-02' };   // 2026 est terminé : tout part de la semaine 1, semaine A
+let SEMAINES_A = [{ des: '2027-01-04', a: '2027-01-04' }];
+let VACANCES = [{ nom: 'Hiver', debut: '2027-02-20', fin: '2027-03-07' }, { nom: 'Printemps', debut: '2027-04-17', fin: '2027-05-02' }];   // zone B
+
+/* Emploi du temps de janvier à juillet 2027, relevé dans PRONOTE : [jour, début, fin, fréquence] */
+const EDT = {
+  '3GS1': [[3, '11:30', '12:25', 'A'], [5, '08:30', '09:25', 'H']],
+  '3GS2': [[3, '09:25', '10:20', 'A'], [4, '14:55', '15:50', 'H']],
+  '3GS3': [[4, '08:30', '09:25', 'A'], [3, '11:30', '12:25', 'B'], [5, '14:00', '14:55', 'B']],
+  '3GS4': [[1, '10:35', '11:30', 'H'], [5, '10:35', '11:30', 'B']],
+  '4GS1': [[1, '08:30', '09:25', 'H'], [5, '11:30', '12:25', 'B']],
+  '4GS2': [[1, '09:25', '10:20', 'H'], [4, '14:00', '14:55', 'B']],
+  '4GS4': [[4, '11:30', '12:25', 'H'], [4, '14:00', '14:55', 'A']],
+  '5GS1': [[2, '10:35', '11:30', 'H'], [3, '08:30', '09:25', 'B']],
+  '5GS2': [[1, '11:30', '12:25', 'H'], [3, '09:25', '10:20', 'B']],
+  '5GS3': [[2, '11:30', '12:25', 'H'], [5, '09:25', '10:20', 'A']],
+  '5GS4': [[3, '10:35', '11:30', 'A'], [4, '10:35', '11:30', 'H']]
+};
+let CRENEAUX_IB = { '5GS4': { '2027-01-04': 3 } };   // en semaine A, la Mission passe avant l'IB, sauf pour les 5GS4 la semaine du 4 janvier (IB mercredi, Mission jeudi)
+let CLASSES = Object.keys(EDT);
+/* Autres heures de l'emploi du temps, relevées dans PRONOTE : [jour, début, fin, fréquence, matière, groupe] */
+const AUTRES = [[2, '08:30', '09:25', 'H', 'Devoirs faits', '3e'], [2, '09:25', '10:20', 'H', 'Devoirs faits', '3DEVOIR1'],
+  [4, '09:25', '10:20', 'H', 'Devoirs faits', '6DEVOIR3'], [5, '10:35', '11:30', 'A', 'Devoirs faits', '6DEVOIR2']];
+/* Heures de cours du collège : une ligne de la grille par heure. */
+const HEURES = [['08:30', '09:25'], ['09:25', '10:20'], ['10:35', '11:30'], ['11:30', '12:25'], ['12:25', '14:00'], ['14:00', '14:55'], ['14:55', '15:50'], ['16:05', '17:00']];
+
+/* Texte des onglets « Progression chronologique » de votre fichier « ' + titreProgression + ' », lu le 31 décembre 2026. */
+const GRILLES_DE_TEST = {
+  '5': [["","S36","S37","S38","S39","S40","S41","S42","S45","S46","S47","S48","S49","S50","S51","S1","S2","S3","S4","S5","S6","S7","S10","S11","S12","S13","S14","S15","S18","S19","S20","S21","S22","S23","S24","S25","S26"],["Chap 1 - Les propriétés microscopiques de la matière","Présentation classe adaptative - elea","Chap 1 - Les propriétés microscopiques de la matière","Modelage des temps d'autonomie","BEx A représentation microscopique de la matière","Modelage Mission 1 - le drapeau français","","Modelage Mission 1 - le drapeau français","","","","","","Absence Erasmus","PAUSE : Bilan TP ou IB au choix + Kahoot","","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux","","","","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux"],[],["Chap 2 - Les grandeurs physiques","","","","","","Chap 2 - Les grandeurs physiques","","BEx B savoir noter les grandeurs physiques","Mission 2- Montrer que l'air a une masse","","Mission 3 - Choisir un échantillon et mesurer ou calculer autant de grandeurs physiques que possible"],[],["Chap 3 - Les transformations physiques et les transformations chimiques","","","","","","","","","","Chap 3 - Les transformations physiques et les transformations chimiques","","BEx C exploitation d'un graphique","","","Mission 4 - Vous disposez d'huile de coco. Posez vous une question scientifique et répondez-y","","Bilan TP"],[],["Chap 4 - Les circuits électriques","","","","","","","","","","","","","","","","Chap 4 - Les circuits électriques","","BEx D schématiser et comprendre un circuit électrique","Mission 5 - Comment montrer sans risque que le corps humain est conducteur?","","","","Mission 6 : Répondre à un cahier des charges en réalisant un circuit électrique"],[],["Chap 5 - Les mouvements et les effets des actions","","","","","","","","","","","","","","","","","","","","Chap 5 - Les mouvements et les effets des actions","","BEx E schématisation d'une situation (DOI) et description d'un mouvement ","","","Mission 7- Chute d'une bille","","","","Bilan TP"],[],["Chap 6 - L'énergie","","","","","","","","","","","","","","","","","","","","","","","","Chap 6 - L'énergie","","BEx F Les chaines d'énergie","","","","","Mission 8 - Comment chauffer de l'eau sans électricité (3 façons différentes)","","Mission 9 - Chaine d'énergie et circuit électrique"],[],["Chap 7 - Les sources de lumière et les ombres","","","","","","","","","","","","","","","","","","","","","","","","","","","","Chap 7 - Les sources de lumière et les ombres","","BEx G Convertir des volumes","","","","","Mission 10-Modélisation d'une éclipse"],[]],
+  '4': [["","S36","S37","S38","S39","S40","S41","S42","S45","S46","S47","S48","S49","S50","S51","S1","S2","S3","S4","S5","S6","S7","S10","S11","S12","S13","S14","S15","S18","S19","S20","S21","S22","S23","S24","S25","S26"],["Le modèle de la matière","Présentation classe adaptative - elea - apprendre à apprendre","Le modèle de la matière","Modelage des temps d'autonomie","BEx A Atomes et molécules (A2)","M1 : Construire des molécules","","M2 :  eau pétillante","","","","","","Absence Erasmus","PAUSE : Bilan TP ou IB au choix + Kahoot","","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux","","","","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux"],[],["Les grandeurs électriques","","","","","","Les grandeurs électriques","","BEx B Grandeurs physiques (B1)","M3 : mesure de tensions et d'intensité (1)","","M4 : Mesure de tension et d'intensité (2) / grandeurs nominales","","","","","","DS1"],[],["La réaction chimique","","","","","","","","","","La réaction chimique","","BEx C Réaction chimique (A3)","","","M5 - Combustion du butane"],[],["Les lois de l'électricité","","","","","","","","","","","","","","","","Les lois de l'électricité","","BEx D Relation entre les grandeurs (B3)","M6 - Vérifier une loi de l'électricité (tension, intensité, résistance) (1)","","","","M7 - Vérifier une loi de l'électricité (2)","","","","","","DS2"],[],["Le poids et la masse","","","","","","","","","","","","","","","","","","","","Le poids et la masse","","BEx E Savoir utiliser la relation P=mg (B4)","","","M8 - Sur quelle planète se trouve-t-on ? (utilisation de g, d'une balance, de la composition de l'atmosphère...)"],[],["Les signaux lumineux","","","","","","","","","","","","","","","","","","","","","","","","Les signaux lumineux","","BEx F Etude de graphiques (A1)","","","","","M9 - Le sonar/Cassiopée"],[],["La masse volumique","","","","","","","","","","","","","","","","","","","","","","","","","","","","La masse volumique","","BEx G Convertir les unités composées (vitesse et masse volumique) (B2)","","","M10 - Transport de sable","","M11 - Propagation des ondes sismiques (classe puzzle)"],[]],
+  '3': [["","S36","S37","S38","S39","S40","S41","S42","S45","S46","S47","S48","S49","S50","S51","S1","S2","S3","S4","S5","S6","S7","S10","S11","S12","S13","S14","S15","S18","S19","S20","S21","S22","S23","S24","S25","S26"],["Organisation de la matière","Présentation classe adaptative - elea - apprendre à apprendre","Organisation de la matière","BEx A Utilisation de la classification périodique","Modelage autonomie","M 1 : Carte d'identité d'un atome présent dans la classification périodique","","M2 - Entretien d'une piscine","","","","","","Absence Erasmus","PAUSE : Bilan TP ou IB au choix + Kahoot","","","","","","","STAGE","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux","","","","","","","","","PAUSE : rattrapage d'une séance ou réactivation par des jeux"],[],["Relations entre les grandeurs","","","","","","Relations entre les grandeurs","","BEx B Utilisation des relations entre les grandeurs (masse volumique, loi d'ohm, vitesse)","M3 - La chasse au trésor","","","","","","M4- La lampe est-elle un dipôle ohmique ?"],[],["Solutions ioniques (pH, identifications, électroneutralité de la matière, solubilité)","","","","","","","","","","Solutions ioniques (pH, identifications, électroneutralité de la matière, solubilité)","","BEx C Schématiser une situation","","","","","M5 - Avec quoi je me rince la bouche ?"],[],["Énergie","","","","","","","","","","","","","","","","Énergie","","BEx D Calcul d'énergie (cinétique, potentielle, mécanique, transfert d'énergie) et conversions","M6 - La chute de la bille","","","","M7 - Les 3 lampes"],[],["Transformation de la matière","","","","","","","","","","","","","","","","","","","","Transformation de la matière","","BEx E Réaction chimique (y compris vérifier qu'une équation est équilibrée)","","","DS2 ou brevet blanc","","","","M9 - Mélange fer acide chlorhydrique"],[],["Les forces","","","","","","","","","","","","","","","","","","","","","","","","Les forces","","","","BEx F Représentation des forces","","","M10 - Représenter une situation d'équilibre"],[],["Les signaux sonores et lumineux","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","Les signaux sonores et lumineux","","BEx G Exploitation de représentations graphiques complexes","M11 - Comment fonctionne le télémètre laser ?"],[]]
+};
+let GRILLES = Object.fromEntries(Object.entries(GRILLES_DE_TEST).map(([n, v]) => [n, lireGrille(v)]));
+
+/* Simule la lecture de Google Agenda : aucun cours pendant les vacances, mais les jours fériés restent dans l'agenda. */
+function agendaDeTest() {
+  const evts = [];
+  for (let d = ANNEE.debut; d <= ANNEE.fin; d = plusJours(d, 1)) {
+    if (VACANCES.some(v => dansPeriode(d, v))) continue;
+    for (const c of CLASSES) for (const [jour, debut, fin, f] of EDT[c])
+      if (jour === jourSemaine(d) && (f === 'H' || f === parite(d)))
+        evts.push({ id: 'evt-' + c + '-' + d + '-' + debut, titre: (c[0] === '3' && semaineIso(d) === 7 ? 'Classe absente : ' : c === '3GS1' && d === '2027-03-19' ? 'Sortie pédagogique : ' : '') + 'PHYSIQUE-CHIMIE - [' + c + ']', date: d, debut, fin });
+  }
+  return evts;
+}
+
+function autresDeTest() {
+  const res = [];
+  for (let d = ANNEE.debut; d <= ANNEE.fin; d = plusJours(d, 1)) if (!VACANCES.some(v => dansPeriode(d, v)))
+    for (const [jour, debut, fin, f, titre, groupe] of AUTRES) if (jour === jourSemaine(d) && (f === 'H' || f === parite(d)))
+      res.push({ titre: (groupe[0] === '3' && semaineIso(d) === 7 ? 'Classe absente : ' : '') + titre, groupe, date: d, debut, fin });
+  return res;
+}
+
+</script>
+
+<!-- ======================= INTERFACE ======================= -->
+<script id="interface">
+{
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const format = (d, o) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...o }).format(versMs(d));
+const court = d => d ? format(d, { weekday: 'short', day: 'numeric', month: 'short' }) : 'sans date';
+const long = d => d ? format(d, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ') : 'aucun créneau restant';
+const sem = d => 'S' + semaineIso(d) + ' ' + parite(d);
+const pl = (n, mot) => n + ' ' + mot.split(' ').map(m => n > 1 ? m + 's' : m).join(' ');
+const couleur = t => t === 'Cours' ? 't-cours' : t === 'IB' ? 't-ib' : REACTIVATIONS.includes(t) ? 't-reac' : EN_PRATIQUE.includes(t) ? 't-prat' : 't-tampon';
+const lettre = t => ({ Cours: 'C', BEx: 'B', IB: 'I', 'Mission/TP': 'M', TC: 'T', DS: 'DS' }[t] || 'R');
+/* Dans le calendrier, une Mission porte son numéro, lu au début du contenu : « Mission 4 : … » donne M4. */
+const jeton = s => { const n = s.type === 'Mission/TP' && /^mission\s*(\d+)/i.exec(s.contenu); return n ? 'M' + n[1] : lettre(s.type); };
+const CLE = 'progression-test-v16';
+
+/* Dans Google Apps Script, la page lit et écrit les vraies données. Ailleurs, elle utilise les données de test. */
+const SERVEUR = typeof google !== 'undefined' && google.script && google.script.run && google.script.run.chargerDonnees ? google.script.run : null;
+/* Page mise en ligne hors de Google : les déplacements sont gardés dans ce navigateur, et le fichier de progression est lu s'il est partagé par lien. */
+const EN_LIGNE = !SERVEUR && /(\.github\.io|\.pages\.dev|^localhost)$/.test(location.hostname);
+let reel = false, empreintes = {}, evenements = [], autres = [], occupe = false;
+let grillesLues = GRILLES, REGLAGES, AGENDAS = [], titreProgression = 'Progression physique 2026-2027', lettresProposees = false;
+let etat, calendrier, classe = '4GS1', sim = null, minuterie;
+const historique = [];
+
+function dateReelle() {
+  const n = new Date(), d = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  return d < ANNEE.debut || d > ANNEE.fin ? ANNEE.debut : d;
+}
+const anneeDe = d => { const a = +d.slice(0, 4) - (+d.slice(5, 7) < 8 ? 1 : 0); return a + '-' + (a + 1); };
+const anneeTexte = () => anneeDe(ANNEE.debut);
+function calculerCalendrier(classes, deplacements) {
+  const evts = reel ? evenements : agendaDeTest(), vacances = detecterVacances(evts, ANNEE, VACANCES.filter(v => v.fin >= ANNEE.debut && v.debut <= ANNEE.fin));
+  const tous = extraireCreneaux(evts, classes, vacances, joursFeries(anneeRentree()), CRENEAUX_IB);
+  const cal = { vacances, creneaux: {}, perdus: {}, ponctuels: tous.ponctuels, autres: reel ? autres : autresDeTest() };
+  for (const c of classes) {
+    const perdus = tous.perdus.filter(x => x.classe === c), miens = tous.filter(x => x.classe === c), g = GRILLES[c[0]];
+    const r = appliquerDeplacements(g && g.pauses.length ? marquerPausesDe(miens, g.pauses) : marquerPauses(miens, vacances, ANNEE.fin, perdus), perdus, deplacements.filter(d => d.classe === c));
+    cal.creneaux[c] = r.creneaux; cal.perdus[c] = r.perdus;
+  }
+  return cal;
+}
+const lireAgenda = deplacements => { calendrier = calculerCalendrier(CLASSES, deplacements); };
+function donneesNeuves(jour) {
+  GRILLES = grillesLues = Object.fromEntries(Object.entries(GRILLES_DE_TEST).map(([n, v]) => [n, lireGrille(v)]));
+  lireAgenda([]);
+  etat = { jour, absences: [], deplacements: [], seances: Object.fromEntries(CLASSES.map(c => [c, seancesDeGrille(c, GRILLES[c[0]], calendrier.creneaux[c], calendrier.perdus[c])])) };
+  historique.length = 0;
+}
+function sauver() { if (reel || brouillon) return; try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+function charger() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLE));
+    if (s && s.seances) {
+      etat = s; if (s.lues) GRILLES = grillesLues = s.lues;
+      if (EN_LIGNE) etat.jour = dateReelle();
+      lireAgenda(s.deplacements); return;
+    }
+  } catch (e) {}
+  donneesNeuves(dateReelle());
+}
+/* ---------- Données réelles ---------- */
+const appeler = (nom, arg) => new Promise((ok, ko) => { const s = SERVEUR.withSuccessHandler(t => ok(JSON.parse(t))).withFailureHandler(ko); arg === undefined ? s[nom]() : s[nom](arg); });
+
+function typeNormalise(t) {
+  const s = t.trim().toLowerCase();
+  return { cours: 'Cours', bex: 'BEx', ib: 'IB', tc: 'TC', ds: 'DS', tampon: 'Tampon' }[s] || (/^(mission|tp)/.test(s) ? 'Mission/TP' : t.trim() || 'Sans type');
+}
+function statutNormalise(t) {
+  return /^(à|a) replacer|^(non|pas) fait/i.test(t) ? 'À replacer' : /^(fait|réalis|termin)/i.test(t) ? 'Faite' : /^supprim/i.test(t) ? 'Supprimée' : /^écart accept/i.test(t) ? 'Écart accepté' : /^décal/i.test(t) ? 'Décalée' : 'Planifiée';
+}
+/* Lignes du Sheet vers séances. Lien_Cours_Parent contient l'Ordre du Cours, ou plusieurs séparés par ; pour une réactivation. */
+function depuisSheet(nom, lignes) {
+  const tri = lignes.map((l, i) => ({ l, i, n: parseFloat(l.ordre.replace(',', '.')) })).sort((a, b) => (isNaN(a.n) ? 1e9 : a.n) - (isNaN(b.n) ? 1e9 : b.n) || a.i - b.i).map(x => x.l);
+  const parOrdre = {};
+  tri.forEach(l => { if (typeNormalise(l.type) === 'Cours') parOrdre[l.ordre] = nom + '#' + l.ligne; });
+  const pris = new Set();
+  return tri.map(l => {
+    const s = { id: nom + '#' + l.ligne, origine: l, chapitre: l.chapitre, type: typeNormalise(l.type), contenu: l.contenu, statut: statutNormalise(l.statut), date: l.date || null, prevue: l.date || null, debut: '', fin: '' };
+    s.parents = [...new Set(l.lien.split(/[^0-9A-Za-z.]+/).map(o => parOrdre[o]).filter(p => p && p !== s.id))];
+    return s;
+  }).map((s, _, toutes) => {
+    /* Le Sheet ne garde que le jour : on retrouve l'heure dans les créneaux de la classe. */
+    if (!s.date) return s;
+    const cr = calendrier.creneaux[nom], v = voieDe(s, cr), libres = cr.filter(c => c.date === s.date && !pris.has(c.cle));
+    const annules = calendrier.perdus[nom].filter(x => x.date === s.date);
+    const c = libres.find(x => x.role === v) || libres[0] || annules.find(x => x.role === v) || annules[0];
+    if (c) { pris.add(c.cle); Object.assign(s, { debut: c.debut, fin: c.fin, evenement: c.id }); }
+    return s;
+  });
+}
+async function chargerReel() {
+  $('chargement').textContent = 'Lecture de votre agenda et de vos progressions…';
+  try {
+    const d = await appeler('chargerDonnees');
+    reel = true; REGLAGES = d.reglages; AGENDAS = d.agendas; titreProgression = d.titreProgression;
+    ANNEE = { debut: REGLAGES.debut, fin: REGLAGES.fin }; VACANCES = REGLAGES.vacances; CRENEAUX_IB = d.creneauxIB || {}; CLASSES = d.classes; aPreparer = d.aPreparer;
+    evenements = d.evenements; autres = d.autres || []; empreintes = d.empreintes;
+    GRILLES = Object.fromEntries(Object.entries(d.grilles).map(([n, v]) => [n, lireGrille(v)])); grillesLues = d.grillesLues;
+    const reperes = reperesSemaines(ANNEE, VACANCES), proposees = devinerSemainesA(GRILLES, reperes);
+    lettresProposees = reperes.some((_, i) => !(REGLAGES.lettres || [])[i]);
+    SEMAINES_A = reperes.map((des, i) => ({ des, a: ((REGLAGES.lettres || [])[i] || proposees[i]) === 'A' ? des : plusJours(des, 7) }));
+    if (!CLASSES.includes(classe)) classe = CLASSES[0];
+    const deplacements = (d.deplacements || []).filter(x => CLASSES.includes(x.classe));
+    lireAgenda(deplacements);
+    etat = { jour: dateReelle(), absences: d.absences, deplacements, seances: Object.fromEntries(CLASSES.map(c => [c, depuisSheet(c, d.seances[c])])) };
+    comparerProgression(); preparer();
+    /* Première lecture, ou grille décalée par l'application elle-même : elle devient la référence. */
+    if (!grillesLues && CLASSES.length) { grillesLues = GRILLES; appeler('retenirProgression', JSON.stringify(GRILLES)).catch(() => {}); }
+    $('avertissements').innerHTML = d.avertissements.map(a => '<p>' + esc(a) + '</p>').join('');
+    document.querySelectorAll('[data-test]').forEach(e => e.hidden = true);
+    $('page').hidden = false; $('chargement').textContent = '';
+    if (d.reglageARevoir) montrerVue('reglages');
+    afficher();
+  } catch (e) { $('chargement').textContent = 'Lecture impossible : ' + e.message; }
+}
+/* Ce qui change dans un onglet, ligne par ligne. Ordre et liens ne sont réécrits que si l'ordre des séances a changé. */
+function modificationsPourSheet(c, avant, apres) {
+  const ancien = Object.fromEntries(avant.map(s => [s.id, s])), renumeroter = apres.length !== avant.length || apres.some((s, i) => s.id !== avant[i].id);
+  const ordre = Object.fromEntries(apres.map((s, i) => [s.id, renumeroter ? i + 1 : s.origine.ordre]));
+  return apres.map(s => {
+    const a = ancien[s.id], v = {};
+    if (!a) Object.assign(v, { 'Chapitre': s.chapitre, 'Type_Séance': s.type, 'Contenu': s.contenu, 'Date_Planifiée': s.date || '', 'Statut': s.statut });
+    else {
+      if (a.type !== s.type) v['Type_Séance'] = s.type;
+      if (a.chapitre !== s.chapitre) v['Chapitre'] = s.chapitre;
+      if (a.contenu !== s.contenu) v['Contenu'] = s.contenu;
+      if (a.date !== s.date) v['Date_Planifiée'] = s.date || '';
+      if (a.statut !== s.statut) v['Statut'] = s.statut;
+    }
+    if (!renumeroter && a && a.parents.join() !== s.parents.join()) v['Lien_Cours_Parent'] = s.parents.map(p => ordre[p]).join(';');
+    if (renumeroter) { v['Ordre'] = ordre[s.id]; if (s.parents.length) v['Lien_Cours_Parent'] = s.parents.map(p => ordre[p]).join(';'); }
+    return { ligne: a ? s.origine.ligne : null, valeurs: v };
+  }).filter(l => Object.keys(l.valeurs).length);
+}
+
+function informer(t) { $('info').textContent = t; clearTimeout(minuterie); minuterie = setTimeout(() => $('info').textContent = '', 7000); }
+
+const absencesDe = (c, liste) => liste.filter(a => a.classes.includes(c));
+const contexte = (c, absences) => ({ creneaux: calendrier.creneaux[c], absences: absencesDe(c, absences), jour: etat.jour });
+const perduesDe = c => { const cles = clesDe(calendrier.creneaux[c]), abs = absencesDe(c, etat.absences); return etat.seances[c].filter(s => estPerdue(s, cles, abs)); };
+function motifPerte(c, s) {
+  const a = absencesDe(c, etat.absences).find(x => dansPeriode(s.date, x)), p = calendrier.perdus[c].find(x => x.date === s.date && x.debut === s.debut), v = calendrier.vacances.find(x => dansPeriode(s.date, x));
+  return a ? a.motif : p ? p.motif : v ? 'Vacances : ' + v.nom : calendrier.creneaux[c].some(x => x.date === s.date && x.debut === s.debut) ? 'Mise de côté' : "Aucun cours dans l'agenda à cette date";
+}
+const statutAffiche = s => s.statut !== 'Supprimée' && s.date && s.date < etat.jour ? 'Faite' : s.statut;
+
+/* ---------- Affichage ---------- */
+function afficher() {
+  document.querySelectorAll('[data-annee]').forEach(x => x.textContent = anneeTexte());
+  $('aujourdhui').min = ANNEE.debut; $('aujourdhui').max = ANNEE.fin; $('aujourdhui').value = etat.jour;
+  $('sansClasse').hidden = !CLASSES.length; remplirReglages(REGLAGES); afficherBandeau();
+  if (!CLASSES.length) { $('semaineJour').textContent = ''; ['aReplacer', 'barre'].forEach(x => $(x).innerHTML = ''); return; }
+  const vac = calendrier.vacances.find(v => dansPeriode(etat.jour, v));
+  $('semaineJour').textContent = 'Semaine ' + semaineIso(etat.jour) + ', ' + 'semaine ' + parite(etat.jour) + (vac ? ' (vacances)' : '');
+  $('origine').textContent = 'Emploi du temps de PRONOTE et séances de votre fichier de progression.';
+  afficherSemaine(); afficherRuban(); afficherListe(); afficherCotes();
+  $('annuler').disabled = !historique.length;
+}
+
+function afficherRuban() {
+  const lundis = [];
+  for (let l = lundiDe(ANNEE.debut); l <= ANNEE.fin; l = plusJours(l, 7)) lundis.push(l);
+  const vacDe = l => calendrier.vacances.find(v => l >= v.debut && l <= v.fin);
+  const cols = 'display:grid;gap:2px;grid-template-columns:44px repeat(' + lundis.length + ',minmax(20px,1fr));min-width:' + Math.max(1010, 60 + 34 * lundis.length) + 'px';
+  const actuel = lundiDe(etat.jour);
+  let mois = '<span></span>', i = 0;
+  while (i < lundis.length) {
+    const m = plusJours(lundis[i], 3).slice(0, 7); let n = 0;
+    while (i + n < lundis.length && plusJours(lundis[i + n], 3).slice(0, 7) === m) n++;
+    mois += '<span class="text-sm whitespace-nowrap overflow-hidden" style="grid-column:span ' + n + '">' + (n > 1 ? format(plusJours(lundis[i], 3), { month: 'long' }) : '') + '</span>';
+    i += n;
+  }
+  const tete = '<span></span>' + lundis.map(l => '<span class="text-center text-[13px] leading-tight rounded-sm ' + (l === actuel ? 'bg-prat text-surprat font-bold' : parite(l) === 'A' ? 'bg-white/20' : '') + '" title="Semaine du ' + court(l) + '">' + semaineIso(l) + '<br>' + parite(l) + '</span>').join('');
+  const lignes = CLASSES.map(c => {
+    const parSemaine = {}, perdues = new Set(perduesDe(c).map(s => s.id));
+    etat.seances[c].forEach(s => { if (s.date) (parSemaine[lundiDe(s.date)] = parSemaine[lundiDe(s.date)] || []).push(s); });
+    return '<button data-classe="' + c + '" class="text-left font-bold cursor-pointer ' + (c === classe ? 'underline underline-offset-4 decoration-2' : '') + '">' + c + '</button>' + lundis.map(l => {
+      if (vacDe(l)) return '<span class="hachures rounded-sm" title="' + esc(vacDe(l).nom) + '"></span>';
+      const abs = absencesDe(c, etat.absences).some(a => a.debut <= plusJours(l, 4) && a.fin >= l);
+      const ss = (parSemaine[l] || []).sort((a, b) => a.date < b.date ? -1 : 1);
+      const jetons = ss.map(s => '<span class="block rounded-sm text-[13px] leading-[17px] font-bold ' + (perdues.has(s.id) ? 't-perdue' : couleur(s.type)) + '">' + jeton(s) + '</span>').join('') +
+        (calendrier.creneaux[c].some(x => x.pause && lundiDe(x.date) === l) && !ss.length ? '<span class="block rounded-sm text-[13px] leading-[17px] font-bold t-tampon" title="Pause : rattrapage ou réactivation par des jeux">P</span>' : '') +
+        calendrier.perdus[c].filter(x => lundiDe(x.date) === l && !ss.some(s => s.date === x.date && s.debut === x.debut)).map(x => '<span class="block rounded-sm text-[13px] leading-[17px] font-bold t-perdue" title="' + esc(court(x.date) + ' : ' + x.motif) + '">×</span>').join('');
+      return '<button tabindex="-1" data-classe="' + c + '" data-lundi="' + l + '" aria-label="' + c + ', semaine ' + semaineIso(l) + '" title="' + esc(ss.map(s => court(s.date) + ' : ' + s.type + ', ' + s.chapitre + (perdues.has(s.id) ? " (n'a pas lieu)" : '')).join('\n')) +
+        '" class="cursor-pointer rounded-sm p-px space-y-px text-center min-h-9 align-top ' + (abs ? 'ring-2 ring-prat ' : '') + 'bg-white/12 hover:bg-white/35 flex flex-col justify-start">' + jetons + '</button>';
+    }).join('');
+  }).join('');
+  $('ruban').innerHTML = '<div style="' + cols + '">' + mois + tete + lignes + '</div>';
+}
+
+const enAlerte = (s, suivi) => !!suivi.alertes[s.id];
+
+/* Numéro d'un chapitre dans le programme du niveau, ou à défaut son rang parmi les Cours. Le QCM n porte sur le chapitre n. */
+function numeroChapitre(c, cours) {
+  const n = numeroTitre(grillesLues && grillesLues[c[0]], cours.chapitre) || numeroTitre(GRILLES[c[0]], cours.chapitre);
+  return n || 1 + ( etat.seances[c].filter(s => s.type === 'Cours').findIndex(s => s.id === cours.id));
+}
+const enumerer = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '';
+const revisionsDe = c => revisionsParSemaine(etat.seances[c], calendrier.creneaux[c], absencesDe(c, etat.absences));
+function texteRevision(c, r) {
+  const n = r.cours.map(x => ({ n: numeroChapitre(c, x), t: x.chapitre }));
+  return 'Semaine du ' + format(r.lundi, { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ') + ' : réviser ' + (n.length > 1 ? 'les chapitres ' : 'le chapitre ') + enumerer(n.map(x => x.n + ' (' + x.t + ')')) + '. QCM à faire : ' + enumerer(n.map(x => 'QCM ' + x.n)) + '.';
+}
+const blocRevision = (c, r, pour = c) => '<div class="mt-2 rounded-md bg-carte px-4 py-3 flex flex-wrap items-center justify-between gap-2"><p class="min-w-0 flex-1 basis-60">' + esc(texteRevision(c, r)) + '</p><button data-copier="' + esc(texteRevision(c, r)) + '" aria-label="Copier les révisions de ' + pour + ' pour la semaine du ' + long(r.lundi) + '" class="btn !px-3 !text-sm">Copier</button></div>';
+async function copier(texte) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(texte); ok = true; } catch (e) {
+    const z = document.createElement('textarea'); z.value = texte; z.style.position = 'fixed'; z.style.opacity = 0;
+    (document.querySelector('dialog[open]') || document.body).appendChild(z); z.select();
+    try { ok = document.execCommand('copy'); } catch (x) {} z.remove();
+  }
+  informer(ok ? 'Texte copié, à coller dans PRONOTE.' : 'Copie refusée par le navigateur : sélectionnez le texte à la main.');
+}
+
+function afficherListe() {
+  $('onglets').innerHTML = CLASSES.map(c => '<button data-classe="' + c + '" aria-pressed="' + (c === classe) + '" class="' + (c === classe ? 'btn-plein' : 'btn') + '">' + c + '</button>').join('');
+  const types = {};
+  calendrier.creneaux[classe].forEach(c => { const p = parite(c.date); types[p + jourSemaine(c.date) + c.debut] = { p, c }; });
+  const phrase = p => ['pratique', 'cours', 'ib'].map(role => Object.values(types).filter(t => t.p === p && t.c.role === role).map(t =>
+    ({ pratique: 'Mission, TP ou TC', cours: 'Cours ou BEx, avec entraînement', ib: 'IB et autonomie' })[role] + ' ' + format(t.c.date, { weekday: 'long' }) + ' à ' + t.c.debut.replace(':', ' h ')).join(', ')).filter(Boolean).join(' ; ');
+  $('creneaux').innerHTML = '<b>Semaine A :</b> ' + esc(phrase('A') || 'aucun créneau') + '.<br><b>Semaine B :</b> ' + esc(phrase('B') || 'aucun créneau') + '.';
+  const sansDate = etat.seances[classe].filter(s => !s.date && s.statut !== 'Supprimée' && s.statut !== 'Faite').length;
+  $('calculer').textContent = sansDate ? 'Calculer les dates (' + pl(sansDate, 'séance') + ' sans date)' : 'Recalculer les dates à venir de cette classe';
+  const toutes = etat.seances[classe], suivi = suiviEntrainements(toutes, calendrier.creneaux[classe]), filtre = $('filtre').value;
+  const perdues = new Set(perduesDe(classe).map(s => s.id)), prises = new Set(toutes.map(s => s.date + 'T' + s.debut));
+  afficherPerdues();
+  /* Les cours annulés sans séance prévue sont aussi montrés, pour information. */
+  const vides = calendrier.perdus[classe].filter(c => !prises.has(c.cle)).map(c => ({ vide: true, date: c.date, debut: c.debut, motif: c.motif, type: '', parents: [] }));
+  /* Semaines de pause : une ligne par créneau encore libre. */
+  const pauses = calendrier.creneaux[classe].filter(c => c.pause && !prises.has(c.cle)).map(c => ({ pause: true, date: c.date, debut: c.debut, type: '', parents: [] }));
+  const reviser = revisionsDe(classe);
+  let vues = toutes.filter(s => s.date).concat(vides, pauses).sort((a, b) => a.date + a.debut < b.date + b.debut ? -1 : 1);
+  if (filtre === 'avenir') vues = vues.filter(s => s.date >= etat.jour);
+  if (filtre === 'alertes') vues = vues.filter(s => enAlerte(s, suivi));
+  if (filtre === 'perdues') vues = vues.filter(s => s.vide || perdues.has(s.id));
+  const pasLieu = t => '<span class="inline-block mb-1 rounded t-perdue px-2 py-0.5 text-sm font-semibold">' + esc(t) + '</span><br>';
+  const alerte = t => '<span class="block mt-1 rounded bg-alertefond text-alerte px-2 py-1 text-sm font-semibold">' + esc(t) + '</span>';
+  let html = '', lundi = '', derniere = null;
+  for (const s of vues) {
+    const l = lundiDe(s.date);
+    if (l !== lundi) {
+      if (filtre !== 'alertes' && filtre !== 'perdues') calendrier.vacances.filter(v => derniere && v.debut > derniere && v.debut < s.date).forEach(v =>
+        html += '<p class="mt-5 rounded-md bg-carte px-4 py-3 font-semibold">Vacances : ' + esc(v.nom) + ', reprise ' + long(plusJours(v.fin, 1)) + '</p>');
+      html += '<h3 id="s-' + l + '" class="scroll-mt-4 mt-5 pb-1 border-b-2 border-encre font-bold">Semaine ' + semaineIso(l) + ' ' + parite(l) + '<span class="font-normal text-doux"> du ' + format(l, { day: 'numeric', month: 'long' }) + '</span></h3>' + (reviser[l] && filtre !== 'alertes' && filtre !== 'perdues' ? blocRevision(classe, reviser[l]) : '');
+      lundi = l;
+    }
+    derniere = s.date;
+    if (s.pause) { html += '<div class="grid grid-cols-[104px_minmax(0,1fr)] sm:grid-cols-[108px_104px_minmax(0,1fr)] gap-x-3 py-3 border-b border-trait"><div class="font-semibold">' + court(s.date) + '<span class="block text-sm font-normal text-doux">' + esc(s.debut) + '</span></div><div><span class="inline-block rounded px-2 py-0.5 text-sm font-semibold t-tampon">Pause</span></div><div class="col-start-2 sm:col-start-3">Rattrapage d\'une séance ou réactivation par des jeux</div></div>'; continue; }
+    if (s.vide) { html += '<p class="l-perdue py-3 border-b border-trait">' + court(s.date) + ' à ' + esc(s.debut) + ', pas de cours : ' + esc(s.motif) + '. Aucune séance n\'était prévue.</p>'; continue; }
+    const perdue = perdues.has(s.id), p = PRATIQUES.includes(s.type) && toutes.find(x => x.id === s.parents[0]), st = statutAffiche(s), revisions = suivi.parSeance[s.id] || [], revu = s.type === 'Cours' && suivi.parCours[s.id];
+    html += '<div class="' + (perdue ? 'l-perdue ' : '') + 'grid grid-cols-[104px_minmax(0,1fr)] sm:grid-cols-[108px_104px_minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3 border-b border-trait">' +
+      '<div class="font-semibold">' + court(s.date) + '<span class="block text-sm font-normal text-doux">' + esc(s.debut) + '</span></div>' +
+      '<div><span class="inline-block rounded px-2 py-0.5 text-sm font-semibold ' + couleur(s.type) + '">' + esc(s.type) + '</span></div>' +
+      '<div class="col-start-2 sm:col-start-3">' + (perdue ? pasLieu("N'a pas lieu : " + motifPerte(classe, s)) : '') + '<b>' + esc(s.chapitre) + '</b><span class="block">' + esc(s.contenu) + '</span>' +
+      (p && p.date ? '<span class="block text-sm text-doux">' + ecartJours(p.date, s.date) + ' jours après le Cours du ' + court(p.date) + '</span>' : '') +
+      (revisions.length ? '<span class="block mt-1 text-sm"><b class="t-reac rounded px-1.5">Entraînement</b> ' + revisions.map(b => esc(b.cours.chapitre)).join(', ') + '</span>' : '') +
+      (revu ? '<span class="block text-sm text-doux">Ce chapitre revient à l\'entraînement : ' + revu.map(d => format(d, { day: 'numeric', month: 'short' })).join(', ') + '</span>' : '') +
+      (suivi.alertes[s.id] ? alerte(suivi.alertes[s.id]) : '') + '</div>' +
+      '<div class="col-start-2 sm:col-start-4 text-sm ' + (st === 'Planifiée' || st === 'Faite' ? 'text-doux' : 'font-semibold') + '">' + (perdue ? 'À replacer' : esc(st)) +
+      (s.statut === 'Faite' ? '' : '<button data-deplacer="' + esc(s.id) + '" aria-label="' + esc((perdue ? 'Replacer ' : st === 'Faite' ? "N'a pas eu lieu : " : 'Déplacer ') + s.type + ' du ' + long(s.date)) + '" class="btn block mt-1 !px-3 !text-sm">' + (perdue ? 'Replacer' : st === 'Faite' ? "N'a pas eu lieu" : 'Déplacer') + '</button>') + '</div></div>';
+  }
+  const hors = toutes.filter(s => !s.date);
+  if (hors.length && filtre !== 'alertes' && filtre !== 'perdues') html += '<h3 class="mt-6 pb-1 border-b-2 border-encre font-bold">Sans date</h3>' + hors.map(s =>
+    '<p class="py-2 border-b border-trait"><b>' + esc(s.type) + '</b> ' + esc(s.contenu) + ' <span class="text-doux">(' + (s.statut === 'Supprimée' ? 'supprimée' : "plus de créneau avant la fin de l'année") + ')</span></p>').join('');
+  $('liste').innerHTML = html || '<p class="py-6 text-doux">Aucune séance à afficher avec ce filtre.</p>';
+}
+
+function afficherPerdues() {
+  const l = perduesDe(classe);
+  $('perdues').innerHTML = !l.length ? '' : '<div class="mt-5 rounded-lg p-4 bg-[var(--perdue-fond)]"><h2 class="text-lg font-bold">' + (l.length > 1 ? l.length + " séances prévues n'ont pas lieu" : "1 séance prévue n'a pas lieu") + '</h2>' +
+    l.map(s => '<div class="mt-3 flex flex-wrap items-center justify-between gap-2"><p class="min-w-0 flex-1 basis-60"><b>' + court(s.date) + ' : ' + esc(intitule(s)) + '</b><span class="block text-sm">' + esc(motifPerte(classe, s)) + '</span></p><button data-deplacer="' + esc(s.id) + '" class="btn">Replacer</button></div>').join('') +
+    (l.length > 1 ? '<button id="toutReplacer" class="btn-plein mt-4">Tout replacer aux prochains créneaux</button>' : '') + '</div>';
+}
+
+function afficherCotes() {
+  $('perduesClasses').innerHTML = CLASSES.map(c => [c, perduesDe(c).length]).filter(x => x[1]).map(([c, n]) => '<button data-perdues="' + c + '" class="btn text-left flex justify-between items-center"><span>' + c + '</span><span class="text-alerte">' + pl(n, 'séance') + ' à replacer</span></button>').join('') || '<p class="text-doux">Toutes les séances prévues ont un créneau.</p>';
+  /* Semaine en cours, ou la prochaine semaine de cours pendant les vacances. */
+  const parClasse = CLASSES.map(c => { const r = revisionsDe(c), l = Object.keys(r).sort().find(x => plusJours(x, 4) >= etat.jour); return l && { c, l, r: r[l] }; }).filter(Boolean);
+  /* Les classes qui ont exactement le même travail partagent un seul texte. */
+  const groupes = [];
+  for (const x of parClasse) { const texte = texteRevision(x.c, x.r), g = groupes.find(y => y.texte === texte); if (g) g.classes.push(x.c); else groupes.push({ texte, classes: [x.c], c: x.c, l: x.l, r: x.r }); }
+  const tout = groupes.map(g => enumerer(g.classes) + ' : ' + g.texte).join('\n');
+  $('aReviser').innerHTML = parClasse.length ? '<p class="text-sm text-doux">Semaine en cours. Les autres semaines sont dans la liste de chaque classe.</p>' + groupes.map(x => '<h3 class="mt-3 font-bold">' + enumerer(x.classes) + (x.l > etat.jour ? ', semaine ' + semaineIso(x.l) : '') + '</h3>' + blocRevision(x.c, x.r, enumerer(x.classes))).join('') + '<button data-copier="' + esc(tout) + '" class="btn w-full mt-3">Copier toutes les classes</button>' : '<p class="text-doux">Rien à réviser pour le moment.</p>';
+  $('absences').innerHTML = etat.absences.length ? etat.absences.map(a => '<p class="py-2 border-b border-trait"><b>' + esc(a.motif) + '</b>, ' + esc(a.classes.join(', ')) + '<span class="block text-sm text-doux">' + (a.debut === a.fin ? 'le ' + long(a.debut) : 'du ' + long(a.debut) + ' au ' + long(a.fin)) + '</span></p>').join('') : '<p class="text-doux">Aucune pour le moment.</p>';
+  $('vacances').innerHTML = calendrier.vacances.map(v => '<p class="py-2 border-b border-trait"><b>' + esc(v.nom) + '</b> du ' + format(v.debut, { day: 'numeric', month: 'short' }) + ' au ' + format(v.fin, { day: 'numeric', month: 'short', year: 'numeric' }) + '<span class="block text-sm text-doux">Source : ' + esc(v.source) + '</span></p>').join('');
+  $('choixClasses').innerHTML = $('choixClasses').innerHTML || CLASSES.map(c => '<label class="btn flex items-center gap-2"><input type="checkbox" id="cl-' + c + '" value="' + c + '" class="size-5 accent-[var(--bleu)]">' + c + '</label>').join('');
+  if (!reel && !EN_LIGNE) afficherScenarios();
+}
+
+/* ---------- Scénarios : le programme cherche dans le calendrier des dates qui déclenchent chaque cas ---------- */
+let scenarios = [];
+function chercherScenarios() {
+  const trouves = {}, ordre = [classe, ...CLASSES.filter(c => c !== classe)];
+  for (const c of ordre) for (const duree of [0, 4, 11]) for (const cr of calendrier.creneaux[c]) {
+    if (cr.date <= etat.jour || (trouves.simple && trouves.bloc && trouves.pause)) continue;
+    const debut = cr.date, fin = plusJours(debut, duree), avant = etat.seances[c];
+    if (perduesDe(c).some(x => x.date >= debut && ecartJours(debut, x.date) < 60)) continue;
+    const plan = planifier(avant, calendrier.creneaux[c], absencesDe(c, etat.absences).concat({ debut, fin }), debut, etat.jour);
+    const k = trouverConflit(plan, debut, etat.jour), s = { classe: c, debut, fin };
+    if (!k && !trouves.pause && duree < 11 && plan.some(x => x.rattrapage && x.type !== 'IB')) { trouves.pause = s; continue; }
+    if (!k) { if (!trouves.simple && duree < 11 && plan.filter((x, i) => x.date !== avant[i].date).length > 2) trouves.simple = s; continue; }
+    const prevue = avant.find(x => x.id === k.seance.id).date;
+    if (!trouves.bloc && ecartJours(debut, prevue) < 21) trouves.bloc = s;
+  }
+  return trouves;
+}
+function afficherScenarios() {
+  const t = chercherScenarios();
+  scenarios = [['Décalage simple, sans blocage', t.simple], ['Blocage en période de cours', t.bloc], ['Séance rattrapée pendant une semaine de pause', t.pause]];
+  $('scenarios').innerHTML = '<button class="btn text-left py-2" id="testGrille">Changement dans votre fichier de progression<span class="block text-sm font-normal text-doux">4e : DS1 et Mission 6 échangent leur semaine</span></button>' + scenarios.map(([nom, s], i) => '<button class="btn text-left py-2" data-scenario="' + i + '" ' + (s ? '' : 'disabled') + '>' + nom + '<span class="block text-sm font-normal text-doux">' +
+    (s ? s.classe + ', ' + (s.debut === s.fin ? 'le ' + court(s.debut) : 'du ' + court(s.debut) + ' au ' + court(s.fin)) : "aucune date ne convient d'ici la fin de l'année") + '</span></button>').join('');
+}
+
+function essayerGrille() {
+  if (refusBrouillon()) return;
+  const s = GRILLES['4'].seances.map(x => ({ ...x })), a = s.find(x => x.cle === '2|DS 1'), b = s.find(x => x.cle === '4|Mission 6');
+  [a.semaine, b.semaine] = [b.semaine, a.semaine]; grillesLues = GRILLES; GRILLES = { ...GRILLES, 4: { ...GRILLES['4'], seances: s } };
+  comparerProgression(); montrerVue('semaine'); afficher(); window.scrollTo(0, 0);
+}
+
+/* ---------- Simulation ---------- */
+function simuler(absence) {
+  if (refusBrouillon()) return;
+  if (!absence.calcul && nombreEcarts()) { montrerVue('semaine'); return informer('Traitez d\'abord les changements de votre fichier de progression, en haut de « Ma semaine ».'); }
+  const absences = absence.calcul ? etat.absences : etat.absences.concat(absence);
+  sim = { absence, absences, file: absence.classes.slice(), etats: {}, decisions: [] };
+  for (const c of absence.classes) {
+    const ctx = contexte(c, absences), pivot = absence.debut;
+    sim.etats[c] = { pivot, seances: planifier(etat.seances[c], ctx.creneaux, ctx.absences, pivot, etat.jour) };
+  }
+  avancer();
+}
+function avancer() {
+  while (sim.file.length) {
+    const c = sim.file[0], k = trouverConflit(sim.etats[c].seances, sim.etats[c].pivot, etat.jour);
+    if (k) { ouvrirArbitrage(c, k); return; }
+    sim.file.shift();
+  }
+  if ($('arbitrage').open) $('arbitrage').close();
+  ouvrirBilan();
+}
+function changements(c, seances) {
+  const avant = etat.seances[c];
+  return seances.map(s => ({ s, a: avant.find(x => x.id === s.id) })).filter(({ s, a }) => !a || a.date !== s.date || a.debut !== s.debut || a.type !== s.type || a.statut !== s.statut || a.chapitre !== s.chapitre);
+}
+
+function ouvrirArbitrage(c, k) {
+  const ctx = contexte(c, sim.absences), avant = etat.seances[c], origine = avant.find(x => x.id === k.seance.id) || k.seance;
+  const vac = vacancesProches(origine.date || k.seance.date, calendrier.vacances);
+  const calcul = type => [1, 2, 3].map(n => arbitrer(n, sim.etats[c], k, avant, ctx, type));
+  let res = calcul('BEx');
+  const trouver = (r, id) => r.seances.find(s => s.id === id);
+  const effets = r => {
+    const n = changements(c, r.seances).length, suite = trouverConflit(r.seances, r.pivot, etat.jour), hors = r.seances.filter(s => !s.date && s.statut !== 'Supprimée').length;
+    return pl(n, 'séance modifiée') + (hors ? ', ' + pl(hors, 'séance') + ' sans créneau en fin d\'année' : '') + (suite ? ', puis un autre arbitrage le ' + format(suite.seance.date, { day: 'numeric', month: 'long' }) : ', aucun autre blocage') + '.';
+  };
+  const textes = {
+    1: r => 'La séance passe au statut « Supprimée » et les suivantes sont recalculées.',
+    2: r => 'Elle est détachée du bloc et replacée ' + long(trouver(r, k.seance.id).date) + ' (' + sem(trouver(r, k.seance.id).date) + '), soit ' + ecartJours(k.parent.date, trouver(r, k.seance.id).date) + ' jours après le Cours.',
+    3: r => { const p = trouver(r, k.parent.id), s = trouver(r, k.seance.id);
+      return r.coursFait ? 'Le Cours est déjà fait et ne peut plus bouger. Une séance « Activité libre / Révisions » le rappelle avant la pratique, qui reste ' + long(s.date) + ' (' + sem(s.date) + '). L\'écart de ' + ecartJours(p.date, s.date) + ' jours est accepté.'
+        : 'Le Cours passe au ' + long(p.date) + ' (' + sem(p.date) + ') et la pratique au ' + long(s.date) + ' (' + sem(s.date) + '), soit ' + ecartJours(p.date, s.date) + ' jours d\'écart. ' + (r.glissement > 14 ? 'Deux semaines ne suffisent pas ici : le Cours glisse de ' + r.glissement + ' jours, vacances comprises. ' : '') + pl(r.tampons, 'séance') + ' « Activité libre / Révisions » ' + (r.tampons > 1 ? 'occupent les créneaux libérés.' : 'occupe le créneau libéré.'); }
+  };
+  const titres = { 1: 'Supprimer la séance pratique', 2: 'La détacher en séance de réactivation', 3: 'Décaler tout le bloc de 2 semaines avec une séance tampon' };
+  const carte = n => {
+    const r = res[n - 1], top = n === 3 && vac && !r.impossible;
+    return '<button data-choix="' + n + '" ' + (r.impossible ? 'disabled' : '') + ' class="w-full text-left rounded-lg p-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 border-2 hover:border-bleu ' + (top ? 'border-bleu bg-carte' : 'border-trait') + '">' +
+      '<span class="flex flex-wrap items-center gap-x-3 gap-y-1"><b class="text-lg">' + titres[n] + '</b>' + (top ? '<span class="rounded bg-prat text-surprat px-2 py-0.5 text-sm font-bold">Recommandée</span>' : '') + '</span>' +
+      '<span class="block mt-1">' + (r.impossible ? esc(r.impossible) : esc(textes[n](r))) + '</span>' +
+      (r.impossible ? '' : '<span class="block mt-1 text-sm text-doux">' + esc(effets(r)) + '</span>') + '</button>';
+  };
+  const dessiner = () => $('choix').innerHTML = (vac && !res[2].impossible ? [3, 1, 2] : [1, 2, 3]).map(carte).join('');
+  const largeur = Math.min(100, k.limite / k.ecart * 100);
+  $('arbCorps').innerHTML =
+    '<h2 id="arbTitre" class="text-2xl sm:text-3xl font-bold leading-tight">' + c + ' : une séance pratique trop loin de son Cours</h2>' +
+    '<p class="mt-3"><b>' + esc(k.seance.type) + '</b>, « ' + esc(k.seance.contenu) + ' », passerait ' + (origine.date ? 'du ' + long(origine.date) + ' (' + sem(origine.date) + ') ' : '') + 'au ' + long(k.seance.date) + ' (' + sem(k.seance.date) + ').</p>' +
+    '<div class="mt-5" aria-hidden="true"><div class="relative h-4 rounded-full bg-prat overflow-hidden"><div class="absolute inset-y-0 left-0 bg-bleu" style="width:' + largeur + '%"></div></div>' +
+    '<div class="flex justify-between gap-4 text-sm mt-1"><span>Cours, ' + court(k.parent.date) + '</span><span class="text-right">' + esc(k.seance.type) + ', ' + court(k.seance.date) + '</span></div></div>' +
+    '<p class="mt-2 font-semibold">' + k.ecart + ' jours d\'écart, ' + (k.limite > ECART_MAX ? 'au-delà des ' + k.limite + ' jours acceptés pour cette séance (écart prévu et 2 semaines).' : 'pour une limite de 3 semaines (21 jours).') + (vac ? ' Le décalage survient juste avant les vacances (' + esc(vac.nom) + ').' : '') + '</p>' +
+    '<div id="choix" class="mt-5 grid gap-3"></div>' +
+    '<div class="mt-5 flex flex-wrap items-center justify-between gap-3"><label class="text-sm flex items-center gap-2">Type après détachement <select id="typeReac" class="champ !w-auto"><option>BEx</option><option>IB</option></select></label>' +
+    '<button id="abandon" class="btn">Abandonner la simulation</button></div>';
+  dessiner();
+  $('typeReac').onchange = e => { res = calcul(e.target.value); dessiner(); };
+  $('abandon').onclick = abandonner;
+  $('choix').onclick = e => {
+    const b = e.target.closest('[data-choix]'); if (!b || b.disabled) return;
+    const n = +b.dataset.choix, r = res[n - 1];
+    sim.etats[c] = { pivot: r.pivot, seances: r.seances };
+    sim.decisions.push(c + ', « ' + k.seance.contenu + ' » : ' + titres[n].toLowerCase());
+    avancer();
+  };
+  if (!$('arbitrage').open) $('arbitrage').showModal();
+  $('arbitrage').scrollTop = 0;
+}
+
+/* ---------- Déplacer, échanger ou mettre de côté une séance ---------- */
+function proposer(titre, motif, resultat) {
+  if (refusBrouillon()) return;
+  if ($('deplacement').open) $('deplacement').close();
+  sim = { absence: { calcul: true, titre, motif, debut: resultat.pivot, fin: resultat.pivot, classes: [classe] }, absences: etat.absences, file: [classe], etats: { [classe]: resultat }, decisions: [] };
+  avancer();
+}
+const intitule = s => s.type === 'Cours' ? 'Cours sur « ' + s.chapitre + ' »' : s.contenu;
+const nommer = s => s.type === 'Cours' ? intitule(s) : s.type === 'IB' ? 'IB et IL' : s.type + ' « ' + s.contenu + ' »';
+function ouvrirDeplacement(id) {
+  if (refusBrouillon()) return;
+  const ctx = contexte(classe, etat.absences), liste = etat.seances[classe], s = liste.find(x => x.id === id), voie = voieDe(s, ctx.creneaux);
+  const perdue = perduesDe(classe).some(x => x.id === id), passee = !perdue && s.date < etat.jour, motif = perdue ? motifPerte(classe, s) : '', raison = motif === 'Mise de côté' ? '' : motif;
+  const libres = ctx.creneaux.filter(c => c.date >= etat.jour && c.date !== s.date && !ctx.absences.some(a => dansPeriode(c.date, a)));
+  const suite = replacer(liste, [id], ctx), arrivee = suite.seances.find(x => x.id === id), pousse = changements(classe, suite.seances).length - 1;
+  const choix = libres.map(c => {
+    const r = deplacer(liste, id, c, ctx), notes = remarques(liste, r.seances, [id, ...(r.occupant ? [r.occupant.id] : [])]);
+    return '<button data-creneau="' + c.cle + '" class="w-full text-left px-4 py-3 border-b border-trait cursor-pointer hover:bg-carte"><b>' + long(c.date) + ' à ' + c.debut + '</b> (' + sem(c.date) + ')<span class="block">' +
+      (!r.occupant ? (c.pause ? 'Semaine de pause, prévue pour rattraper' : 'Créneau libre') : (perdue || passee ? 'Prend la place de ' : 'Échange avec ') + esc(nommer(r.occupant)) + (perdue || passee ? ', qui passe au créneau suivant' : '')) +
+      (c.role !== voie && !c.pause ? '<span class="text-doux">. Créneau habituel : ' + ({ pratique: 'Mission, TP ou TC', cours: 'Cours ou BEx', ib: 'IB et autonomie' })[c.role] + '</span>' : '') + '</span>' +
+      notes.map(n => '<span class="block text-sm text-alerte font-semibold">' + esc(n) + '</span>').join('') + '</button>';
+  }).join('');
+  const action = (code, titre, detail) => '<button data-action="' + code + '" class="w-full text-left rounded-lg border-2 border-trait hover:border-bleu p-4 cursor-pointer"><b>' + titre + '</b><span class="block text-sm text-doux">' + detail + '</span></button>';
+  $('depCorps').innerHTML = '<h2 id="depTitre" class="text-2xl font-bold leading-tight">' + (perdue ? 'Replacer' : passee ? "Cette séance n'a pas eu lieu" : 'Déplacer') + ' : ' + esc(intitule(s)) + '</h2>' +
+    '<p class="mt-2">' + classe + ', ' + esc(s.type) + ', date prévue : ' + long(s.date) + ' (' + sem(s.date) + ').' + (motif ? ' <b class="t-perdue rounded px-2 py-0.5">' + esc(motif) + '</b>' : '') + '</p>' +
+    (libres.length ? '<h3 class="mt-5 font-bold">' + (perdue || passee ? 'Choisir un créneau' : 'Choisir un créneau, libre ou à échanger') + '</h3><div id="depCreneaux" style="max-height:20rem;overflow-y:auto" class="mt-2 border-y border-trait">' + choix + '</div>' : '') +
+    '<div class="mt-5 grid gap-2">' +
+    (arrivee.date ? action('suite', (perdue || passee ? 'La replacer au prochain créneau' : "Elle n'a pas lieu : la replacer au prochain créneau"), long(arrivee.date) + ' (' + sem(arrivee.date) + ')' + (pousse > 0 ? ', ' + pl(pousse, 'autre séance modifiée') : ", rien d'autre ne bouge") + '.') : '') +
+    (s.statut === 'À replacer' ? '' : action('cote', (perdue || passee ? 'La mettre de côté' : "Elle n'a pas lieu : la mettre de côté"), 'Elle reste dans la liste des séances à replacer, les autres ne bougent pas.')) +
+    action('supprimer', 'La supprimer', 'Elle ne sera pas faite, les autres ne bougent pas.') + '</div>' +
+    '<div class="mt-5 flex justify-end"><button id="depFermer" class="btn">Fermer</button></div>';
+  $('depFermer').onclick = () => $('deplacement').close();
+  $('depCorps').onclick = e => {
+    const b = e.target.closest('[data-creneau],[data-action]'); if (!b) return;
+    if (b.dataset.creneau) {
+      const c = libres.find(x => x.cle === b.dataset.creneau), r = deplacer(liste, id, c, ctx);
+      return proposer((r.occupant && !perdue && !passee ? 'Échange de ' + nommer(s) + ' et de ' + nommer(r.occupant) : 'Déplacement de ' + nommer(s) + ' au ' + long(c.date)), raison || (r.occupant && !perdue && !passee ? 'Échange' : 'Déplacement'), r);
+    }
+    const changer = v => ({ pivot: etat.jour, seances: liste.map(x => x.id === id ? { ...x, ...v } : x) }), a = b.dataset.action;
+    if (a === 'suite') proposer('Report de ' + nommer(s) + ' au prochain créneau', raison || "N'a pas eu lieu", suite);
+    if (a === 'cote') proposer(nommer(s) + ' mise de côté', raison || "N'a pas lieu", changer({ statut: 'À replacer' }));
+    if (a === 'supprimer') proposer('Suppression de ' + nommer(s), raison || 'Supprimée', changer({ statut: 'Supprimée', date: null, debut: null, fin: null, evenement: null }));
+  };
+  $('deplacement').showModal(); $('deplacement').scrollTop = 0;
+  const boite = $('depCreneaux'), proche = boite && boite.querySelector('[data-creneau="' + (libres.find(c => c.date > s.date) || {}).cle + '"]');
+  if (proche) boite.scrollTop = proche.offsetTop - boite.offsetTop;
+}
+
+function abandonner() { if (occupe) return; if (sim && sim.brouillon) { $('bilan').close(); etat = sim.brouillon; sim = null; afficher(); return; } for (const d of ['arbitrage', 'bilan']) if ($(d).open) $(d).close(); sim = null; informer('Simulation abandonnée, rien n\'a changé.'); }
+
+function ouvrirBilan() {
+  const a = sim.absence, blocs = a.classes.map(c => {
+    const ch = changements(c, sim.etats[c].seances);
+    return '<h3 class="mt-5 font-bold text-lg">' + c + ' : ' + pl(ch.length, 'séance modifiée') + '</h3>' + (ch.length ? '<div class="max-h-72 overflow-auto border-y border-trait"><table class="w-full text-left text-sm"><thead><tr class="text-doux"><th class="py-2 pr-3 font-semibold">Séance</th><th class="pr-3 font-semibold">Avant</th><th class="font-semibold">Après</th></tr></thead><tbody>' +
+      ch.map(({ s, a: av }) => '<tr class="border-t border-trait align-top"><td class="py-2 pr-3"><b>' + esc(s.type) + '</b> ' + esc(s.contenu) + (av && av.chapitre !== s.chapitre ? '<span class="block text-doux">Chapitres : ' + esc(s.chapitre) + '</span>' : '') + '</td><td class="py-2 pr-3 text-doux">' + (av ? (av.date ? court(av.date) + ' <span class="whitespace-nowrap">(' + sem(av.date) + ')</span>' : 'sans date') : 'nouvelle') + '</td><td class="py-2 font-semibold">' +
+        (s.statut === 'Supprimée' ? 'Supprimée' : s.statut === 'À replacer' ? 'Mise de côté, à replacer' : s.date ? court(s.date) + ' <span class="whitespace-nowrap">(' + sem(s.date) + ')</span>' : 'plus de créneau') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="text-doux">Aucun cours de cette classe n\'est touché.</p>');
+  }).join('');
+  $('bilCorps').innerHTML = '<h2 id="bilTitre" class="text-2xl sm:text-3xl font-bold leading-tight">Vérifier avant de synchroniser</h2>' +
+    '<p class="mt-2">' + (a.titre ? esc(a.titre) : a.calcul ? 'Calcul des dates à partir du ' + long(a.debut) : esc(a.motif) + ' ' + (a.debut === a.fin ? 'le ' + long(a.debut) : 'du ' + long(a.debut) + ' au ' + long(a.fin))) + '.</p>' +
+    (sim.decisions.length ? '<ul class="mt-2 list-disc pl-5">' + sim.decisions.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>' : '') + blocs +
+    '<label ' + (EN_LIGNE ? 'hidden ' : '') + 'class="mt-5 ' + (EN_LIGNE ? '' : 'flex ') + 'items-center gap-3 min-h-11"><input id="ecrireAgenda" type="checkbox" class="size-5 accent-[var(--bleu)]"> Copier aussi les séances et les entraînements dans l\'agenda Google « Ma progression »</label>' +
+    '<p class="mt-2">' + esc(phraseGrille(a.classes)) + '</p>' +
+    '<p class="text-sm text-doux">' + (reel ? 'La validation écrit dans votre Google Sheets. Une copie de chaque onglet modifié est gardée dans un onglet masqué « Sauvegarde ».' : EN_LIGNE ? 'Les nouvelles dates seront gardées dans ce navigateur.' : 'Mode test : la validation modifie seulement cette page, rien n\'est envoyé à Google.') + '</p><p id="erreurBilan" role="alert" class="mt-2 text-alerte font-semibold empty:hidden"></p>' +
+    '<div class="mt-4 flex flex-wrap gap-3 justify-end"><button id="refuser" class="btn">Abandonner</button><button id="valider" class="btn-plein">Valider les nouvelles dates</button></div>';
+  if (sim.brouillon) $('refuser').textContent = 'Revenir à la semaine';
+  $('refuser').onclick = abandonner;
+  $('valider').onclick = valider;
+  $('bilan').showModal(); $('bilan').scrollTop = 0;
+}
+
+/* ---------- Fichier de progression et PRONOTE ----------
+   La grille est commune à un niveau. Elle n'est décalée que pour une semaine où aucun groupe du niveau n'a pu faire la séance
+   (stage, absence du professeur) ; le serveur fait alors glisser les cases. Pour une partie des groupes, rien n'est écrit. */
+function semainesPerdues(classes, absences) {
+  const res = [];
+  for (const niveau of new Set(classes.map(c => c[0]))) {
+    const groupes = CLASSES.filter(c => c[0] === niveau), semaines = [], indisponibles = [];
+    const lundis = [...new Set(groupes.flatMap(c => calendrier.creneaux[c].concat(calendrier.perdus[c]).map(x => lundiDe(x.date))))].filter(l => plusJours(l, 6) >= etat.jour).sort();
+    for (const l of lundis) {
+      const libres = groupes.flatMap(c => calendrier.creneaux[c].filter(x => lundiDe(x.date) === l && !absencesDe(c, absences).some(a => dansPeriode(x.date, a))));
+      if (libres.some(x => x.pause || x.role === (parite(l) === 'A' ? 'pratique' : 'cours'))) continue;
+      indisponibles.push(semaineIso(l));
+      if (groupes.some(c => etat.seances[c].some(s => s.date && s.type !== 'IB' && s.type !== 'Tampon' && s.statut !== 'Supprimée' && lundiDe(s.date) === l))) semaines.push(semaineIso(l));
+    }
+    if (semaines.length) res.push({ niveau, semaines, indisponibles });
+  }
+  return res;
+}
+function phraseGrille(classes) {
+  if (EN_LIGNE && !sim.grille) {
+    const s = semainesPerdues(classes, sim.absences);
+    return (s.length ? 'Aucun groupe de ' + enumerer(s.map(x => x.niveau + 'e n\'a sa séance en semaine ' + enumerer(x.semaines))) + ' : pensez à décaler aussi ces séances dans votre fichier de progression, cette page ne peut pas le modifier. ' : '') + 'Après la validation, la page donne la liste des changements à faire dans PRONOTE.';
+  }
+  if (sim.grille) return 'Votre fichier « ' + titreProgression + ' » ne sera pas modifié. Après la validation, la page donne la liste des changements à faire dans PRONOTE.';
+  const l = semainesPerdues(classes, sim.absences);
+  return l.length ? 'Aucun groupe de ' + enumerer(l.map(x => x.niveau + 'e n\'a sa séance en semaine ' + enumerer(x.semaines))) + ' : les séances seront aussi décalées dans votre fichier « ' + titreProgression + ' ».' : 'Votre fichier « ' + titreProgression + ' » ne sera pas modifié. Après la validation, la page donne la liste des changements à faire dans PRONOTE.';
+}
+function messagePronote(classes, apres, heures = []) {
+  const quand = s => long(s.date) + (s.debut ? ' à ' + s.debut.replace(':', ' h ') : '');
+  return classes.map(c => {
+    const avecHeure = (s, a) => a && heures.some(d => d.classe === c && d.date === a.date && d.debut === a.debut && d.versDate === s.date && d.versDebut === s.debut);
+    const l = changements(c, apres[c]).filter(({ s, a }) => (s.date || (a && a.date)) && !avecHeure(s, a)).map(({ s, a }) => {
+      const nom = s.type === 'Tampon' ? 'Activité libre ou révisions' : nommer(s);
+      if (s.statut === 'Supprimée') return '- ' + nom + ' : à retirer du ' + quand(a) + '.';
+      if (s.statut === 'À replacer') return '- ' + nom + ' : à retirer du ' + quand(a) + ', nouvelle date à choisir.';
+      if (!s.date) return '- ' + nom + ' : à retirer du ' + quand(a) + ", plus de créneau avant la fin de l'année.";
+      if (!a || !a.date) return '- ' + nom + ' : à ajouter le ' + quand(s) + '.';
+      if (a.date === s.date && a.debut === s.debut) return a.chapitre !== s.chapitre ? '- ' + s.type + ' du ' + quand(s) + ' : elle porte maintenant sur ' + s.chapitre + '.' : '';
+      return '- ' + nom + ' : à passer du ' + quand(a) + ' au ' + quand(s) + '.';
+    }).filter(Boolean);
+    const h = heures.filter(d => d.classe === c).map(d => '- ' + (d.date ? 'Cours du ' + quand(d) + ' : à déplacer au ' : 'Cours à ajouter le ') + quand({ date: d.versDate, debut: d.versDebut }) + (n => n ? ', avec ' + nommer(n) : '')(apres[c].find(s => s.date === d.versDate && s.debut === d.versDebut && s.statut !== 'Supprimée')) + '.');
+    l.unshift(...h);
+    return l.length ? c + '\n' + l.join('\n') : '';
+  }).filter(Boolean).join('\n\n');
+}
+let dernierMessage = '';
+try { dernierMessage = localStorage.getItem('progression-pronote') || ''; } catch (e) {}
+function montrerPronote() {
+  $('revoirPronote').hidden = !dernierMessage;
+  if (!dernierMessage) return;
+  $('proCorps').innerHTML = '<h2 id="proTitre" class="text-2xl font-bold leading-tight">À modifier dans PRONOTE</h2><p class="mt-2">PRONOTE ne peut pas être modifié depuis cette page. Voici les changements à y faire.</p>' +
+    '<div class="mt-4 rounded-md bg-carte p-4 overflow-y-auto whitespace-pre-wrap" style="max-height:24rem">' + esc(dernierMessage) + '</div>' +
+    '<div class="mt-5 flex flex-wrap gap-3 justify-end"><button data-copier="' + esc(dernierMessage) + '" class="btn">Copier la liste</button><button id="proFermer" class="btn-plein">Fermer</button></div>';
+  $('proFermer').onclick = () => $('pronote').close();
+  if (!$('pronote').open) $('pronote').showModal();
+  $('pronote').scrollTop = 0;
+}
+function garderMessage(t) { dernierMessage = t; try { localStorage.setItem('progression-pronote', t); } catch (e) {} montrerPronote(); }
+
+async function valider() {
+  if (occupe) return;
+  const classes = sim.absence.classes, apres = {}, agenda = $('ecrireAgenda').checked;
+  let n = 0;
+  for (const c of classes) {
+    const ids = new Set(changements(c, sim.etats[c].seances).map(x => x.s.id)); n += ids.size;
+    apres[c] = sim.etats[c].seances.map(s => ids.has(s.id) && s.statut === 'Planifiée' && s.type !== 'Tampon' && etat.seances[c].some(a => a.id === s.id && a.date && (a.date !== s.date || a.debut !== s.debut)) ? { ...s, statut: 'Décalée' } : s);
+  }
+  const message = messagePronote(classes, apres, sim.brouillon ? sim.heures : []), deplacements = sim.brouillon ? sim.brouillon.deplacements : etat.deplacements;
+  if (reel) {
+    const demande = { classes: {}, depuis: etat.jour, ecrireAgenda: agenda, absence: sim.absence.calcul ? null : sim.absence, deplacements: sim.brouillon ? deplacements : null, decalages: sim.grille || nombreEcarts() ? [] : semainesPerdues(classes, sim.absences), lettres: Object.fromEntries(Array.from({ length: 53 }, (_, i) => [i + 1, parite(lundiDeSemaine(i + 1))])), grilles: sim.grille ? GRILLES : null };
+    const suivis = Object.fromEntries(classes.map(c => [c, suiviEntrainements(apres[c], calendrier.creneaux[c])]));
+    for (const c of classes) demande.classes[c] = { empreinte: empreintes[c], lignes: modificationsPourSheet(c, etat.seances[c], apres[c]),
+      agenda: apres[c].filter(s => s.date && s.debut && s.date >= etat.jour && !estPerdue(s, clesDe(calendrier.creneaux[c]), absencesDe(c, sim.absences))).map((s, _, t) => ({ date: s.date, debut: s.debut, fin: s.fin, titre: c + ' ' + s.type + ' : ' + s.chapitre, description: [s.contenu, (suivis[c].parSeance[s.id] || []).length ? 'Entraînement : ' + suivis[c].parSeance[s.id].map(b => b.cours.chapitre).join(', ') : ''].filter(Boolean).join('\n') })) };
+    occupe = true; $('valider').disabled = $('refuser').disabled = true; $('valider').textContent = 'Enregistrement…';
+    try {
+      const r = await appeler('enregistrer', JSON.stringify(demande));
+      occupe = false; classe = classes[0]; sim = null; oublierBrouillon(); $('bilan').close();
+      await chargerReel();
+      informer(pl(n, 'séance') + ' mise' + (n > 1 ? 's' : '') + ' à jour dans Google Sheets.' + (agenda ? ' Agenda : ' + pl(r.agenda.ecrits, 'événement') + ' mis à jour' + (r.agenda.erreurs ? ', ' + pl(r.agenda.erreurs, 'erreur') + (r.agenda.message ? ' (' + r.agenda.message + ')' : '') : '') + '.' : '') + (r.grille ? (r.grille.ecrits ? ' ' + pl(r.grille.ecrits, 'séance décalée') + ' dans votre fichier de progression.' : '') + (r.grille.message ? ' Fichier de progression : ' + r.grille.message : '') : ''));
+      garderMessage(message);
+    } catch (e) {
+      occupe = false; $('refuser').disabled = false; $('valider').disabled = false; $('valider').textContent = 'Valider les nouvelles dates';
+      $('erreurBilan').textContent = e.message;
+    }
+    return;
+  }
+  historique.push(JSON.stringify(etat));
+  if (sim.grille) { grillesLues = GRILLES; etat.lues = GRILLES; ecartsGrille = {}; }
+  for (const c of classes) etat.seances[c] = apres[c].map(s => ({ ...s, prevue: s.date })); etat.absences = sim.absences; etat.deplacements = deplacements;
+  classe = classes[0]; sim = null; oublierBrouillon(); lireAgenda(etat.deplacements); $('bilan').close(); sauver(); afficher();
+  informer(pl(n, 'séance') + ' mise' + (n > 1 ? 's' : '') + ' à jour' + (EN_LIGNE ? '.' : ' (mode test).'));
+  garderMessage(message);
+}
+
+/* ---------- Ma semaine : l'emploi du temps ----------
+   Une case = une heure d'une classe et ce qui y est prévu. Déposer une case :
+   - sur une autre heure de la même classe : les deux contenus s'échangent ;
+   - sur une heure d'une autre classe : les deux heures s'échangent ;
+   - sur un endroit libre : l'heure entière y est déplacée.
+   Les déplacements forment un brouillon, enregistré en une fois après vérification. */
+let semaine = null, brouillon = null, choisie = null, enDeplacement = false, prise = null, vue = 'semaine';
+const pile = [];
+const lundisDeCours = () => { const l = []; for (let x = lundiDe(ANNEE.debut); x <= ANNEE.fin; x = plusJours(x, 7)) if (!calendrier.vacances.some(v => v.debut <= x && v.fin >= plusJours(x, 4))) l.push(x); return l; };
+const nomSemaine = l => 'Semaine ' + semaineIso(l) + ' ' + parite(l) + ', du ' + (l.slice(5, 7) === plusJours(l, 4).slice(5, 7) ? +l.slice(8) : format(l, { day: 'numeric', month: 'long' })) + ' au ' + format(plusJours(l, 4), { day: 'numeric', month: 'long', year: 'numeric' });
+const rangee = debut => { let r = 0; HEURES.forEach((h, i) => { if (h[0] <= debut) r = i; }); return r; };
+const heureFr = h => h.replace(':', ' h ');
+
+/* Ce qui s'écrit dans la case : « Cours 4 », « BEx D », « IB et IL », « Bilan TP », « Mission 5 », « DS 1 ». */
+function contenuCase(c, s) {
+  const parent = etat.seances[c].find(x => x.id === s.parents[0]);
+  let m;
+  if (s.type === 'Cours') return 'Cours ' + numeroChapitre(c, s);
+  if (s.type === 'BEx') return (m = /^\s*BEx\s+([A-Z])\b/i.exec(s.contenu)) ? 'BEx ' + m[1].toUpperCase() : parent ? 'BEx ' + String.fromCharCode(64 + numeroChapitre(c, parent)) : 'BEx';
+  if (s.type === 'IB') return 'IB et IL';
+  if (s.type === 'DS') return (m = /DS\s*(\d+)/i.exec(s.contenu)) ? 'DS ' + m[1] : 'DS';
+  if (s.type === 'Tampon') return 'Révisions';
+  if (!EN_PRATIQUE.includes(s.type)) { const x = s.contenu.split(' - ')[0]; return x.length > 34 ? x.slice(0, 34).replace(/\s+\S*$/, '') + '…' : x; }
+  if (/^\s*bilan/i.test(s.contenu)) return 'Bilan TP';
+  return (m = /^\s*(mission|TP|TC)\s*(\d+)/i.exec(s.contenu)) ? (/mission/i.test(m[1]) ? 'Mission' : m[1].toUpperCase()) + ' ' + m[2] : s.type === 'TC' ? 'TC' : 'Mission ou TP';
+}
+const styleCase = s => s.type === 'Cours' ? 'c-cours' : s.type === 'BEx' ? 'c-bex' : s.type === 'IB' ? 'c-ib' : EN_PRATIQUE.includes(s.type) ? 'c-prat' : 'c-texte';
+
+/* Toutes les heures d'une semaine : [{ classe, date, debut, fin, role, seance, motif, autre }]. « motif » : l'heure n'a pas lieu. */
+function heuresDe(l) {
+  const fin = plusJours(l, 4), dedans = x => x.date >= l && x.date <= fin, res = [];
+  for (const c of CLASSES) {
+    const abs = absencesDe(c, etat.absences), perdues = new Set(perduesDe(c).map(s => s.id)), vues = new Set();
+    const ici = x => etat.seances[c].filter(s => s.date === x.date && s.debut === x.debut && s.statut !== 'Supprimée');
+    for (const x of calendrier.creneaux[c].filter(dedans)) {
+      const a = abs.find(p => dansPeriode(x.date, p)), ss = ici(x), s = a ? ss[0] : ss.find(y => !perdues.has(y.id));
+      ss.forEach(y => vues.add(y.id));
+      res.push({ classe: c, date: x.date, debut: x.debut, fin: x.fin, role: x.role, pause: x.pause, seance: s, motif: a ? a.motif : '' });
+    }
+    for (const x of calendrier.perdus[c].filter(dedans)) { const s = ici(x)[0]; if (s) vues.add(s.id); res.push({ classe: c, date: x.date, debut: x.debut, fin: x.fin, role: x.role, seance: s, motif: x.motif }); }
+    for (const s of etat.seances[c]) if (s.date && s.debut && dedans(s) && perdues.has(s.id) && !vues.has(s.id)) res.push({ classe: c, date: s.date, debut: s.debut, fin: s.fin, role: voieDe(s, calendrier.creneaux[c]), seance: s, motif: motifPerte(c, s) });
+    for (const x of calendrier.ponctuels.filter(x => x.classe === c && dedans(x))) if (!res.some(y => y.classe === c && y.date === x.date && y.debut === x.debut)) res.push({ classe: c, date: x.date, debut: x.debut, fin: x.fin, ponctuel: true });
+  }
+  for (const x of calendrier.autres.filter(dedans)) {
+    const ferie = nomsFeries(+x.date.slice(0, 4))[x.date], annule = SANS_COURS.test(x.titre) && x.titre.includes(' : ');
+    res.push({ autre: true, titre: annule ? x.titre.split(' : ').slice(1).join(' : ') : x.titre, groupe: x.groupe, date: x.date, debut: x.debut, fin: x.fin, motif: ferie || (annule ? x.titre.split(' : ')[0] : '') });
+  }
+  return res;
+}
+const cleHeure = h => h.classe + '|' + h.date + '|' + h.debut;
+const minuscules = t => t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t;
+
+function dessinerCase(h, impression, reviser, changees) {
+  const heure = HEURES[rangee(h.debut)][0] === h.debut ? '' : '<small>' + heureFr(h.debut) + '</small>';
+  if (h.autre) return '<div class="case ' + (h.motif ? 'c-perdue' : 'c-autre') + '"><b>' + esc(minuscules(h.titre)) + '</b><small>' + esc(h.motif || h.groupe) + '</small>' + heure + '</div>';
+  const s = h.seance, r = s && s.type === 'IB' && !h.motif && reviser(h.classe)[lundiDe(h.date)];
+  const lecons = r ? r.cours.map(x => numeroChapitre(h.classe, x)) : [];
+  const corps = '<b>' + esc(h.classe) + '</b>' + (s ? '<strong>' + esc(contenuCase(h.classe, s)) + '</strong>' : '') +
+    (h.motif ? '<small>' + esc(h.motif) + '</small>' : lecons.length ? '<small>' + (lecons.length > 1 ? 'leçons ' : 'leçon ') + enumerer(lecons) + '</small>' : s ? '' : h.pause ? '<small>Pause</small>' : h.ponctuel ? '<small>cours ajouté</small>' : '') + heure;
+  const cl = 'case ' + (h.motif ? 'c-perdue' : s ? styleCase(s) : h.pause ? 'c-pause' : 'c-libre');
+  if (impression) return '<div class="' + cl + '">' + corps + '</div>';
+  return '<button draggable="true" data-heure="' + esc(cleHeure(h)) + '" aria-pressed="' + (choisie === cleHeure(h)) + '" title="' + esc(s ? (s.type === 'Cours' ? s.chapitre : s.contenu) : 'Rien de prévu') + '" class="' + cl + (changees.has(cleHeure(h)) ? ' change' : '') + '">' + corps + '</button>';
+}
+
+function dessinerGrille(l, impression) {
+  const hs = heuresDe(l), memo = {}, reviser = c => memo[c] = memo[c] || revisionsDe(c), changees = new Set();
+  if (brouillon && !impression) for (const c of CLASSES) { const av = Object.fromEntries(brouillon.seances[c].map(s => [s.id, s.date + s.debut])); etat.seances[c].forEach(s => { if (av[s.id] !== s.date + s.debut) changees.add(c + '|' + s.date + '|' + s.debut); }); }
+  if (brouillon && !impression) etat.deplacements.forEach(d => { if (!brouillon.deplacements.some(x => JSON.stringify(x) === JSON.stringify(d))) changees.add(d.classe + '|' + d.versDate + '|' + d.versDebut); });
+  const jours = [0, 1, 2, 3, 4].map(i => plusJours(l, i));
+  let html = '<div class="edt"><div class="tete"></div>' + jours.map(d => '<div class="tete">' + format(d, { weekday: 'long', day: 'numeric', month: 'short' }) + '</div>').join('');
+  HEURES.forEach(([debut, fin], i) => {
+    const midi = i === 4;
+    html += '<div class="heure">' + (midi && impression ? '' : debut.replace(':', 'h')) + (midi ? '' : '<small>' + fin.replace(':', 'h') + '</small>') + '</div>';
+    jours.forEach((d, j) => {
+      const ici = hs.filter(h => h.date === d && rangee(h.debut) === i).sort((a, b) => !!a.motif - !!b.motif);
+      html += '<div class="place' + (midi ? ' midi' : '') + (j === 2 && i > 4 ? ' mercredi' : '') + '" data-place="' + d + '|' + i + '">' + ici.map(h => dessinerCase(h, impression, reviser, changees)).join('') +
+        (enDeplacement && !ici.length && !impression && !midi ? '<button data-ici class="absolute inset-0 cursor-pointer" aria-label="Déplacer ici : ' + long(d) + ' à ' + heureFr(debut) + '"></button>' : '') + '</div>';
+    });
+  });
+  return html + '</div>';
+}
+
+const trouverHeure = cle => { if (!cle) return null; const [c, d] = cle.split('|'); return heuresDe(lundiDe(d)).find(h => !h.autre && cleHeure(h) === cle) || null; };
+function afficherSemaine() {
+  const lundis = lundisDeCours();
+  if (!semaine || !lundis.includes(semaine)) semaine = lundis.find(l => plusJours(l, 4) >= etat.jour) || lundis[lundis.length - 1];
+  const options = lundis.map(l => '<option value="' + l + '">' + nomSemaine(l) + '</option>').join('');
+  $('choixSemaine').innerHTML = options; $('choixSemaine').value = semaine;
+  if ($('impDe').innerHTML !== options) { $('impDe').innerHTML = $('impA').innerHTML = options; $('impDe').value = semaine; $('impA').value = lundis[Math.min(lundis.indexOf(semaine) + 3, lundis.length - 1)]; }
+  $('semAvant').disabled = semaine === lundis[0]; $('semApres').disabled = semaine === lundis[lundis.length - 1];
+  $('aide').textContent = enDeplacement ? 'Cliquez sur la case ou l\'endroit d\'arrivée. Vous pouvez changer de semaine.' : 'Faites glisser une case pour la déplacer. Pour changer de semaine, passez sur ◀ ou ▶ en la tenant.';
+  $('grille').innerHTML = dessinerGrille(semaine); $('grille').classList.toggle('en-deplacement', enDeplacement);
+  const attente = CLASSES.flatMap(c => perduesDe(c).filter(s => s.date <= plusJours(semaine, 4)).map(s => ({ c, s })));
+  $('aReplacer').innerHTML = attente.length ? '<h2 class="mt-5 text-lg font-bold">Séances à replacer</h2><p class="text-sm text-doux">Elles n\'ont pas pu avoir lieu. Faites-les glisser dans la grille.</p><div class="mt-2 flex flex-wrap gap-2">' +
+    attente.map(({ c, s }) => { const k = c + '#' + s.id; return '<button draggable="true" data-attente="' + esc(k) + '" aria-pressed="' + (choisie === k) + '" class="case c-perdue !flex-none !w-auto rounded-md !px-3 !py-2 !text-left"><b>' + c + ', ' + esc(contenuCase(c, s)) + '</b><small>' + court(s.date) + ' : ' + esc(motifPerte(c, s)) + '</small></button>'; }).join('') + '</div>' : '';
+  afficherBarre();
+}
+
+/* Source d'un déplacement, à partir de la case ou de la séance en attente choisie. */
+function lireSource(cle) {
+  if (!cle) return null;
+  if (cle.includes('|') && !cle.includes('#')) return trouverHeure(cle);
+  const i = cle.indexOf('#'), c = cle.slice(0, i), s = etat.seances[c] && etat.seances[c].find(x => x.id === cle.slice(i + 1));
+  return s ? { classe: c, date: s.date, debut: s.debut, fin: s.fin, role: voieDe(s, calendrier.creneaux[c]), seance: s, motif: motifPerte(c, s), attente: true } : null;
+}
+function afficherBarre() {
+  const h = lireSource(choisie), n = pile.length;
+  const cadre = x => '<div class="rounded-lg bg-carte border border-trait shadow-lg p-4 flex flex-wrap items-center gap-3">' + x + '</div>';
+  let html = '';
+  if (h) html += cadre('<p class="grow basis-72"><b>' + h.classe + (h.seance ? ', ' + esc(contenuCase(h.classe, h.seance)) : '') + '</b>, ' + long(h.date) + ' à ' + heureFr(h.debut) + '<span class="block text-sm text-doux">' + esc(h.seance ? (h.seance.type === 'Cours' ? h.seance.chapitre : h.seance.contenu) : h.pause ? 'Semaine de pause : rattrapage ou jeux.' : 'Rien de prévu.') + '</span></p>' +
+    (enDeplacement ? '' : '<button data-geste="deplacer" class="btn-plein">Déplacer</button>' + (h.seance ? '<button data-geste="reporter" class="btn">Elle n\'a pas lieu</button>' : '')) + '<button data-geste="fermer" class="btn">' + (enDeplacement ? 'Annuler' : 'Fermer') + '</button>');
+  if (n) html += cadre('<p class="grow basis-72"><b>' + pl(n, 'déplacement') + ' à enregistrer</b></p><button data-geste="defaire" class="btn">Annuler le dernier</button><button data-geste="enregistrer" class="btn-plein">Vérifier et enregistrer</button>');
+  $('barre').innerHTML = html ? '<div class="grid gap-2">' + html + '</div>' : '';
+}
+function refusBrouillon() { if (!brouillon) return false; if ($('deplacement').open) $('deplacement').close(); informer('Enregistrez ou annulez d\'abord les déplacements faits dans « Ma semaine ».'); return true; }
+function oublierBrouillon() { brouillon = null; pile.length = 0; choisie = null; enDeplacement = false; }
+
+/* Déplace l'heure h vers v = { date, debut, fin } ; « ajout » : l'heure d'origine reste en place. */
+function deplacerHeure(h, v, ajout) {
+  const liste = etat.deplacements, deja = !ajout && liste.find(d => d.classe === h.classe && d.versDate === h.date && d.versDebut === h.debut);
+  const d = { classe: h.classe, date: deja ? deja.date : ajout ? '' : h.date, debut: deja ? deja.debut : ajout ? '' : h.debut, versDate: v.date, versDebut: v.debut, versFin: v.fin, role: h.role };
+  etat.deplacements = liste.filter(x => x !== deja).concat(d.date === v.date && d.debut === v.debut ? [] : d);
+}
+const suivre = (h, v) => { if (h.seance) etat.seances[h.classe] = trierParDate(etat.seances[h.classe].map(s => s.id === h.seance.id ? { ...s, statut: 'Décalée', date: v.date, debut: v.debut, fin: v.fin, evenement: h.classe + '|' + v.date + '|' + v.debut, prevue: v.date } : s)); };
+
+function deposer(cle, place) {
+  const h = lireSource(cle); if (!h || !place) return;
+  const [date, i] = place.split('|'), [debut, fin] = HEURES[i], hs = heuresDe(lundiDe(date)).filter(x => x.date === date && rangee(x.debut) === +i);
+  const memeEndroit = h.date === date && rangee(h.debut) === +i;
+  if (memeEndroit && !h.attente) return;
+  const occupant = hs.find(x => !x.motif && !x.ponctuel), refus = t => { informer(t); };
+  if (+i === 4) return refus('C\'est la pause de midi.');
+  if (date < etat.jour) return refus('Cette date est déjà passée.');
+  const ferie = nomsFeries(+date.slice(0, 4))[date], vac = calendrier.vacances.find(v => dansPeriode(date, v));
+  if (ferie || vac) return refus('Pas de cours ce jour-là : ' + (ferie || 'vacances') + '.');
+  const absent = c => absencesDe(c, etat.absences).some(a => dansPeriode(date, a));
+  if (absent(h.classe)) return refus(h.classe + ' : une absence est enregistrée ce jour-là.');
+  if (occupant && occupant.autre) return refus('Cette heure est prise par ' + minuscules(occupant.titre) + '.');
+  if (!h.motif && h.date < etat.jour && !h.seance) return refus('Cette heure est déjà passée.');
+  const avant = JSON.stringify(etat), seancesAvant = etat.seances, texte = [], notes = [];
+  if (occupant && occupant.classe === h.classe) {
+    const ctx = contexte(h.classe, etat.absences), avantListe = etat.seances[h.classe], trouver = x => calendrier.creneaux[h.classe].find(c => c.date === x.date && c.debut === x.debut);
+    const s = h.seance || occupant.seance, but = h.seance ? trouver(occupant) : trouver(h);
+    if (!s || !but) return refus('Ces deux cases sont vides : rien à échanger.');
+    if (!h.seance && h.date < etat.jour) return refus('Cette date est déjà passée.');
+    const r = deplacer(avantListe, s.id, but, ctx);
+    etat.seances = { ...etat.seances, [h.classe]: r.seances };
+    notes.push(...remarques(avantListe, r.seances, [s.id, ...(r.occupant ? [r.occupant.id] : [])]));
+    const autres = changements2(avantListe, r.seances) - 1 - (r.occupant ? 1 : 0);
+    texte.push(h.classe + ' : ' + contenuCase(h.classe, s) + (r.occupant ? (h.motif ? ' prend la place de ' : ' et ') + contenuCase(h.classe, r.occupant) + (h.motif ? ', reportée' : ' échangés') : ' déplacé') + (autres > 0 ? ', ' + pl(autres, 'autre séance décalée') : '') + '.');
+  } else if (occupant) {
+    if (h.motif) return refus('Cette heure est prise par ' + occupant.classe + '. Choisissez une heure de ' + h.classe + ' ou un endroit libre.');
+    if (h.date < etat.jour) return refus('Cette heure est déjà passée.');
+    const retour = absencesDe(occupant.classe, etat.absences).some(a => dansPeriode(h.date, a));
+    if (retour) return refus(occupant.classe + ' : une absence est enregistrée ' + long(h.date) + '.');
+    etat.seances = { ...etat.seances };
+    const versH = { date: occupant.date, debut: occupant.debut, fin: occupant.fin }, versO = { date: h.date, debut: h.debut, fin: h.fin };
+    deplacerHeure(h, versH); deplacerHeure(occupant, versO); suivre(h, versH); suivre(occupant, versO);
+    texte.push(h.classe + ' et ' + occupant.classe + ' : heures échangées.');
+  } else {
+    if (h.motif && !h.seance) return refus('Rien n\'était prévu dans cette case.');
+    const v = { date, debut, fin }, existe = calendrier.creneaux[h.classe].some(c => c.date === h.date && c.debut === h.debut);
+    etat.seances = { ...etat.seances };
+    deplacerHeure(h, v, !!h.motif && existe || (!h.motif && h.date < etat.jour)); suivre(h, v);
+    texte.push(h.classe + ' : ' + (h.seance ? contenuCase(h.classe, h.seance) + ' placé ' : 'heure déplacée ') + long(date) + ' à ' + heureFr(debut) + '.');
+  }
+  if (!brouillon) brouillon = JSON.parse(avant);
+  pile.push(avant);
+  if (!notes.length) for (const x of [h, occupant]) if (x && x.seance) notes.push(...remarques(seancesAvant[x.classe], etat.seances[x.classe], [x.seance.id]));
+  choisie = null; enDeplacement = false; semaine = lundiDe(date);
+  lireAgenda(etat.deplacements); afficher();
+  informer(texte.concat([...new Set(notes)].map(n => 'Attention : ' + n + '.')).join(' '));
+}
+const changements2 = (avant, apres) => { const a = Object.fromEntries(avant.map(s => [s.id, s.date + s.debut])); return apres.filter(s => a[s.id] !== s.date + s.debut).length; };
+
+function defaire() {
+  etat = JSON.parse(pile.pop()); if (!pile.length) brouillon = null;
+  choisie = null; lireAgenda(etat.deplacements); afficher(); informer('Dernier déplacement annulé.');
+}
+/* Montre l'écran de vérification : le brouillon est comparé à l'état enregistré. */
+function enregistrerBrouillon() {
+  const nouvel = etat, ancien = brouillon, trace = d => JSON.stringify(d), avantD = new Set(ancien.deplacements.map(trace));
+  const heures = nouvel.deplacements.filter(d => !avantD.has(trace(d))), retours = ancien.deplacements.filter(d => !nouvel.deplacements.some(x => x.classe === d.classe && x.date === d.date && x.debut === d.debut && (x.date || trace(x) === trace(d))));
+  etat = { ...ancien, jour: nouvel.jour };
+  const classes = CLASSES.filter(c => changements(c, nouvel.seances[c]).length || heures.concat(retours).some(d => d.classe === c));
+  if (!classes.length) { etat = nouvel; oublierBrouillon(); afficher(); return informer('Tout est revenu à sa place, rien à enregistrer.'); }
+  /* PRONOTE garde l'ancienne place : « du » est la place enregistrée avant ce brouillon. */
+  const pourPronote = heures.map(d => { const a = d.date && ancien.deplacements.find(x => x.classe === d.classe && x.date === d.date && x.debut === d.debut); return a ? { ...d, date: a.versDate, debut: a.versDebut } : d; })
+    .concat(retours.filter(d => d.date).map(d => ({ classe: d.classe, date: d.versDate, debut: d.versDebut, versDate: d.date, versDebut: d.debut })));
+  choisie = null; enDeplacement = false;
+  sim = { brouillon: nouvel, heures: pourPronote, absence: { calcul: true, titre: pl(pile.length, 'déplacement') + ' dans l\'emploi du temps', motif: 'Déplacement', debut: etat.jour, fin: etat.jour, classes }, absences: nouvel.absences, file: [], etats: Object.fromEntries(classes.map(c => [c, { pivot: etat.jour, seances: nouvel.seances[c] }])), decisions: pourPronote.map(d => d.classe + ' : ' + (d.date ? 'cours du ' + long(d.date) + ' à ' + heureFr(d.debut) + ' déplacé au ' : 'cours ajouté le ') + long(d.versDate) + ' à ' + heureFr(d.versDebut)) };
+  ouvrirBilan();
+}
+
+function imprimer(lundis) {
+  $('impression').innerHTML = lundis.map(l => '<section class="feuille"><h2>' + nomSemaine(l) + '</h2>' + dessinerGrille(l, true) + '</section>').join('');
+  window.print();
+}
+function montrerVue(v) {
+  vue = v; choisie = null; enDeplacement = false;
+  for (const x of ['semaine', 'classe', 'absences', 'reviser', 'reglages']) $('v-' + x).hidden = x !== v;
+  document.querySelectorAll('[data-vue]').forEach(b => b.dataset.vue === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (v === 'classe' && CLASSES.length) recentrer();
+}
+const allerSemaine = pas => { const l = lundisDeCours(), n = l[l.indexOf(semaine) + pas]; if (n) { semaine = n; afficherSemaine(); } };
+
+$('vues').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) { montrerVue(b.dataset.vue); if (CLASSES.length) afficherSemaine(); } });
+$('semAvant').addEventListener('click', () => allerSemaine(-1));
+$('semApres').addEventListener('click', () => allerSemaine(1));
+$('semCourante').addEventListener('click', () => { semaine = null; afficherSemaine(); });
+$('choixSemaine').addEventListener('change', e => { semaine = e.target.value; afficherSemaine(); });
+$('imprimer').addEventListener('click', () => imprimer([semaine]));
+$('ouvrirPlusieurs').addEventListener('click', e => { const o = $('plusieurs').hidden; $('plusieurs').hidden = !o; e.currentTarget.setAttribute('aria-expanded', o); });
+$('imprimerPlusieurs').addEventListener('click', () => { const [a, b] = [$('impDe').value, $('impA').value].sort(); imprimer(lundisDeCours().filter(l => l >= a && l <= b)); });
+$('barre').addEventListener('click', e => {
+  const g = e.target.closest('[data-geste]'); if (!g) return;
+  const a = g.dataset.geste;
+  if (a === 'defaire') return defaire();
+  if (a === 'enregistrer') return enregistrerBrouillon();
+  if (a === 'reporter') { const h = lireSource(choisie); classe = h.classe; return ouvrirDeplacement(h.seance.id); }
+  if (a === 'deplacer') enDeplacement = true; else { choisie = null; enDeplacement = false; }
+  afficherSemaine();
+});
+/* Clic : choisir une case, puis l'endroit d'arrivée si « Déplacer » a été demandé. */
+$('v-semaine').addEventListener('click', e => {
+  const place = e.target.closest('[data-place]'), c = e.target.closest('[data-heure],[data-attente]');
+  if (enDeplacement && place) return deposer(choisie, place.dataset.place);
+  if (!c) return;
+  const k = c.dataset.heure || c.dataset.attente; choisie = choisie === k ? null : k; enDeplacement = false; afficherSemaine();
+  const b = document.querySelector('[data-geste="deplacer"]'); if (b && choisie && e.detail === 0) b.focus();
+});
+/* Glisser et déposer. La source est gardée ici, car la grille est redessinée quand on change de semaine en cours de route. */
+let minuteurNav, vise;
+const viser = p => { if (vise) vise.classList.remove('vise'); vise = p; if (p) p.classList.add('vise'); };
+$('v-semaine').addEventListener('dragstart', e => {
+  const c = e.target.closest('[data-heure],[data-attente]'); if (!c) return;
+  prise = c.dataset.heure || c.dataset.attente; e.dataTransfer.setData('text/plain', c.textContent); e.dataTransfer.effectAllowed = 'move';
+});
+$('v-semaine').addEventListener('dragover', e => {
+  if (!prise) return;
+  const p = e.target.closest('[data-place]'); viser(p && !p.classList.contains('midi') ? p : null);
+  if (p) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+  const nav = e.target.closest('#semAvant,#semApres');
+  if (nav) e.preventDefault();
+  if (nav && !minuteurNav) minuteurNav = setTimeout(() => { minuteurNav = null; allerSemaine(nav.id === 'semAvant' ? -1 : 1); }, 700);
+  if (!nav) { clearTimeout(minuteurNav); minuteurNav = null; }
+});
+document.addEventListener('drop', e => {
+  if (!prise) return;
+  e.preventDefault(); clearTimeout(minuteurNav); minuteurNav = null;
+  const p = e.target.closest('[data-place]'), k = prise; prise = null; viser(null);
+  if (p) deposer(k, p.dataset.place);
+});
+document.addEventListener('dragend', () => { prise = null; viser(null); clearTimeout(minuteurNav); minuteurNav = null; });
+/* ---------- Fichier de progression : changements à reporter ---------- */
+let ecartsGrille = {};
+const nombreEcarts = () => Object.values(ecartsGrille).reduce((n, l) => n + l.length, 0);
+const nomGrille = g => g.type === 'Cours' ? 'Cours ' + g.chapitre : g.type === 'Mission/TP' && /^bilan/i.test(g.contenu) ? g.contenu + ' (chapitre ' + g.chapitre + ')' : g.contenu;
+function phraseEcart(e) {
+  if (e.genre === 'titre') return 'le chapitre ' + e.chapitre + ' s\'appelle maintenant « ' + e.apres + ' ».';
+  if (e.genre === 'pause') return 'semaine ' + e.semaine + (e.ajout ? ', une pause est ajoutée.' : ', la pause est supprimée.');
+  if (e.genre === 'ajoutee') return '« ' + nomGrille(e.apres) + ' » est ajoutée en semaine ' + e.apres.semaine + '.';
+  if (e.genre === 'retiree') return '« ' + nomGrille(e.avant) + ' » n\'y est plus (semaine ' + e.avant.semaine + ').';
+  if (e.genre === 'texte') return '« ' + nomGrille(e.avant) + ' » devient « ' + nomGrille(e.apres) + ' ».';
+  return '« ' + nomGrille(e.apres) + ' » passe de la semaine ' + e.avant.semaine + ' à la semaine ' + e.apres.semaine + '.';
+}
+function comparerProgression() {
+  ecartsGrille = {};
+  for (const n of Object.keys(GRILLES)) if (grillesLues && grillesLues[n] && CLASSES.some(c => c[0] === n)) { const l = comparerGrilles(grillesLues[n], GRILLES[n]); if (l.length) ecartsGrille[n] = l; }
+}
+function afficherBandeau() {
+  const l = Object.entries(ecartsGrille);
+  $('bandeau').innerHTML = !l.length ? '' : '<div class="mb-5 rounded-lg border-2 border-bleu bg-carte p-4"><h2 class="text-lg font-bold">Votre fichier de progression a changé</h2><ul class="mt-2 list-disc pl-5">' +
+    l.map(([n, x]) => x.map(e => '<li><b>' + n + 'e</b> : ' + esc(phraseEcart(e)) + '</li>').join('')).join('') + '</ul><p class="mt-2 text-sm text-doux">Vous verrez le résultat pour chaque classe avant de valider.</p>' +
+    '<div class="mt-3 flex flex-wrap gap-2"><button data-grille="reporter" class="btn-plein">Reporter dans mon emploi du temps</button><button data-grille="ignorer" class="btn">Ne rien changer</button></div></div>';
+}
+function reporterProgression() {
+  if (refusBrouillon()) return;
+  const etats = {}, decisions = [], classes = CLASSES.filter(c => ecartsGrille[c[0]]);
+  for (const c of classes) {
+    const r = reporterGrille(c, etat.seances[c], ecartsGrille[c[0]], grillesLues[c[0]], { ...contexte(c, etat.absences), titres: GRILLES[c[0]].chapitres.map(x => x.titre) }, calendrier.perdus[c]);
+    etats[c] = { pivot: etat.jour, seances: r.seances }; decisions.push(...r.notes);
+  }
+  sim = { grille: true, absence: { calcul: true, titre: 'Changements de votre fichier de progression', motif: 'Progression', debut: etat.jour, fin: etat.jour, classes }, absences: etat.absences, file: [], etats, decisions };
+  ouvrirBilan();
+}
+async function ignorerProgression() {
+  if (refusBrouillon()) return;
+  if (reel) { try { await appeler('retenirProgression', JSON.stringify(GRILLES)); } catch (e) { return informer(e.message); } }
+  grillesLues = etat.lues = GRILLES; ecartsGrille = {}; sauver(); afficherBandeau(); informer('L\'emploi du temps n\'a pas changé.');
+}
+$('bandeau').addEventListener('click', e => { const b = e.target.closest('[data-grille]'); if (b) b.dataset.grille === 'reporter' ? reporterProgression() : ignorerProgression(); });
+
+/* ---------- Page en ligne, hors de Google ---------- */
+const CLE_LIEN = 'progression-lien', idFichier = t => (/\/d\/([\w-]{20,})/.exec(t) || /^([\w-]{20,})$/.exec(t.trim()) || [])[1] || '';
+/* Google Sheets donne le contenu d'un onglet partagé par lien à une page extérieure. Un onglet absent renvoie le premier du fichier : il est alors ignoré, faute de semaines. */
+function lireOngletEnLigne(id, niveau) {
+  return new Promise((ok, ko) => {
+    const nom = 'lectureProgression' + niveau, s = document.createElement('script'), fin = () => { clearTimeout(m); s.remove(); delete window[nom]; }, m = setTimeout(() => { fin(); ko(new Error('délai')); }, 15000);
+    window[nom] = r => {
+      fin();
+      if (!r || r.status === 'error' || !r.table) return ko(new Error('refus'));
+      ok(r.table.rows.map(l => Array.from({ length: r.table.cols.length }, (_, i) => { const c = l && l.c && l.c[i]; return c && c.v != null ? String(c.v) : ''; })));
+    };
+    s.onerror = () => { fin(); ko(new Error('réseau')); };
+    s.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:json;responseHandler:' + nom + '&headers=0&range=A1:BZ40&sheet=' + encodeURIComponent('Progression chronologique ' + niveau + 'e');
+    document.head.appendChild(s);
+  });
+}
+async function relireEnLigne() {
+  let id = ''; try { id = localStorage.getItem(CLE_LIEN) || ''; } catch (e) {}
+  if (!id) { $('etatLien').textContent = 'Aucun lien pour le moment : les séances sont celles de votre fichier au 31 décembre 2026.'; return; }
+  $('etatLien').textContent = 'Lecture de votre fichier…';
+  try {
+    const niveaux = [...new Set(CLASSES.map(c => c[0]))], lues = await Promise.all(niveaux.map(n => lireOngletEnLigne(id, n))), g = {};
+    lues.forEach((v, i) => { const x = lireGrille(v); if (x.chapitres.length && x.seances.length) g[niveaux[i]] = x; });
+    if (Object.keys(g).length < niveaux.length) throw new Error('onglets');
+    if (brouillon || sim) return;
+    GRILLES = g; comparerProgression(); afficher();
+    $('etatLien').textContent = 'Fichier lu. ' + (nombreEcarts() ? 'Des changements sont à voir dans « Ma semaine ».' : 'Rien n\'a changé.');
+  } catch (e) { $('etatLien').textContent = e.message === 'onglets' ? 'Ce fichier ne contient pas les onglets « Progression chronologique » attendus.' : 'Le fichier n\'a pas pu être lu. Vérifiez le lien et le partage du fichier.'; }
+}
+$('formLien').addEventListener('submit', e => {
+  e.preventDefault();
+  if (refusBrouillon()) return;
+  const t = $('lienLocal').value, id = idFichier(t);
+  if (t.trim() && !id) return $('etatLien').textContent = 'Collez le lien complet du fichier Google Sheets.';
+  try { id ? localStorage.setItem(CLE_LIEN, id) : localStorage.removeItem(CLE_LIEN); } catch (x) {}
+  relireEnLigne();
+});
+$('copieSortir').addEventListener('click', () => {
+  if (refusBrouillon()) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ progression: 1, etat })], { type: 'application/json' }));
+  a.download = 'progression-' + etat.jour + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('copieEntrer').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || refusBrouillon()) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.progression !== 1 || !CLASSES.every(c => Array.isArray(d.etat.seances[c])) || !Array.isArray(d.etat.absences) || !Array.isArray(d.etat.deplacements)) throw 0;
+    historique.push(JSON.stringify(etat)); etat = { ...d.etat, jour: dateReelle() }; grillesLues = etat.lues || grillesLues;
+    lireAgenda(etat.deplacements); comparerProgression(); sauver(); afficher(); $('etatCopie').textContent = 'Copie reprise. Pour revenir en arrière : « Annuler la dernière validation », dans « Absences et reports ».';
+  } catch (x) { $('etatCopie').textContent = 'Ce fichier n\'est pas une copie de cette application.'; }
+});
+
+/* ---------- Classes à préparer : onglets créés à partir de la progression et de l'agenda ---------- */
+let aPreparer = [], preparees = {};
+function preparer() {
+  preparees = {};
+  if (!aPreparer.length) { $('preparer').innerHTML = CLASSES.length ? '' : '<div class="rounded-lg bg-carte p-5"><h2 class="text-xl font-bold">Aucune classe trouvée</h2><p class="mt-2">L\'agenda choisi ne contient pas encore de cours de « ' + esc(REGLAGES.matiere) + ' » pour ' + anneeTexte() + '. Vérifiez l\'agenda et les dates dans l\'onglet « Réglages ».</p></div>'; return; }
+  const cal = calculerCalendrier(CLASSES.concat(aPreparer), []);
+  const lignes = aPreparer.map(c => {
+    const g = GRILLES[c[0]], cr = cal.creneaux[c], heures = {};
+    cr.forEach(x => heures[jourSemaine(x.date) + x.debut] = heures[jourSemaine(x.date) + x.debut] || format(x.date, { weekday: 'long' }) + ' ' + heureFr(x.debut) + (x.freq === 'H' ? '' : ' (' + x.freq + ')'));
+    const ss = g && cr.length ? seancesDeGrille(c, g, cr, cal.perdus[c]) : cr.map((x, i) => x.role === 'ib' ? seanceIB(c + '-ib-' + i, x) : null).filter(Boolean), sansHeure = ss.filter(s => s.debut === '' && s.statut !== 'Faite').length;
+    preparees[c] = ss;
+    return '<label class="flex gap-3 py-3 border-b border-trait"><input type="checkbox" data-prep="' + c + '" checked class="size-5 mt-1 accent-[var(--bleu)]"><span><b>' + esc(c) + '</b> : ' + esc(Object.keys(heures).sort().map(k => heures[k]).join(', ')) + '<span class="block text-sm text-doux">' + (g ? pl(ss.length, 'séance') + (sansHeure ? ', dont ' + sansHeure + ' à replacer faute d\'heure cette semaine-là' : '') : 'Pas de progression pour ce niveau : la classe sera sans séance.') + '</span></span></label>';
+  }).join('');
+  $('preparer').innerHTML = '<div class="mb-6 rounded-lg border-2 border-bleu bg-carte p-5"><h2 class="text-xl font-bold">' + (CLASSES.length ? 'Nouvelles classes trouvées dans PRONOTE' : 'Préparer mes classes de ' + anneeTexte()) + '</h2><p class="mt-1">Leurs heures viennent de votre agenda et leurs séances de votre fichier « ' + esc(titreProgression) + ' ». Un onglet sera créé pour chaque classe cochée.</p>' +
+    '<p class="mt-2">' + phraseSemaines() + '</p>' + (lettresDiscordantes(cal) ? '<p class="mt-2 rounded bg-alertefond text-alerte px-3 py-2 font-semibold">Attention : dans votre agenda, les cours donnés une semaine sur deux ne suivent pas ces lettres avant et après Noël. Corrigez les semaines A et B dans « Réglages » avant de créer les onglets.</p>' : '') + '<div class="mt-3">' + lignes + '</div><button id="creerOnglets" class="btn-plein mt-4">Créer les onglets</button><p id="erreurPrep" role="alert" class="mt-2 text-alerte font-semibold empty:hidden"></p></div>';
+  $('creerOnglets').onclick = creerOnglets;
+}
+/* Une heure donnée une semaine sur deux garde sa lettre toute l'année. Si elle en change après Noël, un des deux repères A/B est faux. */
+function lettresDiscordantes(cal) {
+  if (SEMAINES_A.length < 2) return false;
+  const heures = {}; let oui = 0, non = 0;
+  for (const c of Object.keys(cal.creneaux)) for (const x of cal.creneaux[c].concat(cal.perdus[c], cal.ponctuels.filter(y => y.classe === c))) {
+    const h = heures[c + jourSemaine(x.date) + x.debut] = heures[c + jourSemaine(x.date) + x.debut] || [{ A: 0, B: 0 }, { A: 0, B: 0 }];
+    h[x.date < SEMAINES_A[1].des ? 0 : 1][parite(x.date)]++;
+  }
+  for (const [p, q] of Object.values(heures)) { const u = h => h.A && !h.B ? 'A' : h.B && !h.A ? 'B' : ''; if (u(p) && u(q)) u(p) === u(q) ? non++ : oui++; }
+  return oui > non;
+}
+const phraseSemaines = () => SEMAINES_A.map(r => 'Semaine du ' + format(r.des, { day: 'numeric', month: 'long' }) + ' : <b>semaine ' + parite(r.des) + '</b>').join('. ') + (lettresProposees ? '. C\'est une proposition tirée de votre progression : vérifiez-la dans PRONOTE et corrigez-la dans « Réglages » si besoin.' : '.');
+async function creerOnglets() {
+  const classes = {};
+  document.querySelectorAll('[data-prep]:checked').forEach(x => {
+    const ss = preparees[x.dataset.prep], ordre = Object.fromEntries(ss.map((s, i) => [s.id, i + 1]));
+    classes[x.dataset.prep] = ss.map((s, i) => [i + 1, s.chapitre, s.type, s.parents.map(p => ordre[p]).join(';'), s.contenu, s.date, s.statut]);
+  });
+  if (!Object.keys(classes).length) return $('erreurPrep').textContent = 'Cochez au moins une classe.';
+  $('creerOnglets').disabled = true; $('creerOnglets').textContent = 'Création…';
+  /* Les changements de progression pas encore reportés ne doivent pas être oubliés : la lecture gardée n'est remplacée que s'il n'y en a pas. */
+  try { await appeler('creerOnglets', JSON.stringify({ classes, grilles: nombreEcarts() ? { ...GRILLES, ...grillesLues } : GRILLES })); await chargerReel(); informer('Vos classes sont prêtes.'); }
+  catch (e) { $('erreurPrep').textContent = e.message; $('creerOnglets').disabled = false; $('creerOnglets').textContent = 'Créer les onglets'; }
+}
+
+/* ---------- Réglages ---------- */
+/* Calendrier officiel de la zone B (service-public.fr) : premier et dernier jour sans cours. */
+const ANNEES_CONNUES = {
+  '2026-2027': { debut: '2027-01-04', fin: '2027-07-02', vacances: [['Hiver', '2027-02-20', '2027-03-07'], ['Printemps', '2027-04-17', '2027-05-02']] },
+  '2027-2028': { debut: '2027-09-02', fin: '2028-07-04', vacances: [['Toussaint', '2027-10-23', '2027-11-07'], ['Noël', '2027-12-18', '2028-01-02'], ['Hiver', '2028-02-05', '2028-02-20'], ['Printemps', '2028-04-08', '2028-04-23']] }
+};
+const ligneVacances = v => '<div data-vac class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2"><input aria-label="Nom des vacances" class="champ col-span-2 sm:col-span-1" value="' + esc(v.nom) + '"><input type="date" aria-label="Premier jour sans cours" class="champ" value="' + v.debut + '"><input type="date" aria-label="Dernier jour sans cours" class="champ" value="' + v.fin + '"></div>';
+function remplirReglages(r) {
+  $('regProgression').value = r.progression; $('regMatiere').value = r.matiere; $('regDebut').value = r.debut; $('regFin').value = r.fin;
+  $('regAgenda').innerHTML = AGENDAS.map(a => '<option value="' + esc(a.id) + '">' + esc(a.nom) + '</option>').join(''); $('regAgenda').value = r.agenda;
+  $('regVacances').innerHTML = r.vacances.map(ligneVacances).join('');
+  dessinerLettres(r.lettres);
+}
+const lireVacances = () => [...document.querySelectorAll('[data-vac]')].map(d => { const [n, a, b] = d.querySelectorAll('input'); return { nom: n.value.trim(), debut: a.value, fin: b.value }; }).filter(v => v.nom || v.debut || v.fin);
+function dessinerLettres(lettres) {
+  const annee = { debut: $('regDebut').value, fin: $('regFin').value };
+  $('regLettres').innerHTML = !annee.debut ? '' : reperesSemaines(annee, lireVacances()).map((l, i) => '<label class="text-sm">Semaine du ' + format(l, { day: 'numeric', month: 'long', year: 'numeric' }) + '<select data-lettre class="champ mt-1"><option value="">Proposée d\'après la progression</option><option value="A">Semaine A</option><option value="B">Semaine B</option></select></label>').join('');
+  document.querySelectorAll('[data-lettre]').forEach((s, i) => s.value = (lettres || [])[i] || '');
+}
+const lettresSaisies = () => [...document.querySelectorAll('[data-lettre]')].map(s => s.value);
+$('regAnnee').innerHTML = '<option value="">Choisir…</option>' + Object.keys(ANNEES_CONNUES).map(a => '<option>' + a + '</option>').join('');
+$('regAnnee').addEventListener('change', e => {
+  const a = ANNEES_CONNUES[e.target.value]; if (!a) return;
+  $('regDebut').value = a.debut; $('regFin').value = a.fin;
+  $('regVacances').innerHTML = a.vacances.map(([nom, debut, fin]) => ligneVacances({ nom, debut, fin })).join('');
+  dessinerLettres(e.target.value === anneeTexte() ? REGLAGES.lettres : []);
+});
+$('regVacPlus').addEventListener('click', () => $('regVacances').insertAdjacentHTML('beforeend', ligneVacances({ nom: '', debut: '', fin: '' })));
+$('formReglages').addEventListener('change', e => { if (e.target.id === 'regDebut' || e.target.closest('#regVacances')) dessinerLettres(lettresSaisies()); });
+$('relire').addEventListener('click', () => { if (refusBrouillon()) return; if (!reel) return informer('Dans l\'aperçu, vos fichiers ne peuvent pas être relus.'); chargerReel(); });
+$('formReglages').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (refusBrouillon()) return;
+  if (!reel) return informer('Dans l\'aperçu, les réglages ne sont pas enregistrés.');
+  const r = { progression: $('regProgression').value.trim(), agenda: $('regAgenda').value, matiere: $('regMatiere').value.trim(), debut: $('regDebut').value, fin: $('regFin').value, vacances: lireVacances(), lettres: lettresSaisies() };
+  const err = r.fin <= r.debut || ecartJours(r.debut, r.fin) > 370 ? 'Vérifiez les dates de début et de fin.' : r.vacances.some(v => !v.nom || !v.debut || v.fin < v.debut) ? 'Vérifiez les vacances : il faut un nom et deux dates.' : !/^[\w-]{20,}$/.test((r.progression.match(/\/d\/([\w-]+)/) || [, r.progression])[1]) ? 'Collez le lien complet de votre fichier de progression.' : '';
+  $('erreurReg').textContent = err; if (err) return;
+  const nouvelle = anneeDe(r.debut) !== anneeTexte() && CLASSES.length > 0;
+  if (nouvelle && !$('confirmerAnnee').open) {
+    $('confTexte').textContent = 'Les onglets des classes de ' + anneeTexte() + ' seront renommés et masqués dans votre classeur. Rien n\'est effacé. Vous préparerez ensuite les classes de ' + anneeDe(r.debut) + '.';
+    $('confOui').onclick = () => { $('confirmerAnnee').close(); envoyerReglages(r, true); }; $('confNon').onclick = () => $('confirmerAnnee').close();
+    return $('confirmerAnnee').showModal();
+  }
+  envoyerReglages(r, false);
+});
+async function envoyerReglages(r, nouvelle) {
+  $('envoiReglages').disabled = true;
+  try { await appeler('enregistrerReglages', JSON.stringify({ reglages: r, archiver: nouvelle ? anneeTexte() : '' })); semaine = null; await chargerReel(); montrerVue('semaine'); informer('Réglages enregistrés.'); }
+  catch (e) { $('erreurReg').textContent = e.message; }
+  $('envoiReglages').disabled = false;
+}
+
+montrerVue('semaine');
+
+/* ---------- Événements ---------- */
+document.addEventListener('click', e => {
+  if (e.target.closest('#testGrille')) return essayerGrille();
+  const b = e.target.closest('[data-copier],#revoirPronote,[data-classe],[data-scenario],[data-deplacer],[data-perdues],#toutReplacer'); if (!b) return;
+  if (b.dataset.copier) return copier(b.dataset.copier);
+  if (b.id === 'revoirPronote') return montrerPronote();
+  if (b.dataset.deplacer) return ouvrirDeplacement(b.dataset.deplacer);
+  if (b.dataset.perdues) { classe = b.dataset.perdues; montrerVue('classe'); afficher(); $('onglets').scrollIntoView({ block: 'start' }); return; }
+  if (b.id === 'toutReplacer') return proposer("Report de toutes les séances qui n'ont pas lieu", [...new Set(perduesDe(classe).map(s => motifPerte(classe, s)))].join(', '), replacer(etat.seances[classe], perduesDe(classe).map(s => s.id), contexte(classe, etat.absences)));
+  if (b.dataset.classe) {
+    classe = b.dataset.classe;
+    const l = b.dataset.lundi;
+    if (l) $('filtre').value = l < lundiDe(etat.jour) || $('filtre').value === 'toutes' ? 'toutes' : 'avenir';
+    afficher();
+    if (l && $('s-' + l)) $('s-' + l).scrollIntoView({ block: 'start' });
+  }
+  else {
+    const s = scenarios[+b.dataset.scenario][1];
+    $('debut').value = s.debut; $('fin').value = s.fin;
+    CLASSES.forEach(c => $('cl-' + c).checked = c === s.classe);
+    $('erreur').textContent = '';
+    simuler({ motif: $('motif').value, debut: s.debut, fin: s.fin, classes: [s.classe] });
+  }
+});
+$('formAbsence').addEventListener('submit', e => {
+  e.preventDefault();
+  const debut = $('debut').value, fin = $('fin').value, classes = CLASSES.filter(c => $('cl-' + c).checked);
+  const err = fin < debut ? 'La date de fin est avant la date de début.' : debut < etat.jour ? 'Le début est avant la date du jour : ces séances sont déjà faites.' : !classes.length ? 'Choisissez au moins une classe.' : '';
+  $('erreur').textContent = err;
+  if (!err) simuler({ motif: $('motif').value, debut, fin, classes });
+});
+$('debut').addEventListener('change', () => { if (!$('fin').value || $('fin').value < $('debut').value) $('fin').value = $('debut').value; });
+$('filtre').addEventListener('change', afficherListe);
+$('aujourdhui').addEventListener('change', e => { if (e.target.value >= ANNEE.debut && e.target.value <= ANNEE.fin) { etat.jour = e.target.value; sauver(); semaine = null; } afficher(); });
+$('calculer').addEventListener('click', () => simuler({ calcul: true, motif: '', debut: etat.jour, fin: etat.jour, classes: [classe] }));
+$('annuler').addEventListener('click', () => { if (refusBrouillon()) return; etat = JSON.parse(historique.pop()); if (!reel) { grillesLues = etat.lues || Object.fromEntries(Object.entries(GRILLES_DE_TEST).map(([n, v]) => [n, lireGrille(v)])); comparerProgression(); } lireAgenda(etat.deplacements); sauver(); afficher(); informer('Dernière validation annulée.'); });
+$('reinit').addEventListener('click', () => { oublierBrouillon(); ecartsGrille = {}; donneesNeuves(dateReelle()); sauver(); afficher(); informer('Données de test réinitialisées.'); });
+for (const d of ['arbitrage', 'bilan']) $(d).addEventListener('cancel', e => { e.preventDefault(); abandonner(); });
+
+function recentrer() {
+  const ici = $('ruban').querySelector('.bg-prat');
+  if (ici) $('defileRuban').scrollLeft = ici.offsetLeft - 120;
+}
+$('revoirPronote').hidden = !dernierMessage;
+if (SERVEUR) chargerReel(); else {
+  REGLAGES = { progression: 'Fichier « Progression physique 2026-2027 »', agenda: 'x', matiere: 'PHYSIQUE-CHIMIE', debut: ANNEE.debut, fin: ANNEE.fin, vacances: VACANCES, lettres: ['A'] }; AGENDAS = [{ id: 'x', nom: 'Agenda PRONOTE' }]; charger(); $('page').hidden = false;
+  if (EN_LIGNE) {
+    document.querySelectorAll('[data-demo]').forEach(e => e.hidden = true); $('reglagesGoogle').hidden = true; $('reglagesEnLigne').hidden = false;
+    try { const id = localStorage.getItem(CLE_LIEN); if (id) $('lienLocal').value = 'https://docs.google.com/spreadsheets/d/' + id; } catch (e) {}
+  }
+  afficher();
+  if (EN_LIGNE) relireEnLigne();
+}
+}
+</script>
+</body>
+</html>
