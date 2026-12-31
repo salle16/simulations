@@ -147,7 +147,7 @@ button.case{cursor:grab}
       <span><b class="t-reac inline-block w-5 rounded-sm text-center">B</b> BEx</span>
       <span><b class="t-ib inline-block w-5 rounded-sm text-center">I</b> IB et autonomie</span>
       <span><b class="t-prat inline-block w-5 rounded-sm text-center">M</b> Mission</span>
-      <span><b class="t-prat inline-block w-6 rounded-sm text-center">TP</b> Bilan TP</span>
+      <span><b class="t-prat inline-block w-6 rounded-sm text-center">BM</b> Bilan missions</span>
       <span><b class="t-prat inline-block w-5 rounded-sm text-center">E</b> Bilan ou entraînement</span>
       <span><b class="t-prat inline-block px-1 rounded-sm text-center">DS</b> Devoir surveillé</span>
       <span><b class="t-tampon inline-block w-5 rounded-sm text-center">R</b> Révisions (tampon)</span>
@@ -900,8 +900,8 @@ const pl = (n, mot) => n + ' ' + mot.split(' ').map(m => n > 1 ? m + 's' : m).jo
 const couleur = t => t === 'Cours' ? 't-cours' : t === 'IB' ? 't-ib' : REACTIVATIONS.includes(t) ? 't-reac' : EN_PRATIQUE.includes(t) ? 't-prat' : 't-tampon';
 const lettre = t => ({ Cours: 'C', BEx: 'B', IB: 'I', 'Mission/TP': 'M', TC: 'T', DS: 'DS' }[t] || 'R');
 /* Dans le calendrier, une Mission porte son numéro, lu au début du contenu : « Mission 4 : … » donne M4. */
-const nomType = s => !PRATIQUES.includes(s.type) ? s.type : /^\s*bilan ou entra/i.test(s.contenu) ? 'Bilan ou entraînement' : /^\s*bilan/i.test(s.contenu) ? 'Bilan TP' : s.type;
-const jeton = s => { if (nomType(s) === 'Bilan TP') return 'TP'; if (nomType(s) === 'Bilan ou entraînement') return 'E'; const n = s.type === 'Mission/TP' && /^mission\s*(\d+)/i.exec(s.contenu); return n ? 'M' + n[1] : lettre(s.type); };
+const nomType = s => !PRATIQUES.includes(s.type) ? s.type : /^\s*bilan ou entra/i.test(s.contenu) ? 'Bilan ou entraînement' : /^\s*bilan/i.test(s.contenu) ? 'Bilan missions' : s.type;
+const jeton = s => { if (nomType(s) === 'Bilan missions') return 'BM'; if (nomType(s) === 'Bilan ou entraînement') return 'E'; const n = s.type === 'Mission/TP' && /^mission\s*(\d+)/i.exec(s.contenu); return n ? 'M' + n[1] : lettre(s.type); };
 const CLE = 'progression-test-v16';
 
 /* Dans Google Apps Script, la page lit et écrit les vraies données. Ailleurs, elle utilise les données de test. */
