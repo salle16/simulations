@@ -722,8 +722,9 @@ function rattraperEnPause(seances, creneaux, absences, jour = '') {
 }
 /* Une IB n'est liée à aucun chapitre : son contenu dépend des BEx réussies par chaque élève. */
 const TEXTES_IB = [['IB et autonomie', 'Selon les BEx réussies par chaque élève'], ['Fin d\'année', 'Révisions, nouvelle mission ou entraînement']];
-/* En 3e, plus d'IB à partir de juin : le conseil de classe est passé. L'heure reste libre pour des révisions, une mission ou de l'entraînement. */
-const texteIB = (classe, date) => TEXTES_IB[classe[0] === '3' && date && /-0[67]-/.test(date) ? 1 : 0];
+/* En 3e, plus d'IB à partir de juin : le conseil de classe est passé. En 4e et en 5e, plus d'IB les deux dernières semaines de l'année. L'heure reste libre pour des révisions, une mission ou de l'entraînement. */
+const finSansIB = (classe, date) => !!date && (classe[0] === '3' ? /-0[67]-/.test(date) : '45'.includes(classe[0]) && date >= plusJours(lundiDe(ANNEE.fin), -7));
+const texteIB = (classe, date) => TEXTES_IB[finSansIB(classe, date) ? 1 : 0];
 const sansInterro = s => s.type === 'IB' && s.contenu === TEXTES_IB[1][1];
 const seanceIB = (id, c) => ({ id, type: 'IB', chapitre: texteIB(c.classe, c.date)[0], parents: [], statut: 'Planifiée', date: c.date, debut: c.debut, fin: c.fin, evenement: c.id, contenu: texteIB(c.classe, c.date)[1] });
 /* Créneau d'une séance dans la semaine : celui de sa sorte, même annulé, sinon une autre heure libre qui n'est pas celle de l'IB. */
