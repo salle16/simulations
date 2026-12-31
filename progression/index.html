@@ -38,6 +38,7 @@ dialog::backdrop{background:rgb(8 20 30 / .6)}
 .case{--c:var(--doux);flex:1;width:100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;border:0;border-left:7px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--fond));color:var(--encre);font:inherit;padding:4px 6px;text-align:center;line-height:1.25;overflow-wrap:anywhere}
 button.case{cursor:grab}
 .case b{font-size:15px;font-weight:600}.case strong{font-size:19px;font-weight:700}.case small{font-size:13px}
+.case .titre{font-size:13px;line-height:1.2}
 .case.c-cours{--c:var(--bleu)}.case.c-bex{--c:var(--reac)}.case.c-ib{--c:var(--ib)}.case.c-prat{--c:var(--prat)}
 .case.c-texte strong{font-size:15px}.feuille .case.c-texte strong{font-size:11.5pt!important}
 .case.c-libre,.case.c-pause,.case.c-texte,.case.c-autre{background:var(--fond)}
@@ -61,8 +62,8 @@ button.case{cursor:grab}
   .feuille .edt{flex:1;grid-template-columns:16mm repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(4,1fr) 5mm repeat(3,1fr);--vide:#eceff1}
   .feuille .edt,.feuille .edt>*{border-width:.35mm;border-color:#5f6f7a}
   .feuille .place{min-height:0}
-  .feuille .case{padding:1mm}
-  .feuille .case b{font-size:12pt}.feuille .case strong{font-size:15pt}.feuille .case small{font-size:9.5pt}
+  .feuille .case{padding:.6mm 1mm;line-height:1.15}
+  .feuille .case b{font-size:11pt}.feuille .case strong{font-size:13.5pt}.feuille .case small{font-size:9.5pt}.feuille .case .titre{font-size:9pt;line-height:1.12}
   .feuille .case.c-perdue strong{font-size:12pt}
   .feuille *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
@@ -1538,6 +1539,13 @@ function contenuCase(c, s) {
   if (/^\s*bilan/i.test(s.contenu)) return 'Bilan TP';
   return (m = /^\s*(mission|TP|TC)\s*(\d+)/i.exec(s.contenu)) ? (/mission/i.test(m[1]) ? 'Mission' : m[1].toUpperCase()) + ' ' + m[2] : s.type === 'TC' ? 'TC' : 'Mission ou TP';
 }
+/* Titre du chapitre, de la BEx ou de la mission. Une longue précision entre parenthèses à la fin est laissée de côté : le texte entier reste au survol. */
+function titreCase(s) {
+  const t = s.type === 'Cours' ? s.chapitre.replace(/^\s*chap(itre)?\.?\s*\d+\s*[-:.]*\s*/i, '') : s.type === 'BEx' ? s.contenu.replace(/^\s*BEx\s+[A-Z]\b\s*[-:.]*\s*/i, '') :
+    EN_PRATIQUE.includes(s.type) && /^\s*(mission|TP|TC)\s*\d/i.test(s.contenu) ? s.contenu.replace(/^\s*(mission|TP|TC)\s*\d+\s*[-:.]*\s*/i, '') : '';
+  const court = t.length > 60 ? t.replace(/\s*\([^()]*\)\s*$/, '') : t;
+  return (court || t).trim().replace(/^./, x => x.toUpperCase());
+}
 const styleCase = s => s.type === 'Cours' ? 'c-cours' : s.type === 'BEx' ? 'c-bex' : s.type === 'IB' && !sansInterro(s) ? 'c-ib' : EN_PRATIQUE.includes(s.type) ? 'c-prat' : 'c-texte';
 
 /* Toutes les heures d'une semaine : [{ classe, date, debut, fin, role, seance, motif, autre }]. « motif » : l'heure n'a pas lieu. */
@@ -1569,7 +1577,7 @@ function dessinerCase(h, impression, reviser, changees) {
   if (h.autre) return '<div class="case ' + (h.motif ? 'c-perdue' : 'c-autre') + '"><b>' + esc(minuscules(h.titre)) + '</b><small>' + esc(h.motif || h.groupe) + '</small>' + heure + '</div>';
   const s = h.seance, r = s && s.type === 'IB' && !h.motif && reviser(h.classe)[lundiDe(h.date)];
   const lecons = r ? r.cours.map(x => numeroChapitre(h.classe, x)) : [];
-  const corps = '<b>' + esc(h.classe) + '</b>' + (s ? '<strong>' + esc(contenuCase(h.classe, s)) + '</strong>' : '') +
+  const corps = '<b>' + esc(h.classe) + '</b>' + (s ? '<strong>' + esc(contenuCase(h.classe, s)) + '</strong>' + (!h.motif && titreCase(s) ? '<span class="titre">' + esc(titreCase(s)) + '</span>' : '') : '') +
     (h.motif ? '<small>' + esc(h.motif) + '</small>' : lecons.length ? '<small>' + (lecons.length > 1 ? 'leçons ' : 'leçon ') + enumerer(lecons) + '</small>' : s ? '' : h.pause ? '<small>Pause</small>' : h.ponctuel ? '<small>cours ajouté</small>' : '') + heure;
   const cl = 'case ' + (h.motif ? 'c-perdue' : s ? styleCase(s) : h.pause ? 'c-pause' : 'c-libre');
   if (impression) return '<div class="' + cl + '">' + corps + '</div>';
