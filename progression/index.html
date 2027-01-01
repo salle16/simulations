@@ -126,13 +126,14 @@ button.case{cursor:grab}
       <button id="semCourante" class="btn">Semaine en cours</button>
       <span class="grow"></span>
       <button id="imprimer" class="btn-plein">Imprimer cette semaine</button>
-      <button id="ouvrirPlusieurs" class="btn" aria-expanded="false" aria-controls="plusieurs">Plusieurs semaines</button>
+      <button id="ouvrirPlusieurs" class="btn" aria-expanded="false" aria-controls="plusieurs">Imprimer plusieurs semaines</button>
     </div>
     <div id="plusieurs" hidden class="mt-3 rounded-lg bg-carte p-4"><div class="flex flex-wrap items-end gap-3">
       <label class="text-sm">De <select id="impDe" class="champ mt-1 !w-auto block"></select></label>
       <label class="text-sm">à <select id="impA" class="champ mt-1 !w-auto block"></select></label>
-      <button id="imprimerPlusieurs" class="btn-plein">Imprimer</button></div>
-      <p class="mt-2 text-sm text-doux">Une page A4 en paysage par semaine, sans les vacances.</p></div>
+      <button id="imprimerPlusieurs" class="btn-plein">Imprimer ces semaines</button>
+      <button id="imprimerTout" class="btn">Imprimer jusqu'à la fin de l'année</button></div>
+      <p class="mt-2 text-sm text-doux">Une page A4 en paysage par semaine, sans les vacances. Si l'aperçu s'affiche en portrait, choisissez « Paysage » dans la fenêtre d'impression.</p></div>
     <p id="aide" class="mt-3 text-doux"></p>
     <div class="mt-3 overflow-x-auto"><div id="grille" style="min-width:720px"></div></div>
     <div id="aReplacer"></div>
@@ -1714,10 +1715,11 @@ function enregistrerBrouillon() {
   ouvrirBilan();
 }
 
-function imprimer(lundis) {
-  $('impression').innerHTML = lundis.map(l => '<section class="feuille"><h2>' + nomSemaine(l) + '</h2>' + dessinerGrille(l, true) + '</section>').join('');
-  window.print();
-}
+const preparerImpression = lundis => { $('impression').innerHTML = lundis.map(l => '<section class="feuille"><h2>' + nomSemaine(l) + '</h2>' + dessinerGrille(l, true) + '</section>').join(''); };
+function imprimer(lundis) { preparerImpression(lundis); window.print(); }
+/* Cmd+P ou le menu du navigateur : la semaine affichée. */
+window.addEventListener('beforeprint', () => { if (!$('impression').innerHTML && semaine) preparerImpression([semaine]); });
+window.addEventListener('afterprint', () => { $('impression').innerHTML = ''; });
 function montrerVue(v) {
   vue = v; choisie = null; enDeplacement = false;
   for (const x of ['semaine', 'classe', 'absences', 'reviser', 'reglages']) $('v-' + x).hidden = x !== v;
@@ -1734,6 +1736,7 @@ $('choixSemaine').addEventListener('change', e => { semaine = e.target.value; af
 $('imprimer').addEventListener('click', () => imprimer([semaine]));
 $('ouvrirPlusieurs').addEventListener('click', e => { const o = $('plusieurs').hidden; $('plusieurs').hidden = !o; e.currentTarget.setAttribute('aria-expanded', o); });
 $('imprimerPlusieurs').addEventListener('click', () => { const [a, b] = [$('impDe').value, $('impA').value].sort(); imprimer(lundisDeCours().filter(l => l >= a && l <= b)); });
+$('imprimerTout').addEventListener('click', () => imprimer(lundisDeCours().filter(l => l >= semaine)));
 $('barre').addEventListener('click', e => {
   const g = e.target.closest('[data-geste]'); if (!g) return;
   const a = g.dataset.geste;
